@@ -3,86 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f7">
 <title>政経 正誤ドリル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <style>
+/* Layout: one-column phone-first app shell — header / scrolling view / bottom tab bar. Quiz mode swaps the tab bar for an action bar. */
 :root{
-  --bg:#f6f5f1; --card:#ffffff; --ink:#1d1f24; --sub:#5d6370; --line:#e3e1da;
-  --accent:#2f5bd3; --accent-soft:#e7edfc; --ok:#1f8a4c; --ok-soft:#e3f4ea;
-  --ng:#c8372d; --ng-soft:#fbe7e5; --warn:#b7791f; --warn-soft:#fbf1dc;
-  --chip:#efede7; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f4; --ink:#14161b; --sub:#5d6471; --faint:#8a909b; --line:#e1e4ea;
+  --accent:#2a55c0; --accent-ink:#ffffff; --accent-soft:#e7edfb;
+  --ok:#13844a; --ok-soft:#e1f3e9; --ng:#c33529; --ng-soft:#fae7e5; --warn:#9c640a; --warn-soft:#fbefd9;
+  --a-sei:#2a55c0; --a-kei:#0d8466; --a-koku:#b2560b; --a-kyo:#8a3fae;
+  --shadow:0 1px 2px rgba(20,22,27,.05),0 6px 20px rgba(20,22,27,.06);
+  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  --font-head:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans",system-ui,sans-serif;
+  --card:var(--surface); --chip:var(--surface2);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#15171b; --card:#1f2228; --ink:#eceef2; --sub:#9aa1ad; --line:#2f333b;
-    --accent:#7b9cff; --accent-soft:#25304d; --ok:#4cc47f; --ok-soft:#1d3527;
-    --ng:#ff7a6e; --ng-soft:#3d2321; --warn:#e6b450; --warn-soft:#3a3020;
-    --chip:#2a2e35; --shadow:none;
+    --bg:#121418; --surface:#1b1e24; --surface2:#262a32; --ink:#eceef2; --sub:#a1a8b4; --faint:#7d8491; --line:#2e333c;
+    --accent:#7d9dff; --accent-ink:#0d1220; --accent-soft:#232d48;
+    --ok:#4cc583; --ok-soft:#173226; --ng:#ff7b6f; --ng-soft:#3b2220; --warn:#e3b24f; --warn-soft:#392f1c;
+    --a-sei:#7d9dff; --a-kei:#41c9a3; --a-koku:#f0a35c; --a-kyo:#c58ae6;
+    --shadow:none; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#15171b; --card:#1f2228; --ink:#eceef2; --sub:#9aa1ad; --line:#2f333b;
-  --accent:#7b9cff; --accent-soft:#25304d; --ok:#4cc47f; --ok-soft:#1d3527;
-  --ng:#ff7a6e; --ng-soft:#3d2321; --warn:#e6b450; --warn-soft:#3a3020;
-  --chip:#2a2e35; --shadow:none;
+  --bg:#121418; --surface:#1b1e24; --surface2:#262a32; --ink:#eceef2; --sub:#a1a8b4; --faint:#7d8491; --line:#2e333c;
+  --accent:#7d9dff; --accent-ink:#0d1220; --accent-soft:#232d48;
+  --ok:#4cc583; --ok-soft:#173226; --ng:#ff7b6f; --ng-soft:#3b2220; --warn:#e3b24f; --warn-soft:#392f1c;
+  --a-sei:#7d9dff; --a-kei:#41c9a3; --a-koku:#f0a35c; --a-kyo:#c58ae6;
+  --shadow:none; color-scheme:dark;
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:12px 16px 96px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-header .wrap{padding-top:10px;padding-bottom:10px;display:flex;align-items:center;gap:10px}
-header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.02em;flex:1}
-.tabs{display:flex;gap:4px}
-.tab{border:0;background:transparent;padding:6px 10px;border-radius:8px;color:var(--sub);cursor:pointer;font-size:14px}
-.tab.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);margin:12px 0}
-h2{font-size:15px;margin:0 0 10px;color:var(--sub);font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--chip);padding:5px 11px;border-radius:999px;font-size:13px;cursor:pointer}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.chip small{opacity:.7;margin-left:3px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;font-size:15px}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-head);text-wrap:balance;margin:0}
+.shell{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+.top .brand{font-family:var(--font-head);font-weight:900;font-size:18px;letter-spacing:.02em;flex:1}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.sync.on i{background:var(--ok)}
+main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+.sect{display:flex;flex-direction:column;gap:10px}
+.sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sect-h h2{font-size:16px}
+.sect-h small{color:var(--sub);font-size:12.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--sub);font-size:13px}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--sub)}
+/* hero review card */
+.hero{background:var(--accent);color:var(--accent-ink);border:0;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.hero .eyebrow{color:inherit;opacity:.8}
+.hero .big{font-family:var(--font-head);font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:15px;font-weight:700;margin-left:4px}
+.hero .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero p{margin:0;font-size:13px;opacity:.9}
+.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:700;font-size:15px;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px}
+.btn.inv{background:var(--accent-ink);color:var(--accent)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.soft{background:var(--accent-soft);color:var(--accent)}
 .btn.block{width:100%}
-.btn:disabled{opacity:.45;cursor:default}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--chip);border-radius:10px;padding:10px;text-align:center}
-.stat b{display:block;font-size:20px}
-.stat span{font-size:12px;color:var(--sub)}
-.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--sub)}
-.tag{background:var(--chip);padding:2px 8px;border-radius:6px}
-.term{font-size:22px;font-weight:800;margin:6px 0 2px}
-.vp{font-size:13px;color:var(--sub)}
-.stmt{font-size:17px;line-height:2;margin:14px 0 4px}
-.seg{border-radius:4px;padding:1px 0;transition:background .15s}
-.picking .seg{cursor:pointer;background:var(--warn-soft);box-shadow:inset 0 -2px 0 var(--warn);margin:0 1px}
-.picking .seg:hover{background:var(--accent-soft)}
-.seg.picked{background:var(--accent-soft)!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
-.seg.wrong{text-decoration:underline;text-decoration-color:var(--ng);text-decoration-thickness:3px;text-underline-offset:5px;color:var(--ng);font-weight:700}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.ans{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 0;font-size:22px;font-weight:800;cursor:pointer}
-.ans.o{color:var(--ok)} .ans.x{color:var(--ng)}
-.hint{font-size:13px;color:var(--warn);margin-top:8px}
-.verdict{border-radius:12px;padding:10px 14px;font-weight:700;margin-top:14px}
+.btn:disabled{opacity:.4;cursor:default}
+/* area tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+.tile .nm{font-family:var(--font-head);font-weight:900;font-size:19px}
+.tile .sub{font-size:12px;color:var(--sub);line-height:1.5;min-height:2.9em}
+.tile .meter{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.tile .meter i{display:block;height:100%;background:var(--ac)}
+.tile .nums{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.quick{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:0;background:none;padding:0}
+.mini{flex:none;width:90px;height:6px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--ac)}
+.quick .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--font-head);font-weight:900}
+.quick .tx{flex:1;min-width:0}
+.quick .tx b{display:block;font-size:15px}
+.quick .tx span{font-size:12.5px;color:var(--sub)}
+.quick .go{color:var(--faint);font-size:20px}
+/* segmented control */
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:500;color:var(--sub);white-space:nowrap;min-height:38px}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* field rows */
+.rows{display:flex;flex-direction:column}
+.frow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.frow:last-child{border-bottom:0}
+.check{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:14px;font-weight:900}
+.frow.on .check{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.frow .nm{flex:1;min-width:0}
+.frow .nm b{display:block;font-weight:500}
+.frow .nm small{color:var(--sub);font-size:12px}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.pct{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px}
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--faint);font-size:11px;font-weight:700}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:var(--accent)}
+.actbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.actbar .in{max-width:640px;margin:0 auto;display:flex;gap:8px}
+.actbar .in>*{flex:1}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px}
+.xbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:18px;color:var(--sub)}
+.pbar{flex:1;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qcount{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--sub)}
+.chip.ac{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.chip.hot{background:var(--warn-soft);color:var(--warn)}
+.term{font-family:var(--font-head);font-weight:900;font-size:26px;line-height:1.3;margin-top:4px}
+.stmt{font-size:18px;line-height:2.05;margin-top:10px}
+.s{border-radius:5px;padding:2px 1px;transition:background .15s}
+.picking .s{cursor:pointer;background:var(--warn-soft);box-shadow:inset 0 -2px 0 var(--warn);margin:0 1px}
+.s.picked{background:var(--accent-soft)!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
+.s.wrong{text-decoration:underline;text-decoration-color:var(--ng);text-decoration-thickness:3px;text-underline-offset:6px;color:var(--ng);font-weight:700}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox button{border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:16px 0;font-size:24px;font-weight:900;font-family:var(--font-head);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.ox button small{font-size:12px;font-weight:700;color:var(--sub);font-family:var(--font-body);margin-top:4px}
+.ox .o{color:var(--ok)} .ox .x{color:var(--ng)}
+.hint{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--warn);background:var(--warn-soft);border-radius:12px;padding:10px 12px}
+.hint button{margin-left:auto;border:0;background:none;color:var(--warn);font-weight:700;font-size:13px}
+.verdict{border-radius:14px;padding:12px 14px;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.verdict small{font-weight:500;font-size:13px;opacity:.9}
 .verdict.ok{background:var(--ok-soft);color:var(--ok)}
 .verdict.part{background:var(--warn-soft);color:var(--warn)}
 .verdict.ng{background:var(--ng-soft);color:var(--ng)}
-.fix{margin-top:8px;font-size:15px}
+.fix{font-size:15px}
 .fix b{color:var(--ok)}
-.explain{margin-top:10px;font-size:15px}
-.essence{margin-top:12px;border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 10px 10px 0;font-size:14.5px}
-.essence::before{content:"本質";display:block;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.1em}
-.src{margin-top:10px;font-size:12px;color:var(--sub)}
-.diagram{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.explain{font-size:15px}
+.vp{font-size:12.5px;color:var(--sub)}
+.essence{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 12px 12px 0;font-size:14.5px}
+.essence::before{content:"本質";display:block;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.12em}
+.src{font-size:12px;color:var(--faint)}
+.res{display:flex;flex-direction:column;gap:12px}
+/* choice quiz */
+.prompt{font-size:18px;line-height:1.9;font-weight:500;margin-top:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;font-size:16px;display:flex;flex-direction:column;gap:2px}
+.opt small{font-weight:400;font-size:12px;color:var(--sub)}
+.opt .def{font-weight:400;font-size:13.5px;color:var(--ink);margin-top:4px;display:none}
+.opt.done .def{display:block}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--ng);background:var(--ng-soft)}
+.point{background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.point::before{content:"見分けるポイント";display:block;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.1em}
+/* confusables list */
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.search input{flex:1;border:0;background:transparent;padding:12px 0;font-size:15px;outline:none;min-width:0}
+.glist{display:flex;flex-direction:column;gap:8px}
+.gitem{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
+.gitem b{font-size:15px}
+.gitem .terms{display:flex;flex-wrap:wrap;gap:4px}
+.gitem .terms span{font-size:12.5px;background:var(--surface2);border-radius:6px;padding:1px 7px}
+.gitem .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--sub)}
+.deflist{display:flex;flex-direction:column;gap:10px}
+.deflist div b{display:block;font-size:15.5px}
+.deflist div small{color:var(--sub);font-size:12px}
+.deflist div p{margin:2px 0 0;font-size:14px}
+/* result */
+.ring{width:120px;height:120px;margin:4px auto}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats3 div{background:var(--surface2);border-radius:12px;padding:10px 4px}
+.stats3 b{display:block;font-family:var(--font-head);font-size:22px;font-variant-numeric:tabular-nums}
+.stats3 span{font-size:11.5px;color:var(--sub)}
+.list .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.list .li:last-child{border-bottom:0}
+.list .li small{color:var(--sub);font-size:12px}
+.toggle{flex:none;width:48px;height:28px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);position:relative;padding:0}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle.on::after{left:22px}
+.setrow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.setrow .tx b{display:block;font-weight:500}
+.setrow .tx small{color:var(--sub);font-size:12px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;font-weight:700;min-height:48px}
+.gbtn svg{width:18px;height:18px}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* diagrams (shared renderer) */
+.diagram{border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto;background:var(--surface)}
 .diagram .dt{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px}
-.flow{display:flex;flex-direction:column;align-items:stretch;gap:0}
-.flow .st{background:var(--chip);border-radius:8px;padding:7px 10px;font-size:14px;text-align:center}
-.flow .ar{text-align:center;color:var(--accent);font-size:16px;line-height:1.2}
+.flow{display:flex;flex-direction:column;align-items:stretch}
+.flow .st{background:var(--surface2);border-radius:10px;padding:8px 10px;font-size:14px;text-align:center}
+.flow .ar{text-align:center;color:var(--accent);font-size:14px;line-height:1.3}
 table.cmp{border-collapse:collapse;width:100%;font-size:13.5px}
-table.cmp th,table.cmp td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
-table.cmp th{background:var(--chip)}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 8px;vertical-align:top;text-align:left}
+table.cmp th{background:var(--surface2);font-weight:700}
 table.cmp tr>th:first-child{min-width:5em}
 .tl{position:relative;padding-left:18px}
 .tl::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line)}
@@ -90,248 +207,436 @@ table.cmp tr>th:first-child{min-width:5em}
 .tl .ev::before{content:"";position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .tl .ev b{color:var(--accent);margin-right:6px}
 .hub{display:grid;gap:6px}
-.hub .c{justify-self:center;background:var(--accent);color:#fff;font-weight:800;padding:6px 14px;border-radius:999px}
+.hub .c{justify-self:center;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:6px 14px;border-radius:999px}
 .hub .its{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
-.hub .it{background:var(--chip);border-radius:8px;padding:6px 9px;font-size:13.5px}
+.hub .it{background:var(--surface2);border-radius:10px;padding:6px 9px;font-size:13.5px}
 .hub .it small{display:block;color:var(--sub);font-size:12px}
-svg text{fill:var(--ink);font-family:inherit}
-.progress{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:4px 0 0}
-.progress i{display:block;height:100%;background:var(--accent)}
-.list .it{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
-.list .it:last-child{border-bottom:0}
-.list .it small{color:var(--sub)}
-input[type=search]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.bar .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
-.bar .in .btn{flex:1}
-.muted{color:var(--sub);font-size:13px}
-.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
-.dots i{width:9px;height:9px;border-radius:50%;background:var(--chip);display:inline-block}
-.dots i.ok{background:var(--ok)} .dots i.ng{background:var(--ng)} .dots i.cur{outline:2px solid var(--accent)}
+svg text{fill:var(--ink);font-family:var(--font-body)}
+.empty{text-align:center;color:var(--sub);padding:24px 8px;font-size:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>政経 正誤ドリル</h1>
-  <nav class="tabs">
-    <button class="tab on" data-v="home">学習</button>
-    <button class="tab" data-v="index">語句</button>
-    <button class="tab" data-v="stats">記録</button>
-  </nav>
-</div></header>
-<main class="wrap" id="app"></main>
-<div class="bar" id="bar" hidden><div class="in" id="barin"></div></div>
+<div class="shell">
+  <header class="top" id="top">
+    <div class="brand">政経 正誤ドリル</div>
+    <span class="sync" id="sync" hidden><i></i><span id="syncText">未ログイン</span></span>
+  </header>
+  <main id="app"></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="メイン">
+  <div class="in">
+    <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+    <button data-tab="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6M9 12h4"/></svg>学習</button>
+    <button data-tab="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/><path d="M7 9h0M17 9h0"/></svg>まぎらわしい</button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>記録</button>
+  </div>
+</nav>
+<div class="actbar" id="actbar" hidden><div class="in" id="actin"></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="data.js"></script>
 <script>
 "use strict";
-const CARDS = (window.QUESTIONS || []);
-const FIELDS = ["民主政治の原理","日本国憲法・人権","統治機構","地方自治","政党・選挙","国際政治","経済理論・市場","国民所得・景気","金融","財政・租税","日本経済の歩み・産業","労働","社会保障","消費者・環境","国際経済","現代の諸課題","公共・思想"];
+/* ================= data ================= */
+const CARDS = window.QUESTIONS || [];
+const GROUPS = (window.CONFUSABLES || []).filter(g => g.terms && g.terms.length >= 2);
+const AREAS = [
+  {k:"sei", name:"政治", ac:"var(--a-sei)", fields:["民主政治の原理","日本国憲法・人権","統治機構","地方自治","政党・選挙"]},
+  {k:"kei", name:"経済", ac:"var(--a-kei)", fields:["経済理論・市場","国民所得・景気","金融","財政・租税","日本経済の歩み・産業","労働","社会保障","消費者・環境"]},
+  {k:"koku", name:"国際", ac:"var(--a-koku)", fields:["国際政治","国際経済"]},
+  {k:"kyo", name:"公共", ac:"var(--a-kyo)", fields:["公共・思想","現代の諸課題"]},
+];
+const AREA_OF = {}; AREAS.forEach(a => a.fields.forEach(f => AREA_OF[f] = a));
+const areaByName = n => AREAS.find(a => a.name === n) || AREAS[0];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY = 86400000;
 
-// ---------- storage ----------
-const KEY = "seikei-drill-v1";
-let REC = {};
-try { REC = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { REC = {}; }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(REC)); } catch(e){} }
-let PREF = { fields: [], mode: "mix", n: 20 };
-try { Object.assign(PREF, JSON.parse(localStorage.getItem(KEY+"-pref") || "{}")); } catch(e){}
-function savePref(){ try { localStorage.setItem(KEY+"-pref", JSON.stringify(PREF)); } catch(e){} }
+// items: every true/false variant and every confusable quiz question
+const TF = []; CARDS.forEach(c => (c.variants||[]).forEach((v,i) => TF.push({kind:"tf", key:"tf:"+c.id+"#"+i, card:c, v, i})));
+const CF = []; GROUPS.forEach(g => (g.quiz||[]).forEach((q,i) => { if (g.terms.some(t => t.term === q.answer)) CF.push({kind:"cf", key:"cf:"+g.id+"#"+i, g, q, i}); }));
+const BYKEY = {}; TF.concat(CF).forEach(x => BYKEY[x.key] = x);
+const fieldOf = x => x.kind === "tf" ? x.card.field : x.g.field;
 
-// every variant is one item
-const ITEMS = [];
-CARDS.forEach(c => (c.variants||[]).forEach((v,i) => ITEMS.push({ key: c.id+"#"+i, card: c, v, i })));
-function rec(k){ return REC[k] || { n:0, ok:0, last:null }; }
-
-// ---------- session ----------
-let S = null; // {queue, pos, results:[]}
-function pool(){
-  let it = ITEMS.filter(x => !PREF.fields.length || PREF.fields.includes(x.card.field));
-  if (PREF.mode === "weak") it = it.filter(x => { const r = rec(x.key); return r.n && (r.last !== "ok" || r.ok/r.n < .7); });
-  if (PREF.mode === "new") it = it.filter(x => !rec(x.key).n);
-  if (PREF.mode === "freq") it = it.filter(x => (x.card.frequency||1) >= 2);
-  return it;
+/* ================= state ================= */
+const KEY = "seikei-drill-v2";
+let ST = { ver:2, rec:{}, pref:{fields:[], mode:"mix", n:20, area:"all"}, set:{srs:true, cap:50, iv:"std"}, streak:{last:"", days:0}, t:0 };
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) ST = merge(ST, s, true); } catch(e){}
+  try { // migrate v1
+    const old = JSON.parse(localStorage.getItem("seikei-drill-v1") || "null");
+    if (old && !ST.migrated) { Object.entries(old).forEach(([k,r]) => { const nk = "tf:"+k; if (!ST.rec[nk]) ST.rec[nk] = {n:r.n, ok:r.ok, last:r.last, t:r.t||Date.now(), box: r.last==="ok"?1:0, due:(r.t||Date.now())+DAY}; }); ST.migrated = true; }
+  } catch(e){}
 }
+function save(){ ST.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} Sync.schedule(); }
+function merge(a, b, takeB){
+  const out = JSON.parse(JSON.stringify(a));
+  const recs = Object.assign({}, a.rec || {});
+  Object.entries(b.rec || {}).forEach(([k,r]) => { if (!recs[k] || (r.t||0) > (recs[k].t||0)) recs[k] = r; });
+  out.rec = recs;
+  const newer = takeB || (b.t||0) > (a.t||0);
+  if (newer) { out.pref = Object.assign({}, a.pref, b.pref); out.set = Object.assign({}, a.set, b.set); }
+  const sa = a.streak||{}, sb = b.streak||{};
+  out.streak = (sb.last||"") > (sa.last||"") ? sb : ((sb.last===sa.last && (sb.days||0)>(sa.days||0)) ? sb : sa);
+  out.migrated = a.migrated || b.migrated;
+  out.t = Math.max(a.t||0, b.t||0);
+  return out;
+}
+const rec = k => ST.rec[k] || null;
+const INTERVALS = { std:[1,3,7,14,30,60], short:[1,2,4,7,14,30] };
+function today(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function endOfToday(){ const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); }
+function record(key, result){
+  const now = Date.now(), iv = INTERVALS[ST.set.iv] || INTERVALS.std;
+  const r = ST.rec[key] || {n:0, ok:0, box:-1};
+  r.n++; r.t = now; r.last = result;
+  if (result === "ok") { r.ok++; r.box = Math.min((r.box ?? -1) + 1, iv.length - 1); if (r.box < 1 && r.n === 1) r.box = 1; r.due = now + iv[r.box] * DAY; }
+  else { r.box = 0; r.due = now + iv[0] * DAY; }
+  ST.rec[key] = r;
+  const t = today();
+  if (ST.streak.last !== t) { const y = new Date(Date.now() - DAY); const ys = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); ST.streak = { last:t, days: ST.streak.last === ys ? (ST.streak.days||0) + 1 : 1 }; }
+  save();
+}
+function dueItems(){
+  if (!ST.set.srs) return [];
+  const lim = endOfToday();
+  const due = Object.entries(ST.rec).filter(([k,r]) => BYKEY[k] && r.due && r.due <= lim).sort((a,b) => (a[1].box - b[1].box) || (a[1].due - b[1].due)).map(([k]) => BYKEY[k]);
+  return ST.set.cap ? due.slice(0, ST.set.cap) : due;
+}
+function streakDays(){ const t = today(); const y = new Date(Date.now()-DAY); const ys = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); return (ST.streak.last === t || ST.streak.last === ys) ? ST.streak.days : 0; }
+function fieldStats(fields){
+  const it = TF.filter(x => fields.includes(x.card.field));
+  const done = it.filter(x => rec(x.key)); const ok = done.filter(x => rec(x.key).last === "ok");
+  return { total: it.length, done: done.length, ok: ok.length };
+}
+
+/* ================= helpers ================= */
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function weight(x){ const r = rec(x.key); let w = 1 + (x.card.frequency||1)*.3; if (!r.n) w += 1; else if (r.last!=="ok") w += 3; return w; }
+function weight(x){ const r = rec(x.key); let w = 1 + ((x.card && x.card.frequency) || 1) * .3; if (!r) w += 1; else if (r.last !== "ok") w += 3; return w; }
 function pick(items, n){
-  // weighted sample, avoid two variants of the same card back-to-back
   const arr = items.map(x => ({x, k: Math.pow(Math.random(), 1/weight(x))})).sort((a,b)=>b.k-a.k).map(o=>o.x).slice(0, n);
-  for (let i=1;i<arr.length;i++) if (arr[i].card.id===arr[i-1].card.id){ const j = arr.findIndex((y,idx)=>idx>i && y.card.id!==arr[i].card.id); if (j>0) [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  for (let i=1;i<arr.length;i++){ const same = (p,q) => p.kind==="tf" && q.kind==="tf" && p.card.id===q.card.id; if (same(arr[i],arr[i-1])) { const j = arr.findIndex((y,idx)=>idx>i && !same(y,arr[i])); if (j>0) [arr[i],arr[j]]=[arr[j],arr[i]]; } }
   return arr;
 }
-function start(items){
-  if (!items.length) return;
-  S = { queue: items, pos: 0, results: [] };
-  renderQ();
+function setTab(t){ document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); }
+function chrome(mode){ // "tabs" | "quiz"
+  $("#tabbar").hidden = mode !== "tabs"; $("#actbar").hidden = mode !== "quiz"; $("#top").hidden = mode === "quiz";
 }
+function act(html){ $("#actin").innerHTML = html; }
+document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(tab, arg){ Q = null; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, conf:viewConf, stats:viewStats})[tab](arg); }
 
-// ---------- views ----------
-function setTab(v){ document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.v===v)); }
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => { S=null; ({home:renderHome,index:renderIndex,stats:renderStats})[b.dataset.v](); });
-function bar(html){ const b=$("#bar"); if (!html){ b.hidden=true; return; } b.hidden=false; $("#barin").innerHTML=html; }
-
-function renderHome(){
-  setTab("home"); bar(null);
-  const counts = {}; ITEMS.forEach(x => counts[x.card.field]=(counts[x.card.field]||0)+1);
-  const done = ITEMS.filter(x=>rec(x.key).n).length;
-  const okc = ITEMS.filter(x=>rec(x.key).last==="ok").length;
-  const p = pool();
+/* ================= home ================= */
+function viewHome(){
+  const due = dueItems(), h = new Date().getHours();
+  const hello = h < 5 ? "夜ふかしですね" : h < 11 ? "おはようございます" : h < 18 ? "こんにちは" : "こんばんは";
+  const sd = streakDays();
+  const tiles = AREAS.map(a => { const s = fieldStats(a.fields); const pct = s.total ? Math.round(s.done/s.total*100) : 0;
+    return `<button class="tile" style="--ac:${a.ac}" data-area="${a.k}"><span class="nm">${a.name}</span><span class="sub">${a.fields.join("・")}</span><span class="meter"><i style="width:${pct}%"></i></span><span class="nums"><span>${pct}% 学習</span><span>${s.done ? Math.round(s.ok/s.done*100)+"% 正答" : "未着手"}</span></span></button>`; }).join("");
   $("#app").innerHTML = `
-  <div class="card">
-    <div class="stats">
-      <div class="stat"><b>${CARDS.length}</b><span>語句×視点</span></div>
-      <div class="stat"><b>${ITEMS.length}</b><span>問題文</span></div>
-      <div class="stat"><b>${done? Math.round(okc/done*100):0}%</b><span>直近正答率</span></div>
+    <div class="sect-h"><h1 style="font-size:22px">${hello}</h1><small>${sd ? "連続 "+sd+"日" : "今日から始めましょう"}</small></div>
+    <div class="hero">
+      <span class="eyebrow">今日の復習</span>
+      ${ST.set.srs ? `<div class="row"><div class="big">${due.length}<small>問</small></div>
+        <button class="btn inv" id="goReview" ${due.length?"":"disabled"}>復習する</button></div>
+        <p>${due.length ? "間違えた問題と、忘れかけの問題を出します。" : "今日の復習はすべて終わっています。新しい問題に進みましょう。"}</p>`
+      : `<p>間隔反復はオフになっています。「記録」タブの復習設定でオンにできます。</p>`}
     </div>
-    <div class="progress"><i style="width:${ITEMS.length? done/ITEMS.length*100:0}%"></i></div>
-    <div class="muted" style="margin-top:4px">学習済み ${done} / ${ITEMS.length}</div>
-  </div>
-  <div class="card">
-    <h2>分野（未選択＝全分野）</h2>
-    <div class="chips" id="fchips">${FIELDS.filter(f=>counts[f]).map(f=>`<button class="chip ${PREF.fields.includes(f)?"on":""}" data-f="${esc(f)}">${esc(f)}<small>${counts[f]}</small></button>`).join("")}</div>
-  </div>
-  <div class="card">
-    <h2>出し方</h2>
-    <div class="chips" id="mchips">
-      ${[["mix","おまかせ"],["new","未学習のみ"],["weak","苦手のみ"],["freq","頻出語句のみ"]].map(([k,l])=>`<button class="chip ${PREF.mode===k?"on":""}" data-m="${k}">${l}</button>`).join("")}
-    </div>
-    <h2 style="margin-top:14px">問題数</h2>
-    <div class="chips" id="nchips">${[10,20,40,80].map(n=>`<button class="chip ${PREF.n===n?"on":""}" data-n="${n}">${n}問</button>`).join("")}</div>
-    <p class="muted" style="margin:10px 0 0">対象 ${p.length} 問。誤りだと思ったら「×」を押し、<b>間違っている部分</b>をタップして答えます。</p>
-  </div>`;
-  bar(`<button class="btn block" id="go" ${p.length?"":"disabled"}>はじめる</button>`);
-  $("#go").onclick = () => start(pick(pool(), PREF.n));
-  $("#fchips").onclick = e => { const f=e.target.closest("[data-f]")?.dataset.f; if(!f) return; PREF.fields = PREF.fields.includes(f)? PREF.fields.filter(x=>x!==f) : [...PREF.fields,f]; savePref(); renderHome(); };
-  $("#mchips").onclick = e => { const m=e.target.closest("[data-m]")?.dataset.m; if(!m) return; PREF.mode=m; savePref(); renderHome(); };
-  $("#nchips").onclick = e => { const n=e.target.closest("[data-n]")?.dataset.n; if(!n) return; PREF.n=+n; savePref(); renderHome(); };
+    <div class="card"><button class="quick" id="goMix"><span class="ic">10</span><span class="tx"><b>おまかせ10問</b><span>全分野から、苦手と未学習を多めに</span></span><span class="go">›</span></button></div>
+    <div class="card"><button class="quick" id="goConf"><span class="ic" style="background:var(--warn-soft);color:var(--warn)">4択</span><span class="tx"><b>まぎらわしい語句 4択</b><span>${GROUPS.length}グループ・${CF.length}問から10問</span></span><span class="go">›</span></button></div>
+    <div class="sect"><div class="sect-h"><h2>分野から選ぶ</h2><small>${CARDS.length}カード・${TF.length}問</small></div><div class="tiles">${tiles}</div></div>`;
+  if ($("#goReview")) $("#goReview").onclick = () => start(due, "今日の復習");
+  $("#goMix").onclick = () => start(pick(TF, 10), "おまかせ");
+  $("#goConf").onclick = () => start(pick(CF, 10), "まぎらわしい語句");
+  document.querySelectorAll(".tile").forEach(t => t.onclick = () => { const a = AREAS.find(x => x.k === t.dataset.area); ST.pref.area = a.k; ST.pref.fields = a.fields.slice(); save(); go("study"); });
 }
 
-function stmtHTML(v, opts={}){
-  return v.segments.map((s,i)=>`<span class="seg ${opts.reveal && i===v.wrong?"wrong":""} ${opts.picked===i?"picked":""}" data-i="${i}">${esc(s)}</span>`).join("");
-}
-
-function renderQ(){
-  setTab("home");
-  const x = S.queue[S.pos], c = x.card, v = x.v;
+/* ================= study ================= */
+function viewStudy(){
+  const P = ST.pref; const area = P.area || "all";
+  const shown = area === "all" ? AREAS : AREAS.filter(a => a.k === area);
+  const rows = shown.map(a => a.fields.map(f => { const s = fieldStats([f]); const on = P.fields.includes(f);
+    return `<button class="frow ${on?"on":""}" data-f="${esc(f)}" style="--ac:${a.ac}"><span class="check">✓</span><span class="dot"></span><span class="nm"><b>${esc(f)}</b><small>${s.total}問</small></span><span class="pct">${s.total?Math.round(s.done/s.total*100):0}%</span></button>`; }).join("")).join("");
+  const pool = studyPool();
   $("#app").innerHTML = `
-  <div class="meta"><span>${S.pos+1} / ${S.queue.length}</span><span class="tag">${esc(c.field)}</span>${(c.frequency||1)>=2?`<span class="tag">頻出 ${c.frequency}年度</span>`:""}</div>
-  <div class="dots">${S.queue.map((_,i)=>`<i class="${S.results[i]==="ok"?"ok":S.results[i]?"ng":""} ${i===S.pos?"cur":""}"></i>`).join("")}</div>
-  <div class="card">
-    <div class="term">${esc(c.term)}</div>
-    <div class="stmt" id="stmt">${stmtHTML(v)}</div>
-    <div id="act">
-      <div class="answers"><button class="ans o" id="bo">○ 正しい</button><button class="ans x" id="bx">× 誤り</button></div>
+    <h1 style="font-size:22px">学習</h1>
+    <div class="seg" id="areaSeg">${[["all","すべて"]].concat(AREAS.map(a=>[a.k,a.name])).map(([k,l])=>`<button data-k="${k}" class="${area===k?"on":""}">${l}</button>`).join("")}</div>
+    <div class="card" style="padding:4px 14px">
+      <div class="sect-h" style="padding:10px 2px 4px"><span class="eyebrow">分野（未選択ならすべて）</span><span><button class="linkbtn" id="selAll">すべて選択</button><button class="linkbtn" id="selNone">解除</button></span></div>
+      <div class="rows" id="rows">${rows}</div>
     </div>
-    <div id="res"></div>
-  </div>`;
-  bar(`<button class="btn ghost" id="quit">やめる</button>`);
-  $("#quit").onclick = finish;
-  $("#bo").onclick = () => judge(-1);
+    <div class="sect"><span class="eyebrow">出し方</span>
+      <div class="seg" id="modeSeg">${[["mix","おまかせ"],["new","未学習"],["weak","苦手"],["freq","頻出"]].map(([k,l])=>`<button data-k="${k}" class="${P.mode===k?"on":""}">${l}</button>`).join("")}</div></div>
+    <div class="sect"><span class="eyebrow">問題数</span>
+      <div class="seg" id="nSeg">${[10,20,40,80].map(n=>`<button data-k="${n}" class="${P.n===n?"on":""}">${n}問</button>`).join("")}</div></div>
+    <div class="sect"><div class="sect-h"><h2>語句から探す</h2></div>
+      <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--faint)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="例：国政調査権、円高、ロールズ" autocomplete="off"></div>
+      <div id="qres" class="card list" hidden></div></div>
+    <button class="btn block" id="startBtn" ${pool.length?"":"disabled"}>${pool.length ? Math.min(P.n,pool.length)+"問はじめる" : "該当する問題がありません"}</button>
+    <p class="muted" style="margin:-6px 0 0;text-align:center">対象 ${pool.length}問</p>`;
+  $("#areaSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.area = k; save(); viewStudy(); };
+  $("#rows").onclick = e => { const f = e.target.closest("[data-f]")?.dataset.f; if (!f) return; P.fields = P.fields.includes(f) ? P.fields.filter(x=>x!==f) : P.fields.concat(f); save(); viewStudy(); };
+  $("#selAll").onclick = () => { P.fields = Array.from(new Set(P.fields.concat(shown.flatMap(a=>a.fields)))); save(); viewStudy(); };
+  $("#selNone").onclick = () => { const s = shown.flatMap(a=>a.fields); P.fields = P.fields.filter(f=>!s.includes(f)); save(); viewStudy(); };
+  $("#modeSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.mode = k; save(); viewStudy(); };
+  $("#nSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.n = +k; save(); viewStudy(); };
+  $("#startBtn").onclick = () => start(pick(studyPool(), P.n), "学習");
+  const qi = $("#q"); qi.oninput = () => termSearch(qi.value.trim());
+}
+function studyPool(){
+  const P = ST.pref; const area = P.area || "all";
+  const scope = area === "all" ? AREAS.flatMap(a=>a.fields) : AREAS.find(a=>a.k===area).fields;
+  const sel = P.fields.filter(f => scope.includes(f)); const fields = sel.length ? sel : scope;
+  let it = TF.filter(x => fields.includes(x.card.field));
+  if (P.mode === "new") it = it.filter(x => !rec(x.key));
+  if (P.mode === "weak") it = it.filter(x => { const r = rec(x.key); return r && (r.last !== "ok" || r.ok/r.n < .7); });
+  if (P.mode === "freq") it = it.filter(x => (x.card.frequency||1) >= 2);
+  return it;
+}
+function termSearch(q){
+  const box = $("#qres"); if (!q) { box.hidden = true; return; }
+  const terms = {}; CARDS.forEach(c => { if (c.term.includes(q) || c.viewpoint.includes(q)) (terms[c.term] = terms[c.term] || []).push(c); });
+  const keys = Object.keys(terms).slice(0, 30);
+  box.hidden = false;
+  box.innerHTML = keys.length ? keys.map(t => `<button class="li" data-t="${esc(t)}"><span><b>${esc(t)}</b><br><small>${esc(terms[t][0].field)}・視点${terms[t].length}つ</small></span><small>›</small></button>`).join("") : '<div class="empty">見つかりませんでした</div>';
+  box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => viewTerm(b.dataset.t));
+}
+function viewTerm(t){
+  const cs = CARDS.filter(c => c.term === t); const a = AREA_OF[cs[0].field] || AREAS[0];
+  const rel = GROUPS.filter(g => g.terms.some(x => x.term === t || x.term.includes(t)));
+  $("#app").innerHTML = `
+    <button class="linkbtn" id="back" style="align-self:flex-start">‹ 学習へ戻る</button>
+    <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(cs[0].field)}</span></div><div class="term">${esc(t)}</div></div>
+    ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${esc(c.essence)}</div>`:""}${renderDiagrams(c.diagram)}<span class="src">${c.variants.length}問${c.sources?.length?"　出題："+c.sources.map(esc).join("、"):""}</span></div>`).join("")}
+    ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g=>gitemHTML(g)).join("")}</div>` : ""}
+    <button class="btn block" id="go">この語句を解く（${cs.reduce((s,c)=>s+c.variants.length,0)}問）</button>`;
+  $("#back").onclick = () => go("study");
+  $("#go").onclick = () => start(shuffle(TF.filter(x => x.card.term === t)), t);
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => viewGroup(b.dataset.g));
+}
+
+/* ================= confusables ================= */
+let CONF_AREA = "all", CONF_Q = "";
+function gitemHTML(g){ const a = areaByName(g.area); const done = (g.quiz||[]).filter((_,i)=>rec("cf:"+g.id+"#"+i)).length;
+  return `<button class="gitem" data-g="${esc(g.id)}"><span class="meta"><span class="chip ac" style="--ac:${a.ac}">${esc(g.area)}</span><span>${esc(g.field)}</span><span style="margin-left:auto">${done}/${(g.quiz||[]).length}</span></span><b>${esc(g.title)}</b><span class="terms">${g.terms.map(t=>`<span>${esc(t.term)}</span>`).join("")}</span></button>`; }
+function viewConf(){
+  const list = GROUPS.filter(g => (CONF_AREA === "all" || g.area === CONF_AREA) && (!CONF_Q || g.title.includes(CONF_Q) || g.terms.some(t => t.term.includes(CONF_Q) || (t.reading||"").includes(CONF_Q))));
+  $("#app").innerHTML = `
+    <h1 style="font-size:22px">まぎらわしい語句</h1>
+    ${GROUPS.length ? `<div class="card"><button class="quick" id="cfGo"><span class="ic" style="background:var(--warn-soft);color:var(--warn)">4択</span><span class="tx"><b>4択に挑戦</b><span>説明文を読んで、まぎらわしい語句から選ぶ</span></span><span class="go">›</span></button></div>` : ""}
+    <div class="seg" id="cfSeg">${[["all","すべて"]].concat(AREAS.map(a=>[a.name,a.name])).map(([k,l])=>`<button data-k="${k}" class="${CONF_AREA===k?"on":""}">${l}</button>`).join("")}</div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--faint)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="例：APEC、売りオペ、ロック" value="${esc(CONF_Q)}" autocomplete="off"></div>
+    <div class="glist" id="glist">${list.map(gitemHTML).join("") || `<div class="empty">${GROUPS.length ? "見つかりませんでした" : "まぎらわしい語句集はまだ準備中です"}</div>`}</div>`;
+  if ($("#cfGo")) $("#cfGo").onclick = () => { const pool = CF.filter(x => CONF_AREA === "all" || x.g.area === CONF_AREA); start(pick(pool, 10), "まぎらわしい語句"); };
+  $("#cfSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; CONF_AREA = k; viewConf(); };
+  const ci = $("#cq"); ci.oninput = () => { CONF_Q = ci.value.trim(); const v = ci.value; viewConf(); const n = $("#cq"); n.focus(); n.setSelectionRange(v.length, v.length); };
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => viewGroup(b.dataset.g));
+}
+function compareHTML(c){ if (!c || !c.rows) return ""; return `<div class="diagram">${DIAG.compare(c)}</div>`; }
+function viewGroup(id){
+  const g = GROUPS.find(x => x.id === id); if (!g) return; const a = areaByName(g.area);
+  chrome("tabs"); setTab("conf");
+  $("#app").innerHTML = `
+    <button class="linkbtn" id="back" style="align-self:flex-start">‹ まぎらわしい語句へ</button>
+    <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(g.area)}</span><span class="chip">${esc(g.field)}</span></div><div class="term">${esc(g.title)}</div></div>
+    ${g.point ? `<div class="point">${esc(g.point)}</div>` : ""}
+    <div class="card deflist">${g.terms.map(t => `<div><b>${esc(t.term)}</b>${t.reading && t.reading !== t.term ? `<small>${esc(t.reading)}</small>` : ""}<p>${esc(t.def)}</p></div>`).join("")}</div>
+    ${compareHTML(g.compare)}
+    ${g.sources?.length ? `<span class="src">過去問での出題：${g.sources.map(esc).join("、")}</span>` : ""}
+    ${(g.quiz||[]).length ? `<button class="btn block" id="go">このグループを4択で解く（${g.quiz.length}問）</button>` : ""}`;
+  $("#back").onclick = () => go("conf");
+  if ($("#go")) $("#go").onclick = () => start(shuffle(CF.filter(x => x.g.id === g.id)), g.title);
+  window.scrollTo({top:0});
+}
+
+/* ================= stats & settings ================= */
+let RESET_ARMED = false;
+function viewStats(){
+  const all = TF.filter(x => rec(x.key)), ok = all.filter(x => rec(x.key).last === "ok");
+  const weak = {}; TF.concat(CF).forEach(x => { const r = rec(x.key); if (r && r.last !== "ok") { const t = x.kind === "tf" ? x.card.term : x.q.answer; weak[t] = (weak[t]||0) + 1; } });
+  const S = ST.set; const user = Sync.user;
+  $("#app").innerHTML = `
+    <h1 style="font-size:22px">記録</h1>
+    <div class="card sect">
+      <span class="eyebrow">アカウント</span>
+      ${!Sync.available ? `<p class="muted" style="margin:0">この表示環境ではログインを使えません。学習記録はこの端末のブラウザに保存されます。</p>` :
+        user ? `<div class="setrow"><div class="tx"><b>${esc(user.email || "ログイン中")}</b><small>${Sync.lastSync ? "最終同期 " + new Date(Sync.lastSync).toLocaleString("ja-JP") : "同期待ち"}</small></div><button class="btn ghost" id="logout" style="min-height:40px;padding:8px 14px">ログアウト</button></div>
+          <p class="muted" style="margin:0">学習記録はクラウドに保存され、同じGoogleアカウントでログインした端末どうしで同期されます。</p>`
+        : `<button class="gbtn" id="login"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Googleでログイン</button>
+          <p class="muted" style="margin:0">ログインすると、スマホとPCで学習記録を共有できます。</p>`}
+      ${Sync.error ? `<p style="margin:0;color:var(--ng);font-size:13px">${esc(Sync.error)}</p>` : ""}
+    </div>
+    <div class="stats3"><div><b>${all.length}</b><span>解いた問題</span></div><div><b>${all.length?Math.round(ok.length/all.length*100):0}%</b><span>直近正答率</span></div><div><b>${streakDays()}</b><span>連続日数</span></div></div>
+    <div class="card sect"><span class="eyebrow">分野別</span>
+      ${AREAS.map(a => { const s = fieldStats(a.fields); return `<div><div class="sect-h"><b style="color:${a.ac}">${a.name}</b><small>${s.done}/${s.total}・${s.done?Math.round(s.ok/s.done*100)+"%":"—"}</small></div>
+        ${a.fields.map(f => { const t = fieldStats([f]); return `<div class="setrow" style="font-size:13px;padding:3px 0"><span style="flex:1;min-width:0">${esc(f)}</span><span class="mini" style="--ac:${a.ac}"><i style="width:${t.total?t.done/t.total*100:0}%"></i></span><span class="pct" style="width:44px;text-align:right">${t.done?Math.round(t.ok/t.done*100)+"%":"—"}</span></div>`; }).join("")}</div>`; }).join("")}
+    </div>
+    <div class="card sect"><span class="eyebrow">苦手な語句</span>
+      <div class="list">${Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([t,n])=>`<button class="li" data-t="${esc(t)}"><span>${esc(t)}</span><small>${n}問ミス</small></button>`).join("") || '<div class="empty">まだありません</div>'}</div></div>
+    <div class="card sect"><span class="eyebrow">復習設定（間隔反復）</span>
+      <div class="setrow"><div class="tx"><b>間隔反復を使う</b><small>間違えた問題を翌日に、正解した問題は間隔をのばして再出題します</small></div><button class="toggle ${S.srs?"on":""}" id="tSrs" aria-label="間隔反復"></button></div>
+      <div><div class="tx" style="margin-bottom:6px"><b style="font-weight:500">1日の復習の上限</b></div>
+        <div class="seg" id="capSeg">${[[20,"20問"],[50,"50問"],[100,"100問"],[0,"上限なし"]].map(([k,l])=>`<button data-k="${k}" class="${S.cap===k?"on":""}">${l}</button>`).join("")}</div></div>
+      <div><div class="tx" style="margin-bottom:6px"><b style="font-weight:500">復習の間隔</b></div>
+        <div class="seg" id="ivSeg"><button data-k="std" class="${S.iv==="std"?"on":""}">標準</button><button data-k="short" class="${S.iv==="short"?"on":""}">短め</button></div><small class="muted">${S.iv==="short"?"正解するたびに 1→2→4→7→14→30日後":"正解するたびに 1→3→7→14→30→60日後"}に再出題（間違えたら翌日）</small></div>
+    </div>
+    <div class="card sect"><span class="eyebrow">データ</span>
+      <div class="confirm" id="resetBox">${RESET_ARMED ? `<span style="color:var(--ng);font-size:13.5px;flex:1">学習記録をすべて消します。元に戻せません。</span><button class="btn ghost" id="rCancel" style="min-height:40px">やめる</button><button class="btn" id="rDo" style="background:var(--ng);min-height:40px">消去する</button>` : `<button class="btn ghost" id="rArm">学習記録をリセット</button>`}</div></div>`;
+  if ($("#login")) $("#login").onclick = () => Sync.login();
+  if ($("#logout")) $("#logout").onclick = () => Sync.logout();
+  $("#tSrs").onclick = () => { S.srs = !S.srs; save(); viewStats(); };
+  $("#capSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (k == null) return; S.cap = +k; save(); viewStats(); };
+  $("#ivSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; S.iv = k; save(); viewStats(); };
+  document.querySelectorAll(".list [data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (CARDS.some(c=>c.term===t)) { setTab("study"); viewTerm(t); } else { const g = GROUPS.find(g=>g.terms.some(x=>x.term===t)); if (g) viewGroup(g.id); } });
+  if ($("#rArm")) $("#rArm").onclick = () => { RESET_ARMED = true; viewStats(); };
+  if ($("#rCancel")) $("#rCancel").onclick = () => { RESET_ARMED = false; viewStats(); };
+  if ($("#rDo")) $("#rDo").onclick = () => { RESET_ARMED = false; ST.rec = {}; ST.streak = {last:"", days:0}; save(); viewStats(); };
+}
+
+/* ================= quiz runner ================= */
+let Q = null; // {queue, pos, results, title}
+function start(items, title){ if (!items || !items.length) return; Q = { queue: items.slice(), pos: 0, results: [], title }; chrome("quiz"); renderQ(); }
+function qtop(){ return `<div class="qtop"><button class="xbtn" id="quit" aria-label="終了">×</button><div class="pbar"><i style="width:${Q.pos/Q.queue.length*100}%"></i></div><span class="qcount">${Q.pos+1}/${Q.queue.length}</span></div>`; }
+function renderQ(){ window.scrollTo({top:0}); const x = Q.queue[Q.pos]; (x.kind === "tf" ? renderTF : renderCF)(x); $("#quit").onclick = finish; }
+function stmtHTML(v, o={}){ return v.segments.map((s,i)=>`<span class="s ${o.reveal && i===v.wrong?"wrong":""} ${o.picked===i?"picked":""}" data-i="${i}">${esc(s)}</span>`).join(""); }
+function renderTF(x){
+  const c = x.card, v = x.v, a = AREA_OF[c.field] || AREAS[0];
+  $("#app").innerHTML = `${qtop()}
+    <div class="card">
+      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
+      <div class="term">${esc(c.term)}</div>
+      <div class="stmt" id="stmt">${stmtHTML(v)}</div>
+    </div>
+    <div id="act" class="ox"><button class="o" id="bo">○<small>正しい</small></button><button class="x" id="bx">×<small>誤り</small></button></div>
+    <div id="res" class="res"></div>`;
+  act(`<button class="btn ghost" disabled>答えを選んでください</button>`);
+  $("#bo").onclick = () => judgeTF(-1);
   $("#bx").onclick = () => {
     $("#stmt").classList.add("picking");
-    $("#act").innerHTML = `<div class="hint">間違っている部分をタップしてください</div>`;
-    $("#stmt").onclick = e => { const s = e.target.closest(".seg"); if (!s) return; judge(+s.dataset.i); };
+    $("#act").className = ""; $("#act").innerHTML = `<div class="hint">間違っている部分をタップ<button id="undo">戻る</button></div>`;
+    $("#undo").onclick = () => renderTF(x);
+    $("#stmt").onclick = e => { const s = e.target.closest(".s"); if (s) judgeTF(+s.dataset.i); };
   };
 }
-
-function judge(sel){
-  const x = S.queue[S.pos], c = x.card, v = x.v;
-  const isWrong = v.wrong >= 0;
-  let result;
-  if (!isWrong) result = sel === -1 ? "ok" : "ng";
-  else if (sel === -1) result = "ng";
-  else result = sel === v.wrong ? "ok" : "part";
-  const r = rec(x.key); r.n++; if (result==="ok") r.ok++; r.last = result; r.t = Date.now(); REC[x.key]=r; save();
-  S.results[S.pos] = result;
-  const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null;
-  st.innerHTML = stmtHTML(v, { reveal: true, picked: sel >= 0 ? sel : undefined });
-  $("#act").innerHTML = "";
-  const head = isWrong ? "この文は 誤り（×）" : "この文は 正しい（○）";
-  const msg = result==="ok" ? "正解！" : result==="part" ? "×は正解。でも誤りの場所が違います" : "不正解";
+function judgeTF(sel){
+  const x = Q.queue[Q.pos], c = x.card, v = x.v, isWrong = v.wrong >= 0;
+  const result = !isWrong ? (sel === -1 ? "ok" : "ng") : (sel === -1 ? "ng" : (sel === v.wrong ? "ok" : "part"));
+  record(x.key, result); Q.results[Q.pos] = result;
+  const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, {reveal:true, picked: sel >= 0 ? sel : undefined});
+  $("#act").remove();
+  const msg = result==="ok" ? "正解" : result==="part" ? "×は正解。誤りの場所が違います" : "不正解";
   $("#res").innerHTML = `
-    <div class="verdict ${result==="ok"?"ok":result==="part"?"part":"ng"}">${msg}　—　${head}</div>
+    <div class="verdict ${result==="ok"?"ok":result==="part"?"part":"ng"}">${msg}<small>${isWrong ? "この文は誤り（×）" : "この文は正しい（○）"}</small></div>
     ${isWrong ? `<div class="fix">下線部 → 正しくは <b>${esc(v.fix)}</b></div>` : ""}
     ${v.explain ? `<div class="explain">${esc(v.explain)}</div>` : ""}
-    <div class="vp" style="margin-top:10px">狙われる視点：${esc(c.viewpoint)}</div>
+    <div class="vp">狙われる視点：${esc(c.viewpoint)}</div>
     ${c.essence ? `<div class="essence">${esc(c.essence)}</div>` : ""}
     ${renderDiagrams(c.diagram)}
     ${c.sources?.length ? `<div class="src">過去問での出題：${c.sources.map(esc).join("、")}</div>` : ""}`;
   const others = c.variants.length - 1;
-  bar(`${others?`<button class="btn ghost" id="more">別パターン ${others}問</button>`:""}<button class="btn" id="next">${S.pos+1<S.queue.length?"次へ":"結果"}</button>`);
-  $("#next").onclick = () => { S.pos++; S.pos < S.queue.length ? renderQ() : finish(); };
+  act(`${others?`<button class="btn ghost" id="more">別パターン ${others}問</button>`:""}<button class="btn" id="next">${Q.pos+1<Q.queue.length?"次へ":"結果を見る"}</button>`);
+  $("#next").onclick = next;
   if (others) $("#more").onclick = () => {
-    const rest = c.variants.map((vv,i)=>({key:c.id+"#"+i, card:c, v:vv, i})).filter(y=>y.i!==x.i);
-    S.queue.splice(S.pos+1, 0, ...shuffle(rest).filter(y=>!S.queue.slice(S.pos+1).some(z=>z.key===y.key)));
-    S.pos++; renderQ();
+    const rest = c.variants.map((vv,i)=>BYKEY["tf:"+c.id+"#"+i]).filter(y => y && y.i !== x.i && !Q.queue.slice(Q.pos+1).some(z=>z.key===y.key));
+    Q.queue.splice(Q.pos+1, 0, ...shuffle(rest)); next();
   };
-  window.scrollTo({top:0});
 }
-
+function choicesFor(x){
+  const g = x.g; let names = g.terms.map(t => t.term);
+  if (names.length > 4) names = [x.q.answer].concat(shuffle(names.filter(n => n !== x.q.answer)).slice(0,3));
+  if (names.length < 3) { const extra = shuffle(GROUPS.filter(o => o.id !== g.id && o.field === g.field).flatMap(o => o.terms.map(t=>t.term))).filter(n => !names.includes(n)); names = names.concat(extra.slice(0, 3 - names.length)); }
+  return shuffle(names.slice());
+}
+function defOf(name){ for (const g of GROUPS) { const t = g.terms.find(t => t.term === name); if (t) return t; } return {term:name, def:""}; }
+function renderCF(x){
+  const g = x.g, a = areaByName(g.area); const ch = choicesFor(x); x._ch = ch;
+  $("#app").innerHTML = `${qtop()}
+    <div class="card">
+      <div class="chips"><span class="chip hot">まぎらわしい語句</span><span class="chip ac" style="--ac:${a.ac}">${esc(g.field)}</span></div>
+      <div class="vp" style="margin-top:6px">${esc(g.title)}</div>
+      <div class="prompt">${esc(x.q.prompt)}</div>
+    </div>
+    <div class="opts" id="opts">${ch.map((n,i)=>`<button class="opt" data-i="${i}">${esc(n)}${defOf(n).reading && defOf(n).reading!==n?`<small>${esc(defOf(n).reading)}</small>`:""}<span class="def">${esc(defOf(n).def)}</span></button>`).join("")}</div>
+    <div id="res" class="res"></div>`;
+  act(`<button class="btn ghost" disabled>答えを選んでください</button>`);
+  $("#opts").onclick = e => { const b = e.target.closest(".opt"); if (!b || $("#opts").dataset.done) return; judgeCF(+b.dataset.i); };
+}
+function judgeCF(i){
+  const x = Q.queue[Q.pos], g = x.g, chosen = x._ch[i], ok = chosen === x.q.answer;
+  record(x.key, ok ? "ok" : "ng"); Q.results[Q.pos] = ok ? "ok" : "ng";
+  const box = $("#opts"); box.dataset.done = "1";
+  box.querySelectorAll(".opt").forEach((b,j) => { b.classList.add("done"); if (x._ch[j] === x.q.answer) b.classList.add("right"); else if (j === i) b.classList.add("bad"); });
+  $("#res").innerHTML = `<div class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}<small>答え：${esc(x.q.answer)}</small></div>
+    ${g.point ? `<div class="point">${esc(g.point)}</div>` : ""}${compareHTML(g.compare)}`;
+  act(`<button class="btn ghost" id="grp">グループを見る</button><button class="btn" id="next">${Q.pos+1<Q.queue.length?"次へ":"結果を見る"}</button>`);
+  $("#next").onclick = next; $("#grp").onclick = () => { const id = g.id; Q = null; viewGroup(id); };
+}
+function next(){ Q.pos++; Q.pos < Q.queue.length ? renderQ() : finish(); }
 function finish(){
-  if (!S) return renderHome();
-  const done = S.results.filter(Boolean).length, ok = S.results.filter(r=>r==="ok").length;
-  const wrongs = S.queue.map((x,i)=>({x,r:S.results[i]})).filter(o=>o.r && o.r!=="ok");
+  if (!Q) return go("home");
+  const done = Q.results.filter(Boolean).length, ok = Q.results.filter(r=>r==="ok").length, pct = done ? Math.round(ok/done*100) : 0;
+  const wrongs = Q.queue.map((x,i)=>({x,r:Q.results[i]})).filter(o=>o.r && o.r!=="ok");
+  const R = 52, C = 2*Math.PI*R;
+  chrome("quiz"); window.scrollTo({top:0});
   $("#app").innerHTML = `
-  <div class="card"><h2>結果</h2>
-    <div class="stats"><div class="stat"><b>${done}</b><span>解いた数</span></div><div class="stat"><b>${ok}</b><span>完全正解</span></div><div class="stat"><b>${done?Math.round(ok/done*100):0}%</b><span>正答率</span></div></div>
-  </div>
-  ${wrongs.length?`<div class="card"><h2>見直し</h2><div class="list">${wrongs.map(o=>`<div class="it" data-k="${esc(o.x.key)}"><span>${esc(o.x.card.term)}<br><small>${esc(o.x.card.viewpoint)}</small></span><small>${o.r==="part"?"場所ちがい":"×"}</small></div>`).join("")}</div></div>`:""}`;
+    <div class="card" style="text-align:center">
+      <span class="eyebrow">${esc(Q.title || "結果")}</span>
+      <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--surface2)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="26" font-weight="700">${pct}%</text></svg>
+      <div class="stats3"><div><b>${done}</b><span>解いた</span></div><div><b>${ok}</b><span>正解</span></div><div><b>${done-ok}</b><span>要復習</span></div></div>
+    </div>
+    ${wrongs.length ? `<div class="card sect"><span class="eyebrow">見直し</span><div class="list">${wrongs.map(o => `<button class="li" data-k="${esc(o.x.key)}"><span>${esc(o.x.kind==="tf"?o.x.card.term:o.x.q.answer)}<br><small>${esc(o.x.kind==="tf"?o.x.card.viewpoint:o.x.g.title)}</small></span><small>${o.r==="part"?"場所ちがい":"×"}</small></button>`).join("")}</div></div>` : ""}
+    ${ST.set.srs && wrongs.length ? `<p class="muted" style="text-align:center;margin:0">間違えた${wrongs.length}問は、明日の「今日の復習」に入ります。</p>` : ""}`;
   const W = wrongs.map(o=>o.x);
-  S = null;
-  bar(`<button class="btn ghost" id="home">ホーム</button>${W.length?`<button class="btn" id="retry">間違いだけもう一度</button>`:""}`);
-  $("#home").onclick = renderHome;
-  if (W.length) $("#retry").onclick = () => start(shuffle(W.slice()));
-  document.querySelectorAll(".list .it").forEach(el => el.onclick = () => { const it = ITEMS.find(y=>y.key===el.dataset.k); start([it]); });
+  act(`<button class="btn ghost" id="home">ホームへ</button>${W.length?`<button class="btn" id="retry">間違いをもう一度</button>`:""}`);
+  $("#home").onclick = () => go("home");
+  if (W.length) $("#retry").onclick = () => start(shuffle(W.slice()), "やり直し");
+  document.querySelectorAll(".list [data-k]").forEach(b => b.onclick = () => start([BYKEY[b.dataset.k]], "見直し"));
 }
 
-// ---------- index ----------
-function renderIndex(q=""){
-  setTab("index"); bar(null);
-  const terms = {};
-  CARDS.forEach(c => (terms[c.term] = terms[c.term] || []).push(c));
-  const keys = Object.keys(terms).filter(t => !q || t.includes(q) || terms[t].some(c=>c.field.includes(q)||c.viewpoint.includes(q)))
-    .sort((a,b)=> (Math.max(...terms[b].map(c=>c.frequency||1)) - Math.max(...terms[a].map(c=>c.frequency||1))) || a.localeCompare(b,"ja"));
-  $("#app").innerHTML = `
-  <div class="card"><input type="search" id="q" placeholder="語句・分野で検索（例：直接請求、為替）" value="${esc(q)}"></div>
-  <div class="card list">${keys.slice(0,400).map(t=>{ const cs=terms[t]; const n=cs.reduce((s,c)=>s+c.variants.length,0); const fr=Math.max(...cs.map(c=>c.frequency||1));
-    return `<div class="it" data-t="${esc(t)}"><span><b>${esc(t)}</b><br><small>${esc(cs[0].field)}・視点${cs.length}つ</small></span><small>${fr>=2?"頻出"+fr+" ・":""}${n}問</small></div>`; }).join("") || '<p class="muted">該当なし</p>'}</div>`;
-  const inp = $("#q"); inp.oninput = () => { const v=inp.value; renderIndex(v); const n=$("#q"); n.focus(); n.setSelectionRange(v.length,v.length); };
-  document.querySelectorAll(".list .it").forEach(el => el.onclick = () => renderTerm(el.dataset.t));
-}
-function renderTerm(t){
-  const cs = CARDS.filter(c=>c.term===t);
-  $("#app").innerHTML = `
-  <div class="term">${esc(t)}</div><div class="muted">${esc(cs[0].field)}</div>
-  ${cs.map(c=>`<div class="card"><h2>視点：${esc(c.viewpoint)}</h2>
-    ${c.essence?`<div class="essence" style="margin-top:0">${esc(c.essence)}</div>`:""}
-    ${renderDiagrams(c.diagram)}
-    <div class="src">${c.variants.length}問${c.sources?.length?" ／ 出題："+c.sources.map(esc).join("、"):""}</div></div>`).join("")}`;
-  bar(`<button class="btn ghost" id="back">一覧へ</button><button class="btn" id="go">この語句を解く</button>`);
-  $("#back").onclick = () => renderIndex();
-  $("#go").onclick = () => start(shuffle(ITEMS.filter(x=>x.card.term===t)));
-}
+/* ================= sync (Supabase + Google) ================= */
+const Sync = {
+  url: "https://umbhnuthgduedqwummes.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtYmhudXRoZ2R1ZWRxd3VtbWVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTk4NTgsImV4cCI6MjExMDg3NTg1OH0.ckAsP8gBg7xAqwBxGvpHj0d3yv91vQVNk7HW2ko9DoQ",
+  client: null, user: null, available: false, lastSync: 0, error: "", timer: null, busy: false,
+  init(){
+    if (window.SEIKEI_NO_SYNC || !window.supabase || !/^https?:/.test(location.protocol)) { this.badge(); return; }
+    try {
+      this.client = window.supabase.createClient(this.url, this.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "seikei-auth" } });
+      this.available = true;
+      this.client.auth.onAuthStateChange((ev, session) => { const was = this.user; this.user = session ? session.user : null; this.badge(); if (this.user && (!was || was.id !== this.user.id)) this.pull(); });
+      this.client.auth.getSession().then(({data}) => { this.user = data.session ? data.session.user : null; this.badge(); if (this.user) this.pull(); });
+    } catch(e) { this.available = false; }
+    const q = new URLSearchParams(location.search); if (q.get("error_description")) this.error = "ログインできませんでした：" + q.get("error_description");
+    this.badge();
+  },
+  badge(){ const b = $("#sync"); if (!this.available) { b.hidden = true; return; } b.hidden = false; b.classList.toggle("on", !!this.user); $("#syncText").textContent = this.user ? "同期中" : "未ログイン"; b.onclick = () => go("stats"); b.style.cursor = "pointer"; },
+  async login(){
+    this.error = "";
+    const redirectTo = location.origin + location.pathname;
+    const { error } = await this.client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+    if (error) { this.error = /provider is not enabled|Unsupported provider/i.test(error.message) ? "Googleログインがまだ有効になっていません（Supabaseの設定が必要です）。" : "ログインできませんでした：" + error.message; viewStats(); }
+  },
+  async logout(){ await this.client.auth.signOut(); this.user = null; this.badge(); viewStats(); },
+  async pull(){
+    if (!this.client || !this.user) return;
+    const { data, error } = await this.client.from("seikei_progress").select("data").eq("user_id", this.user.id).maybeSingle();
+    if (error) { this.error = "同期できませんでした：" + error.message; return; }
+    if (data && data.data && data.data.ver) { ST = merge(ST, data.data, (data.data.t||0) > (ST.t||0)); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} }
+    await this.push(); refresh();
+  },
+  schedule(){ if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 2500); },
+  async push(){
+    if (!this.client || !this.user || this.busy) return; this.busy = true;
+    const { error } = await this.client.from("seikei_progress").upsert({ user_id: this.user.id, data: ST, updated_at: new Date().toISOString() });
+    this.busy = false;
+    if (error) this.error = "同期できませんでした：" + error.message; else { this.error = ""; this.lastSync = Date.now(); }
+  }
+};
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && Sync.user) Sync.push(); });
+function refresh(){ if (Q) return; const t = document.querySelector(".tabbar button.on")?.dataset.tab || "home"; if (["home","stats"].includes(t)) go(t); }
 
-// ---------- stats ----------
-function renderStats(){
-  setTab("stats"); bar(null);
-  const rows = FIELDS.map(f => { const it = ITEMS.filter(x=>x.card.field===f); if(!it.length) return null;
-    const d = it.filter(x=>rec(x.key).n), ok = it.filter(x=>rec(x.key).last==="ok");
-    return {f, total: it.length, d: d.length, ok: ok.length}; }).filter(Boolean);
-  const weak = ITEMS.filter(x=>{const r=rec(x.key); return r.n && r.last!=="ok";});
-  const wt = {}; weak.forEach(x=>wt[x.card.term]=(wt[x.card.term]||0)+1);
-  $("#app").innerHTML = `
-  <div class="card"><h2>分野別</h2>
-    <table class="cmp"><tr><th>分野</th><th>学習</th><th>正答</th></tr>
-    ${rows.map(r=>`<tr><td>${esc(r.f)}<div class="progress"><i style="width:${r.d/r.total*100}%"></i></div></td><td>${r.d}/${r.total}</td><td>${r.d?Math.round(r.ok/r.d*100)+"%":"—"}</td></tr>`).join("")}</table></div>
-  <div class="card"><h2>苦手な語句</h2><div class="list">${Object.entries(wt).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([t,n])=>`<div class="it" data-t="${esc(t)}"><span>${esc(t)}</span><small>${n}問ミス</small></div>`).join("")||'<p class="muted">まだありません</p>'}</div></div>
-  <div class="card"><button class="btn ghost" id="reset">記録をリセット</button></div>`;
-  document.querySelectorAll(".list .it").forEach(el => el.onclick = () => renderTerm(el.dataset.t));
-  $("#reset").onclick = () => { if (confirm("学習記録をすべて消しますか？")) { REC = {}; save(); renderStats(); } };
-}
-
-// ---------- diagrams ----------
+/* ================= diagrams ================= */
 function renderDiagrams(d){
   if (!d) return "";
   const arr = Array.isArray(d) ? d : [d];
@@ -397,7 +702,12 @@ const DIAG = {
   }
 };
 
-if (!CARDS.length) $("#app").innerHTML = '<div class="card">問題データ（data.js）がありません。</div>'; else renderHome();
+
+
+/* ================= boot ================= */
+load();
+Sync.init();
+if (!CARDS.length) $("#app").innerHTML = '<div class="empty">問題データを読み込めませんでした。</div>'; else go("home");
 </script>
 </body>
 </html>

@@ -27,10 +27,25 @@ for f in sorted(glob.glob(os.path.join(ROOT, "questions", "*.json"))):
         if not good: continue
         c["variants"] = good
         ids.add(cid); cards.append(c)
+groups, gids = [], set()
+for f in sorted(glob.glob(os.path.join(ROOT, "confusables", "*.json"))):
+    try:
+        data = json.load(open(f, encoding="utf-8"))
+    except Exception as e:
+        errs.append(f"{f}: JSON error {e}"); continue
+    for g in data:
+        gid = g.get("id"); terms = g.get("terms") or []
+        names = [t.get("term") for t in terms]
+        if not gid or len(terms) < 2 or gid in gids:
+            errs.append(f"{os.path.basename(f)}: bad/dup group {gid}"); continue
+        g["quiz"] = [q for q in (g.get("quiz") or []) if q.get("answer") in names and q.get("prompt")]
+        gids.add(gid); groups.append(g)
 out = os.path.join(ROOT, "app", "data.js")
 with open(out, "w", encoding="utf-8") as fp:
     fp.write("window.QUESTIONS=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    fp.write("window.CONFUSABLES=" + json.dumps(groups, ensure_ascii=False, separators=(",", ":")) + ";\n")
 nv = sum(len(c["variants"]) for c in cards)
+print(f"groups={len(groups)} cfq={sum(len(g['quiz']) for g in groups)}")
 print(f"cards={len(cards)} variants={nv} terms={len({c['term'] for c in cards})} -> {out}")
 for e in errs[:50]: print("WARN", e, file=sys.stderr)
 if len(errs) > 50: print(f"WARN ... {len(errs)-50} more", file=sys.stderr)
