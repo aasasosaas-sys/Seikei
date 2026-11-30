@@ -549,10 +549,14 @@ function viewStats(){
     <div class="card sect">
       <span class="eyebrow">アカウント</span>
       ${!Sync.available ? `<p class="muted" style="margin:0">この表示環境ではログインを使えません。学習記録はこの端末のブラウザに保存されます。</p>` :
-        user ? `<div class="setrow"><div class="tx"><b>${esc(user.email || "ログイン中")}</b><small>${Sync.lastSync ? "最終同期 " + new Date(Sync.lastSync).toLocaleString("ja-JP") : "同期待ち"}</small></div><button class="btn ghost" id="logout" style="min-height:40px;padding:8px 14px">ログアウト</button></div>
-          <p class="muted" style="margin:0">学習記録はクラウドに保存され、同じGoogleアカウントでログインした端末どうしで同期されます。</p>`
-        : `<button class="gbtn" id="login"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Googleでログイン</button>
-          <p class="muted" style="margin:0">ログインすると、スマホとPCで学習記録を共有できます。</p>`}
+        user ? `<div class="setrow"><div class="tx"><b>${esc(user.id)}</b><small>${Sync.lastSync ? "最終同期 " + new Date(Sync.lastSync).toLocaleString("ja-JP") : "同期待ち"}</small></div><button class="btn ghost" id="logout" style="min-height:40px;padding:8px 14px">ログアウト</button></div>
+          <p class="muted" style="margin:0">学習記録はクラウドに保存され、同じIDでログインした端末どうしで同期されます。</p>`
+        : `<form id="authForm" class="sect" autocomplete="on">
+            <label class="search" style="padding:0 12px"><input id="aid" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ID（半角英数字・3〜20文字）" maxlength="20" required></label>
+            <label class="search" style="padding:0 12px"><input id="apw" name="password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）" required></label>
+            <div style="display:flex;gap:8px"><button type="submit" class="btn" id="doLogin" style="flex:1">ログイン</button><button type="button" class="btn ghost" id="doSignup" style="flex:1">新規登録</button></div>
+          </form>
+          <p class="muted" style="margin:0">IDとパスワードを決めて「新規登録」すると、スマホやPCで同じIDでログインして学習記録を共有できます。メールアドレスは不要です。パスワードを忘れると戻せないので、控えておいてください。</p>`}
       ${Sync.error ? `<p style="margin:0;color:var(--ng);font-size:13px">${esc(Sync.error)}</p>` : ""}
     </div>
     <div class="stats3"><div><b>${all.length}</b><span>解いた問題</span></div><div><b>${all.length?Math.round(ok.length/all.length*100):0}%</b><span>直近正答率</span></div><div><b>${streakDays()}</b><span>連続日数</span></div></div>
@@ -571,8 +575,14 @@ function viewStats(){
     </div>
     <div class="card sect"><span class="eyebrow">データ</span>
       <div class="confirm" id="resetBox">${RESET_ARMED ? `<span style="color:var(--ng);font-size:13.5px;flex:1">学習記録をすべて消します。元に戻せません。</span><button class="btn ghost" id="rCancel" style="min-height:40px">やめる</button><button class="btn" id="rDo" style="background:var(--ng);min-height:40px">消去する</button>` : `<button class="btn ghost" id="rArm">学習記録をリセット</button>`}</div></div>`;
-  if ($("#login")) $("#login").onclick = () => Sync.login();
-  if ($("#logout")) $("#logout").onclick = () => Sync.logout();
+  if ($("#logout")) $("#logout").onclick = async () => { await Sync.logout(); viewStats(); };
+  if ($("#authForm")) {
+    const run = async mode => { const id = $("#aid").value.trim(), pw = $("#apw").value; if (!id || !pw) { Sync.error = "IDとパスワードを入力してください"; viewStats(); return; }
+      $("#doLogin").disabled = $("#doSignup").disabled = true; $(mode === "signup" ? "#doSignup" : "#doLogin").textContent = "確認中…";
+      await Sync.auth(mode, id, pw); viewStats(); };
+    $("#authForm").onsubmit = e => { e.preventDefault(); run("login"); };
+    $("#doSignup").onclick = () => run("signup");
+  }
   $("#tSrs").onclick = () => { S.srs = !S.srs; save(); viewStats(); };
   $("#capSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (k == null) return; S.cap = +k; save(); viewStats(); };
   $("#ivSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; S.iv = k; save(); viewStats(); };
@@ -686,47 +696,58 @@ function finish(){
 const Sync = {
   url: "https://umbhnuthgduedqwummes.supabase.co",
   key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtYmhudXRoZ2R1ZWRxd3VtbWVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTk4NTgsImV4cCI6MjExMDg3NTg1OH0.ckAsP8gBg7xAqwBxGvpHj0d3yv91vQVNk7HW2ko9DoQ",
-  client: null, user: null, available: false, lastSync: 0, error: "", timer: null, busy: false,
+  user: null, available: false, lastSync: 0, error: "", timer: null, busy: false, AKEY: "seikei-account",
+  async rpc(fn, args){
+    const r = await fetch(this.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: this.key, Authorization: "Bearer " + this.key, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    if (!r.ok) throw new Error("通信エラー（" + r.status + "）");
+    return r.json();
+  },
   init(){
     if (window.SEIKEI_NO_SYNC || !/^https?:/.test(location.protocol)) { this.badge(); return; }
-    if (!window.supabase) { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; sc.async = true; sc.onload = () => this.init(); sc.onerror = () => this.badge(); document.head.appendChild(sc); return; }
-    try {
-      this.client = window.supabase.createClient(this.url, this.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "seikei-auth" } });
-      this.available = true;
-      this.client.auth.onAuthStateChange((ev, session) => { const was = this.user; this.user = session ? session.user : null; this.badge(); if (this.user && (!was || was.id !== this.user.id)) this.pull(); });
-      this.client.auth.getSession().then(({data}) => { this.user = data.session ? data.session.user : null; this.badge(); if (this.user) this.pull(); });
-    } catch(e) { this.available = false; }
-    const q = new URLSearchParams(location.search); if (q.get("error_description")) this.error = "ログインできませんでした：" + q.get("error_description");
+    this.available = true;
+    try { const a = JSON.parse(localStorage.getItem(this.AKEY) || "null"); if (a && a.id && a.token) this.user = a; } catch(e){}
     this.badge();
+    if (this.user) this.pull();
   },
-  badge(){ const b = $("#sync"); if (!this.available) { b.hidden = true; return; } b.hidden = false; b.classList.toggle("on", !!this.user); $("#syncText").textContent = this.user ? "同期中" : "未ログイン"; b.onclick = () => go("stats"); b.style.cursor = "pointer"; },
-  async login(){
+  badge(){ const b = $("#sync"); if (!this.available) { b.hidden = true; return; } b.hidden = false; b.classList.toggle("on", !!this.user); $("#syncText").textContent = this.user ? this.user.id : "未ログイン"; b.onclick = () => go("stats"); b.style.cursor = "pointer"; },
+  async auth(mode, id, pass){
     this.error = "";
     try {
-      const st = await fetch(this.url + "/auth/v1/settings", { headers: { apikey: this.key } }).then(r => r.json());
-      if (!st || !st.external || !st.external.google) { this.error = "Googleログインがまだ有効になっていません。Supabaseの管理画面で Google プロバイダーをオンにすると使えるようになります。"; viewStats(); return; }
-    } catch(e) {}
-    const redirectTo = location.origin + location.pathname;
-    const { error } = await this.client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
-    if (error) { this.error = /provider is not enabled|Unsupported provider/i.test(error.message) ? "Googleログインがまだ有効になっていません（Supabaseの設定が必要です）。" : "ログインできませんでした：" + error.message; viewStats(); }
+      const res = await this.rpc(mode === "signup" ? "seikei_signup" : "seikei_login", { p_id: id, p_pass: pass });
+      if (res.error) { this.error = res.error; return false; }
+      this.user = { id: res.id, token: res.token };
+      try { localStorage.setItem(this.AKEY, JSON.stringify(this.user)); } catch(e){}
+      this.badge();
+      await this.pull();
+      return true;
+    } catch(e) { this.error = "ログインできませんでした：" + e.message; return false; }
   },
-  async logout(){ await this.client.auth.signOut(); this.user = null; this.badge(); viewStats(); },
+  async logout(){
+    if (this.user) { try { await this.push(); await this.rpc("seikei_logout", { p_id: this.user.id, p_token: this.user.token }); } catch(e){} }
+    this.user = null; try { localStorage.removeItem(this.AKEY); } catch(e){}
+    this.badge();
+  },
   async pull(){
-    if (!this.client || !this.user) return;
-    const { data, error } = await this.client.from("seikei_progress").select("data").eq("user_id", this.user.id).maybeSingle();
-    if (error) { this.error = "同期できませんでした：" + error.message; return; }
-    if (data && data.data && data.data.ver) { ST = merge(ST, data.data, (data.data.t||0) > (ST.t||0)); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} }
-    await this.push(); refresh();
+    if (!this.user) return;
+    try {
+      const res = await this.rpc("seikei_pull", { p_id: this.user.id, p_token: this.user.token });
+      if (res && res.error === "auth") { this.error = "ログインの有効期限が切れました。もう一度ログインしてください。"; this.user = null; try { localStorage.removeItem(this.AKEY); } catch(e){} this.badge(); refresh(); return; }
+      const d = res && res.data;
+      if (d && d.ver) { ST = merge(ST, d, (d.t||0) > (ST.t||0)); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch(e){} }
+      await this.push(); refresh();
+    } catch(e) { this.error = "同期できませんでした：" + e.message; }
   },
   schedule(){ if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 2500); },
   async push(){
-    if (!this.client || !this.user || this.busy) return; this.busy = true;
-    const { error } = await this.client.from("seikei_progress").upsert({ user_id: this.user.id, data: ST, updated_at: new Date().toISOString() });
+    if (!this.user || this.busy) return; this.busy = true;
+    try {
+      const res = await this.rpc("seikei_push", { p_id: this.user.id, p_token: this.user.token, p_data: ST });
+      if (res && res.error) this.error = "同期できませんでした"; else { this.error = ""; this.lastSync = Date.now(); }
+    } catch(e) { this.error = "同期できませんでした：" + e.message; }
     this.busy = false;
-    if (error) this.error = "同期できませんでした：" + error.message; else { this.error = ""; this.lastSync = Date.now(); }
   }
 };
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && Sync.user) Sync.push(); });
+document.addEventListener("visibilitychange", () => { if (!Sync.user) return; if (document.visibilityState === "hidden") Sync.push(); else Sync.pull(); });
 function refresh(){ if (Q) return; const t = document.querySelector(".tabbar button.on")?.dataset.tab || "home"; if (["home","stats"].includes(t)) go(t); }
 
 /* ================= diagrams ================= */
