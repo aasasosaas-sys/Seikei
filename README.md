@@ -25,3 +25,6 @@
 ```bash
 python3 tools/build.py
 ```
+
+## Web版（Claude Artifact）
+`python3 tools/build_artifact.py <出力フォルダ>` で公開用の `index.html` と `questions.json` を作れます。
