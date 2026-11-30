@@ -702,6 +702,10 @@ const Sync = {
   badge(){ const b = $("#sync"); if (!this.available) { b.hidden = true; return; } b.hidden = false; b.classList.toggle("on", !!this.user); $("#syncText").textContent = this.user ? "同期中" : "未ログイン"; b.onclick = () => go("stats"); b.style.cursor = "pointer"; },
   async login(){
     this.error = "";
+    try {
+      const st = await fetch(this.url + "/auth/v1/settings", { headers: { apikey: this.key } }).then(r => r.json());
+      if (!st || !st.external || !st.external.google) { this.error = "Googleログインがまだ有効になっていません。Supabaseの管理画面で Google プロバイダーをオンにすると使えるようになります。"; viewStats(); return; }
+    } catch(e) {}
     const redirectTo = location.origin + location.pathname;
     const { error } = await this.client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
     if (error) { this.error = /provider is not enabled|Unsupported provider/i.test(error.message) ? "Googleログインがまだ有効になっていません（Supabaseの設定が必要です）。" : "ログインできませんでした：" + error.message; viewStats(); }
