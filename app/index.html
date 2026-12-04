@@ -297,7 +297,7 @@ const fieldOf = x => x.kind === "tf" ? x.card.field : x.g.field;
 
 /* ================= state ================= */
 const KEY = "seikei-drill-v2";
-let ST = { ver:2, rec:{}, pref:{fields:[], mode:"mix", n:20, area:"all"}, set:{srs:true, cap:50, iv:"std", custom:[1,3,7,14,30,60], wrong:"reset", wrongWhen:"tomorrow", part:"wrong", firstOk:true, mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"}, streak:{last:"", days:0}, t:0 };
+let ST = { ver:2, rec:{}, pref:{fields:[], mode:"mix", n:20, area:"all"}, set:{}, streak:{last:"", days:0}, t:0 };
 function load(){
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) ST = merge(ST, s, true); } catch(e){}
   try { // migrate v1
@@ -320,25 +320,40 @@ function merge(a, b, takeB){
   return out;
 }
 const rec = k => ST.rec[k] || null;
-const INTERVALS = { short:[1,2,4,7,14,30], std:[1,3,7,14,30,60], long:[2,5,12,30,60,120] };
-const SET_DEFAULT = {srs:true, cap:50, iv:"std", custom:[1,3,7,14,30,60], wrong:"reset", wrongWhen:"tomorrow", part:"wrong", firstOk:true, mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
+const CYCLES = {
+  w: { short:[1,2,4,7,14], std:[1,3,7,14,30], long:[1,4,10,30,60] },
+  o: { short:[3,7,14,30], std:[7,14,30,60], long:[14,30,60,120] },
+};
+const SET_DEFAULT = {srs:true, target:"all", wIv:"std", wCustom:[1,3,7,14,30], oIv:"std", oCustom:[7,14,30,60], graduate:false, cap:50, wrong:"reset", wrongWhen:"tomorrow", part:"wrong", mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
 function S_(){ return Object.assign({}, SET_DEFAULT, ST.set, {kinds: Object.assign({}, SET_DEFAULT.kinds, ST.set.kinds || {})}); }
-function intervals(){ const S = S_(); if (S.iv === "custom") { const c = (S.custom || []).map(n => Math.max(0, Math.min(365, Math.round(+n || 0)))); return c.length ? c : INTERVALS.std; } return INTERVALS[S.iv] || INTERVALS.std; }
+function cycle(w){ const S = S_(), k = w ? "w" : "o", mode = S[k + "Iv"];
+  if (mode === "custom") { const c = (S[k + "Custom"] || []).map(n => Math.max(0, Math.min(365, Math.round(+n || 0)))); return c.length ? c : CYCLES[k].std; }
+  return CYCLES[k][mode] || CYCLES[k].std; }
+const cycleText = c => c.map(d => d === 0 ? "当日" : d + "日").join("→");
 function today(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function endOfToday(){ const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); }
 function record(key, result){
-  const now = Date.now(), iv = intervals(), S = S_(), top = iv.length - 1;
-  const r = ST.rec[key] || {n:0, ok:0, box:-1};
+  const now = Date.now(), S = S_();
+  const r = ST.rec[key] || {n:0, ok:0};
   const first = !r.n; r.n++; r.t = now; r.last = result;
-  let kind = result === "ok" ? "ok" : result === "part" ? ({wrong:"ng", back:"back", hold:"hold"}[S.part] || "ng") : "ng";
-  const cur = Math.max(0, r.box ?? 0);
-  if (kind === "ok") {
-    r.ok++;
-    if (first && !S.firstOk) { r.box = top; r.due = null; }
-    else { r.box = first ? Math.min(1, top) : Math.min(cur + 1, top); r.due = now + iv[r.box] * DAY; }
-  } else if (kind === "hold") { r.box = cur; r.due = now + iv[cur] * DAY; }
-  else if (kind === "back") { r.box = Math.max(0, cur - 1); r.due = now + iv[r.box] * DAY; }
-  else { r.box = S.wrong === "back" ? Math.max(0, cur - 1) : 0; r.due = S.wrongWhen === "today" ? now : now + iv[0] * DAY; }
+  if (r.miss === undefined) r.miss = !first && r.ok < r.n - 1;   // records from older versions
+  const kind = result === "ok" ? "ok" : result === "part" ? ({wrong:"ng", back:"back", hold:"hold"}[S.part] || "ng") : "ng";
+  if (kind === "ng") {
+    const wasMiss = r.miss; r.miss = true; r.done = false; const c = cycle(true);
+    r.box = (S.wrong === "back" && wasMiss) ? Math.max(0, Math.min(c.length - 1, (r.box ?? 0) - 1)) : 0;
+    r.due = S.wrongWhen === "today" ? now : now + c[r.box] * DAY;
+  } else {
+    if (kind === "ok") r.ok++;
+    const c = cycle(r.miss), top = c.length - 1, cur = Math.max(0, Math.min(top, r.box ?? 0));
+    if (!r.miss && S.target === "wrong") { r.box = 0; r.due = null; }
+    else if (kind === "ok") {
+      if (first || r.due == null && !r.done) { r.box = 0; r.due = now + c[0] * DAY; }
+      else if (cur >= top && S.graduate) { r.box = top; r.due = null; r.done = true; }
+      else { r.box = Math.min(cur + 1, top); r.due = now + c[r.box] * DAY; }
+    }
+    else if (kind === "hold") { r.box = cur; r.due = now + c[cur] * DAY; }
+    else { r.box = Math.max(0, cur - 1); r.due = now + c[r.box] * DAY; }
+  }
   ST.rec[key] = r;
   const t = today();
   if (ST.streak.last !== t) { const y = new Date(Date.now() - DAY); const ys = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); ST.streak = { last:t, days: ST.streak.last === ys ? (ST.streak.days||0) + 1 : 1 }; }
@@ -554,23 +569,25 @@ function viewGroup(id){
 
 /* ================= stats & settings ================= */
 let RESET_ARMED = "";
-function forecast(){ const S = S_(), lim = endOfToday(), out = {today:0, tomorrow:0, week:0, boxes:[]};
-  const iv = intervals(); out.boxes = iv.map(() => 0);
-  Object.entries(ST.rec).forEach(([k,r]) => { const x = BYKEY[k]; if (!x || S.kinds[x.kind] === false || !r.due) return;
+function forecast(){ const S = S_(), lim = endOfToday(), out = {today:0, tomorrow:0, week:0, w:cycle(true).map(() => 0), o:cycle(false).map(() => 0), done:0};
+  Object.entries(ST.rec).forEach(([k,r]) => { const x = BYKEY[k]; if (!x || S.kinds[x.kind] === false) return;
+    if (r.done) { out.done++; return; } if (!r.due) return;
     if (r.due <= lim) out.today++; else if (r.due <= lim + DAY) out.tomorrow++; else if (r.due <= lim + 7*DAY) out.week++;
-    const bx = Math.max(0, Math.min(iv.length - 1, r.box ?? 0)); out.boxes[bx]++; });
+    const arr = r.miss ? out.w : out.o; arr[Math.max(0, Math.min(arr.length - 1, r.box ?? 0))]++; });
   return out; }
+function stageRows(arr, c, label){ const mx = Math.max(1, ...arr); if (!arr.some(n => n)) return "";
+  return `<div><div class="muted" style="margin:6px 0 4px">${label}</div>${arr.map((n,i) => `<div class="setrow" style="font-size:12.5px;padding:2px 0"><span style="width:7.5em">段階${i+1}（${c[i]}日）</span><span class="mini" style="--ac:var(--accent);flex:1;width:auto"><i style="width:${n/mx*100}%"></i></span><span class="pct" style="width:3.5em;text-align:right">${n}</span></div>`).join("")}</div>`; }
 function viewStats(){
   const all = TF.filter(x => rec(x.key)), ok = all.filter(x => rec(x.key).last === "ok");
   const weak = {}; TF.concat(CF).forEach(x => { const r = rec(x.key); if (r && r.last !== "ok") { const t = x.kind === "tf" ? x.card.term : x.q.answer; weak[t] = (weak[t]||0) + 1; } });
-  const fc = forecast(), iv = intervals(), maxb = Math.max(1, ...fc.boxes);
+  const fc = forecast();
   $("#app").innerHTML = `
     <h1 style="font-size:22px">記録</h1>
     <div class="stats3"><div><b>${all.length}</b><span>解いた問題</span></div><div><b>${all.length?Math.round(ok.length/all.length*100):0}%</b><span>直近正答率</span></div><div><b>${streakDays()}</b><span>連続日数</span></div></div>
     <div class="card sect"><span class="eyebrow">復習の予定</span>
       ${S_().srs ? `<div class="stats3"><div><b>${fc.today}</b><span>今日</span></div><div><b>${fc.tomorrow}</b><span>明日</span></div><div><b>${fc.week}</b><span>1週間以内</span></div></div>
-      <div><div class="muted" style="margin-bottom:4px">覚えている度合い（段階ごとの問題数）</div>
-        ${fc.boxes.map((n,i) => `<div class="setrow" style="font-size:12.5px;padding:2px 0"><span style="width:7.5em">段階${i+1}（${iv[i]}日）</span><span class="mini" style="--ac:var(--accent);flex:1;width:auto"><i style="width:${n/maxb*100}%"></i></span><span class="pct" style="width:3.5em;text-align:right">${n}</span></div>`).join("")}</div>`
+      ${stageRows(fc.w, cycle(true), "間違えた問題（段階ごとの問題数）")}${stageRows(fc.o, cycle(false), "正解した問題（段階ごとの問題数）")}
+      ${fc.done ? `<div class="muted">最後の段階まで正解して復習を終えた問題：${fc.done}問</div>` : ""}`
       : `<p class="muted" style="margin:0">間隔反復はオフです。「設定」タブでオンにできます。</p>`}
       <button class="linkbtn" id="toSet" style="align-self:flex-start">復習の設定を変える ›</button>
     </div>
@@ -585,10 +602,15 @@ function viewStats(){
 }
 function segHTML(id, cur, opts){ return `<div class="seg" id="${id}">${opts.map(([k,l]) => `<button data-k="${k}" class="${String(cur)===String(k)?"on":""}">${l}</button>`).join("")}</div>`; }
 function setItem(title, note, ctrl){ return `<div class="sect" style="gap:6px"><div class="tx"><b style="font-weight:500">${title}</b>${note?`<small class="muted" style="display:block">${note}</small>`:""}</div>${ctrl}</div>`; }
+function cycleBlock(k, title, note){ const S = S_(), mode = S[k + "Iv"], c = cycle(k === "w"), cust = S[k + "Custom"] || SET_DEFAULT[k + "Custom"];
+  return `<div class="sect" style="gap:6px"><div class="tx"><b style="font-weight:500">${title}</b><small class="muted" style="display:block">${note}今は ${cycleText(c)}${S.graduate ? "（最後まで正解で終了）" : ""}。</small></div>
+    ${segHTML(k + "IvSeg", mode, [["short","短め"],["std","標準"],["long","長め"],["custom","自分で決める"]])}
+    ${mode === "custom" ? `<div class="muted" style="font-size:12.5px">各段階の日数（0〜365。0は当日中にもう一度）</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${cust.map((d,i)=>`<label class="search" style="padding:0 12px;gap:8px"><span class="muted" style="white-space:nowrap">段階${i+1}</span><input data-cy="${k}" data-ci="${i}" type="number" inputmode="numeric" min="0" max="365" value="${esc(d)}" style="flex:1;min-width:3.5em;width:auto;text-align:right;font-variant-numeric:tabular-nums"><span class="muted">日</span></label>`).join("")}</div>
+      <div style="display:flex;gap:8px">${cust.length < 10 ? `<button class="btn ghost" data-cadd="${k}" style="min-height:38px;flex:1">段階を増やす</button>` : ""}${cust.length > 1 ? `<button class="btn ghost" data-cdel="${k}" style="min-height:38px;flex:1">段階を減らす</button>` : ""}</div>` : ""}</div>`; }
 function applyTheme(){ const t = S_().theme; if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }
 function viewSettings(){
-  const S = S_(); const user = Sync.user; const iv = intervals();
-  const ivText = iv.map(d => d === 0 ? "当日" : d + "日").join("→");
+  const S = S_(); const user = Sync.user;
   $("#app").innerHTML = `
     <h1 style="font-size:22px">設定</h1>
     <div class="card sect">
@@ -610,14 +632,13 @@ function viewSettings(){
       <span class="eyebrow">復習（間隔反復）</span>
       <div class="setrow"><div class="tx"><b>間隔反復を使う</b><small>間違えた問題や忘れかけの問題を「今日の復習」に出します</small></div><button class="toggle ${S.srs?"on":""}" id="tSrs" aria-label="間隔反復"></button></div>
       ${S.srs ? `
-      ${setItem("正解したあとの間隔", "正解するたびに次の段階へ進み、再出題までの日数がのびます。今は " + ivText + "。", segHTML("ivSeg", S.iv, [["short","短め"],["std","標準"],["long","長め"],["custom","自分で決める"]]))}
-      ${S.iv === "custom" ? `<div class="sect" style="gap:6px"><div class="muted">各段階の日数（0〜365。0は当日中にもう一度）</div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${(S.custom||SET_DEFAULT.custom).map((d,i)=>`<label class="search" style="padding:0 12px;gap:8px"><span class="muted" style="white-space:nowrap">段階${i+1}</span><input data-ci="${i}" type="number" inputmode="numeric" min="0" max="365" value="${esc(d)}" style="flex:1;min-width:3.5em;width:auto;text-align:right;font-variant-numeric:tabular-nums"><span class="muted">日</span></label>`).join("")}</div>
-        <div style="display:flex;gap:8px">${(S.custom||[]).length < 10 ? `<button class="btn ghost" id="cAdd" style="min-height:38px;flex:1">段階を増やす</button>` : ""}${(S.custom||[]).length > 2 ? `<button class="btn ghost" id="cDel" style="min-height:38px;flex:1">段階を減らす</button>` : ""}</div></div>` : ""}
+      ${setItem("復習する問題", "", segHTML("tgSeg", S.target, [["wrong","間違えた問題だけ"],["all","正解した問題も"]]))}
+      ${cycleBlock("w", "間違えた問題の周期", "一度でも間違えた問題は、正解するたびにこの日数をあけて再出題します。")}
+      ${S.target === "all" ? cycleBlock("o", "正解した問題の周期", "一度も間違えていない問題は、この日数をあけて確認します。") : ""}
+      <div class="setrow"><div class="tx"><b>最後の段階まで正解したら復習を終える</b><small>オフにすると、最後の日数の間隔でずっと復習が続きます</small></div><button class="toggle ${S.graduate?"on":""}" id="tGrad" aria-label="卒業"></button></div>
       ${setItem("間違えたとき", "", segHTML("wrongSeg", S.wrong, [["reset","段階1に戻す"],["back","1段階だけ戻す"]]))}
       ${setItem("間違えた問題を出すタイミング", "", segHTML("wwSeg", S.wrongWhen, [["tomorrow","翌日"],["today","すぐ（今日中）"]]))}
       ${setItem("×は合っていて、誤りの場所が違ったとき", "", segHTML("partSeg", S.part, [["wrong","不正解と同じ"],["back","1段階戻す"],["hold","段階はそのまま"]]))}
-      <div class="setrow"><div class="tx"><b>初めて正解した問題も復習に入れる</b><small>オフにすると、1回目で正解した問題は復習に出しません</small></div><button class="toggle ${S.firstOk?"on":""}" id="tFirst" aria-label="初回正解も復習"></button></div>
       ${setItem("1回の復習で出す数", "", segHTML("capSeg", S.cap, [[20,"20問"],[50,"50問"],[100,"100問"],[0,"上限なし"]]))}
       ${setItem("復習の順番", "", segHTML("ordSeg", S.order, [["weak","苦手な順"],["old","期限の古い順"],["random","ランダム"]]))}
       ${setItem("普段の演習に復習を差し込む", "おまかせ・分野別などの演習中に、期限が来た復習問題を混ぜます", segHTML("mixSeg", S.mix, [[0,"しない"],[3,"3問ごと"],[5,"5問ごと"],[10,"10問ごと"]]))}
@@ -651,13 +672,14 @@ function viewSettings(){
   }
   $("#tSrs").onclick = () => set("srs", !S.srs);
   if (S.srs) {
-    seg("ivSeg", "iv"); seg("wrongSeg", "wrong"); seg("wwSeg", "wrongWhen"); seg("partSeg", "part"); seg("capSeg", "cap", true); seg("ordSeg", "order"); seg("mixSeg", "mix", true);
-    $("#tFirst").onclick = () => set("firstOk", !S.firstOk);
+    seg("tgSeg", "target"); seg("wIvSeg", "wIv"); seg("oIvSeg", "oIv"); seg("wrongSeg", "wrong"); seg("wwSeg", "wrongWhen"); seg("partSeg", "part"); seg("capSeg", "cap", true); seg("ordSeg", "order"); seg("mixSeg", "mix", true);
+    $("#tGrad").onclick = () => set("graduate", !S.graduate);
     $("#tKtf").onclick = () => set("kinds", Object.assign({}, S.kinds, {tf: S.kinds.tf === false}));
     $("#tKcf").onclick = () => set("kinds", Object.assign({}, S.kinds, {cf: S.kinds.cf === false}));
-    document.querySelectorAll("[data-ci]").forEach(inp => inp.onchange = () => { const c = (S.custom || SET_DEFAULT.custom).slice(); c[+inp.dataset.ci] = Math.max(0, Math.min(365, Math.round(+inp.value || 0))); set("custom", c); });
-    if ($("#cAdd")) $("#cAdd").onclick = () => { const c = (S.custom || SET_DEFAULT.custom).slice(); c.push(Math.min(365, (c[c.length-1] || 30) * 2)); set("custom", c); };
-    if ($("#cDel")) $("#cDel").onclick = () => { const c = (S.custom || SET_DEFAULT.custom).slice(0, -1); set("custom", c); };
+    const cur = k => (S[k + "Custom"] || SET_DEFAULT[k + "Custom"]).slice();
+    document.querySelectorAll("[data-ci]").forEach(inp => inp.onchange = () => { const k = inp.dataset.cy, c = cur(k); c[+inp.dataset.ci] = Math.max(0, Math.min(365, Math.round(+inp.value || 0))); set(k + "Custom", c); });
+    document.querySelectorAll("[data-cadd]").forEach(b => b.onclick = () => { const k = b.dataset.cadd, c = cur(k); c.push(Math.min(365, (c[c.length-1] || 30) * 2)); set(k + "Custom", c); });
+    document.querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { const k = b.dataset.cdel; set(k + "Custom", cur(k).slice(0, -1)); });
     $("#setDefault").onclick = () => { ST.set = Object.assign({}, SET_DEFAULT, {theme: S.theme}); save(); viewSettings(); };
   }
   seg("themeSeg", "theme"); applyTheme();
