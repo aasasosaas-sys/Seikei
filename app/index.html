@@ -114,8 +114,8 @@ main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(saf
 .linkbtn{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px}
 /* tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--faint);font-size:11px;font-weight:700}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--faint);font-size:10px;font-weight:700;white-space:nowrap;min-width:0}
 .tabbar button svg{width:24px;height:24px}
 .tabbar button.on{color:var(--accent)}
 .actbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -256,6 +256,7 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
     <button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>検索</button>
     <button data-tab="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/><path d="M7 9h0M17 9h0"/></svg>まぎらわしい</button>
     <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>記録</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
   </div>
 </nav>
 <div class="actbar" id="actbar" hidden><div class="in" id="actin"></div></div>
@@ -296,7 +297,7 @@ const fieldOf = x => x.kind === "tf" ? x.card.field : x.g.field;
 
 /* ================= state ================= */
 const KEY = "seikei-drill-v2";
-let ST = { ver:2, rec:{}, pref:{fields:[], mode:"mix", n:20, area:"all"}, set:{srs:true, cap:50, iv:"std"}, streak:{last:"", days:0}, t:0 };
+let ST = { ver:2, rec:{}, pref:{fields:[], mode:"mix", n:20, area:"all"}, set:{srs:true, cap:50, iv:"std", custom:[1,3,7,14,30,60], wrong:"reset", wrongWhen:"tomorrow", part:"wrong", firstOk:true, mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"}, streak:{last:"", days:0}, t:0 };
 function load(){
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) ST = merge(ST, s, true); } catch(e){}
   try { // migrate v1
@@ -319,27 +320,39 @@ function merge(a, b, takeB){
   return out;
 }
 const rec = k => ST.rec[k] || null;
-const INTERVALS = { std:[1,3,7,14,30,60], short:[1,2,4,7,14,30] };
+const INTERVALS = { short:[1,2,4,7,14,30], std:[1,3,7,14,30,60], long:[2,5,12,30,60,120] };
+const SET_DEFAULT = {srs:true, cap:50, iv:"std", custom:[1,3,7,14,30,60], wrong:"reset", wrongWhen:"tomorrow", part:"wrong", firstOk:true, mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
+function S_(){ return Object.assign({}, SET_DEFAULT, ST.set, {kinds: Object.assign({}, SET_DEFAULT.kinds, ST.set.kinds || {})}); }
+function intervals(){ const S = S_(); if (S.iv === "custom") { const c = (S.custom || []).map(n => Math.max(0, Math.min(365, Math.round(+n || 0)))); return c.length ? c : INTERVALS.std; } return INTERVALS[S.iv] || INTERVALS.std; }
 function today(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function endOfToday(){ const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); }
 function record(key, result){
-  const now = Date.now(), iv = INTERVALS[ST.set.iv] || INTERVALS.std;
+  const now = Date.now(), iv = intervals(), S = S_(), top = iv.length - 1;
   const r = ST.rec[key] || {n:0, ok:0, box:-1};
-  r.n++; r.t = now; r.last = result;
-  if (result === "ok") { r.ok++; r.box = Math.min((r.box ?? -1) + 1, iv.length - 1); if (r.box < 1 && r.n === 1) r.box = 1; r.due = now + iv[r.box] * DAY; }
-  else { r.box = 0; r.due = now + iv[0] * DAY; }
+  const first = !r.n; r.n++; r.t = now; r.last = result;
+  let kind = result === "ok" ? "ok" : result === "part" ? ({wrong:"ng", back:"back", hold:"hold"}[S.part] || "ng") : "ng";
+  const cur = Math.max(0, r.box ?? 0);
+  if (kind === "ok") {
+    r.ok++;
+    if (first && !S.firstOk) { r.box = top; r.due = null; }
+    else { r.box = first ? Math.min(1, top) : Math.min(cur + 1, top); r.due = now + iv[r.box] * DAY; }
+  } else if (kind === "hold") { r.box = cur; r.due = now + iv[cur] * DAY; }
+  else if (kind === "back") { r.box = Math.max(0, cur - 1); r.due = now + iv[r.box] * DAY; }
+  else { r.box = S.wrong === "back" ? Math.max(0, cur - 1) : 0; r.due = S.wrongWhen === "today" ? now : now + iv[0] * DAY; }
   ST.rec[key] = r;
   const t = today();
   if (ST.streak.last !== t) { const y = new Date(Date.now() - DAY); const ys = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); ST.streak = { last:t, days: ST.streak.last === ys ? (ST.streak.days||0) + 1 : 1 }; }
   save();
 }
 function dueItems(){
-  if (!ST.set.srs) return [];
+  const S = S_(); if (!S.srs) return [];
   const lim = endOfToday();
-  const due = Object.entries(ST.rec).filter(([k,r]) => BYKEY[k] && r.due && r.due <= lim).sort((a,b) => (a[1].box - b[1].box) || (a[1].due - b[1].due)).map(([k]) => BYKEY[k]);
+  let due = Object.entries(ST.rec).filter(([k,r]) => BYKEY[k] && r.due && r.due <= lim && S.kinds[BYKEY[k].kind] !== false);
+  if (S.order === "random") due = shuffle(due); else if (S.order === "old") due.sort((a,b) => a[1].due - b[1].due); else due.sort((a,b) => (a[1].box - b[1].box) || ((a[1].ok/a[1].n) - (b[1].ok/b[1].n)) || (a[1].due - b[1].due));
+  due = due.map(([k]) => BYKEY[k]);
   return due;
 }
-const reviewBatch = due => ST.set.cap ? due.slice(0, ST.set.cap) : due;
+const reviewBatch = due => S_().cap ? due.slice(0, S_().cap) : due;
 function streakDays(){ const t = today(); const y = new Date(Date.now()-DAY); const ys = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0"); return (ST.streak.last === t || ST.streak.last === ys) ? ST.streak.days : 0; }
 function fieldStats(fields){
   const it = TF.filter(x => fields.includes(x.card.field));
@@ -362,7 +375,7 @@ function chrome(mode){ // "tabs" | "quiz"
 function act(html){ $("#actin").innerHTML = html; }
 document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => go(b.dataset.tab));
 let CUR_TAB = "home";
-function go(tab, arg){ Q = null; CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats})[tab](arg); }
+function go(tab, arg){ Q = null; CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, settings:viewSettings})[tab](arg); }
 
 /* ================= home ================= */
 function viewHome(){
@@ -375,15 +388,15 @@ function viewHome(){
     <div class="sect-h"><h1 style="font-size:22px">${hello}</h1><small>${sd ? "連続 "+sd+"日" : "今日から始めましょう"}</small></div>
     <div class="hero">
       <span class="eyebrow">今日の復習</span>
-      ${ST.set.srs ? `<div class="row"><div class="big">${due.length}<small>問</small></div>
+      ${S_().srs ? `<div class="row"><div class="big">${due.length}<small>問</small></div>
         <button class="btn inv" id="goReview" ${due.length?"":"disabled"}>${ST.set.cap && due.length > ST.set.cap ? ST.set.cap + "問復習する" : "復習する"}</button></div>
-        <p>${!due.length ? "今日の復習はすべて終わっています。新しい問題に進みましょう。" : ST.set.cap && due.length > ST.set.cap ? `1回${ST.set.cap}問ずつ出します（残り${due.length}問）。上限は「記録」タブで変えられます。` : "間違えた問題と、忘れかけの問題を出します。"}</p>`
-      : `<p>間隔反復はオフになっています。「記録」タブの復習設定でオンにできます。</p>`}
+        <p>${!due.length ? "今日の復習はすべて終わっています。新しい問題に進みましょう。" : ST.set.cap && due.length > ST.set.cap ? `1回${ST.set.cap}問ずつ出します（残り${due.length}問）。上限は「設定」タブで変えられます。` : "間違えた問題と、忘れかけの問題を出します。"}</p>`
+      : `<p>間隔反復はオフになっています。「設定」タブでオンにできます。</p>`}
     </div>
     <div class="card"><button class="quick" id="goMix"><span class="ic">10</span><span class="tx"><b>おまかせ10問</b><span>全分野から、苦手と未学習を多めに</span></span><span class="go">›</span></button></div>
     <div class="card"><button class="quick" id="goConf"><span class="ic" style="background:var(--warn-soft);color:var(--warn)">4択</span><span class="tx"><b>まぎらわしい語句 4択</b><span>${GROUPS.length}グループ・${CF.length}問から10問</span></span><span class="go">›</span></button></div>
     <div class="sect"><div class="sect-h"><h2>分野から選ぶ</h2><small>${CARDS.length}カード・${TF.length}問</small></div><div class="tiles">${tiles}</div></div>`;
-  if ($("#goReview")) $("#goReview").onclick = () => start(reviewBatch(due), "今日の復習");
+  if ($("#goReview")) $("#goReview").onclick = () => start(reviewBatch(due), "今日の復習", true);
   $("#goMix").onclick = () => start(pick(TF, 10), "おまかせ");
   $("#goConf").onclick = () => start(pick(CF, 10), "まぎらわしい語句");
   document.querySelectorAll(".tile").forEach(t => t.onclick = () => { const a = AREAS.find(x => x.k === t.dataset.area); ST.pref.area = a.k; ST.pref.fields = a.fields.slice(); save(); go("study"); });
@@ -540,18 +553,50 @@ function viewGroup(id){
 }
 
 /* ================= stats & settings ================= */
-let RESET_ARMED = false;
+let RESET_ARMED = "";
+function forecast(){ const S = S_(), lim = endOfToday(), out = {today:0, tomorrow:0, week:0, boxes:[]};
+  const iv = intervals(); out.boxes = iv.map(() => 0);
+  Object.entries(ST.rec).forEach(([k,r]) => { const x = BYKEY[k]; if (!x || S.kinds[x.kind] === false || !r.due) return;
+    if (r.due <= lim) out.today++; else if (r.due <= lim + DAY) out.tomorrow++; else if (r.due <= lim + 7*DAY) out.week++;
+    const bx = Math.max(0, Math.min(iv.length - 1, r.box ?? 0)); out.boxes[bx]++; });
+  return out; }
 function viewStats(){
   const all = TF.filter(x => rec(x.key)), ok = all.filter(x => rec(x.key).last === "ok");
   const weak = {}; TF.concat(CF).forEach(x => { const r = rec(x.key); if (r && r.last !== "ok") { const t = x.kind === "tf" ? x.card.term : x.q.answer; weak[t] = (weak[t]||0) + 1; } });
-  const S = ST.set; const user = Sync.user;
+  const fc = forecast(), iv = intervals(), maxb = Math.max(1, ...fc.boxes);
   $("#app").innerHTML = `
     <h1 style="font-size:22px">記録</h1>
+    <div class="stats3"><div><b>${all.length}</b><span>解いた問題</span></div><div><b>${all.length?Math.round(ok.length/all.length*100):0}%</b><span>直近正答率</span></div><div><b>${streakDays()}</b><span>連続日数</span></div></div>
+    <div class="card sect"><span class="eyebrow">復習の予定</span>
+      ${S_().srs ? `<div class="stats3"><div><b>${fc.today}</b><span>今日</span></div><div><b>${fc.tomorrow}</b><span>明日</span></div><div><b>${fc.week}</b><span>1週間以内</span></div></div>
+      <div><div class="muted" style="margin-bottom:4px">覚えている度合い（段階ごとの問題数）</div>
+        ${fc.boxes.map((n,i) => `<div class="setrow" style="font-size:12.5px;padding:2px 0"><span style="width:7.5em">段階${i+1}（${iv[i]}日）</span><span class="mini" style="--ac:var(--accent);flex:1;width:auto"><i style="width:${n/maxb*100}%"></i></span><span class="pct" style="width:3.5em;text-align:right">${n}</span></div>`).join("")}</div>`
+      : `<p class="muted" style="margin:0">間隔反復はオフです。「設定」タブでオンにできます。</p>`}
+      <button class="linkbtn" id="toSet" style="align-self:flex-start">復習の設定を変える ›</button>
+    </div>
+    <div class="card sect"><span class="eyebrow">分野別</span>
+      ${AREAS.map(a => { const s = fieldStats(a.fields); return `<div><div class="sect-h"><b style="color:${a.ac}">${a.name}</b><small>${s.done}/${s.total}・${s.done?Math.round(s.ok/s.done*100)+"%":"—"}</small></div>
+        ${a.fields.map(f => { const t = fieldStats([f]); return `<div class="setrow" style="font-size:13px;padding:3px 0"><span style="flex:1;min-width:0">${esc(f)}</span><span class="mini" style="--ac:${a.ac}"><i style="width:${t.total?t.done/t.total*100:0}%"></i></span><span class="pct" style="width:44px;text-align:right">${t.done?Math.round(t.ok/t.done*100)+"%":"—"}</span></div>`; }).join("")}</div>`; }).join("")}
+    </div>
+    <div class="card sect"><span class="eyebrow">苦手な語句</span>
+      <div class="list">${Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([t,n])=>`<button class="li" data-t="${esc(t)}"><span>${esc(t)}</span><small>${n}問ミス</small></button>`).join("") || '<div class="empty">まだありません</div>'}</div></div>`;
+  $("#toSet").onclick = () => go("settings");
+  document.querySelectorAll(".list [data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (CARDS.some(c=>c.term===t)) { viewTerm(t); } else { const g = GROUPS.find(g=>g.terms.some(x=>x.term===t)); if (g) viewGroup(g.id); } });
+}
+function segHTML(id, cur, opts){ return `<div class="seg" id="${id}">${opts.map(([k,l]) => `<button data-k="${k}" class="${String(cur)===String(k)?"on":""}">${l}</button>`).join("")}</div>`; }
+function setItem(title, note, ctrl){ return `<div class="sect" style="gap:6px"><div class="tx"><b style="font-weight:500">${title}</b>${note?`<small class="muted" style="display:block">${note}</small>`:""}</div>${ctrl}</div>`; }
+function applyTheme(){ const t = S_().theme; if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }
+function viewSettings(){
+  const S = S_(); const user = Sync.user; const iv = intervals();
+  const ivText = iv.map(d => d === 0 ? "当日" : d + "日").join("→");
+  $("#app").innerHTML = `
+    <h1 style="font-size:22px">設定</h1>
     <div class="card sect">
       <span class="eyebrow">アカウント</span>
       ${!Sync.available ? `<p class="muted" style="margin:0">この表示環境ではログインを使えません。学習記録はこの端末のブラウザに保存されます。</p>` :
         user ? `<div class="setrow"><div class="tx"><b>${esc(user.id)}</b><small>${Sync.lastSync ? "最終同期 " + new Date(Sync.lastSync).toLocaleString("ja-JP") : "同期待ち"}</small></div><button class="btn ghost" id="logout" style="min-height:40px;padding:8px 14px">ログアウト</button></div>
-          <p class="muted" style="margin:0">学習記録はクラウドに保存され、同じIDでログインした端末どうしで同期されます。</p>`
+          <button class="btn soft" id="syncNow" style="min-height:40px">今すぐ同期</button>
+          <p class="muted" style="margin:0">学習記録と設定はクラウドに保存され、同じIDでログインした端末どうしで同期されます。</p>`
         : `<form id="authForm" class="sect" autocomplete="on">
             <label class="search" style="padding:0 12px"><input id="aid" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ID（半角英数字・3〜20文字）" maxlength="20" required></label>
             <label class="search" style="padding:0 12px"><input id="apw" name="password" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）" required></label>
@@ -560,42 +605,80 @@ function viewStats(){
           <p class="muted" style="margin:0">IDとパスワードを決めて「新規登録」すると、スマホやPCで同じIDでログインして学習記録を共有できます。メールアドレスは不要です。パスワードを忘れると戻せないので、控えておいてください。</p>`}
       ${Sync.error ? `<p style="margin:0;color:var(--ng);font-size:13px">${esc(Sync.error)}</p>` : ""}
     </div>
-    <div class="stats3"><div><b>${all.length}</b><span>解いた問題</span></div><div><b>${all.length?Math.round(ok.length/all.length*100):0}%</b><span>直近正答率</span></div><div><b>${streakDays()}</b><span>連続日数</span></div></div>
-    <div class="card sect"><span class="eyebrow">分野別</span>
-      ${AREAS.map(a => { const s = fieldStats(a.fields); return `<div><div class="sect-h"><b style="color:${a.ac}">${a.name}</b><small>${s.done}/${s.total}・${s.done?Math.round(s.ok/s.done*100)+"%":"—"}</small></div>
-        ${a.fields.map(f => { const t = fieldStats([f]); return `<div class="setrow" style="font-size:13px;padding:3px 0"><span style="flex:1;min-width:0">${esc(f)}</span><span class="mini" style="--ac:${a.ac}"><i style="width:${t.total?t.done/t.total*100:0}%"></i></span><span class="pct" style="width:44px;text-align:right">${t.done?Math.round(t.ok/t.done*100)+"%":"—"}</span></div>`; }).join("")}</div>`; }).join("")}
+
+    <div class="card sect" style="gap:16px">
+      <span class="eyebrow">復習（間隔反復）</span>
+      <div class="setrow"><div class="tx"><b>間隔反復を使う</b><small>間違えた問題や忘れかけの問題を「今日の復習」に出します</small></div><button class="toggle ${S.srs?"on":""}" id="tSrs" aria-label="間隔反復"></button></div>
+      ${S.srs ? `
+      ${setItem("正解したあとの間隔", "正解するたびに次の段階へ進み、再出題までの日数がのびます。今は " + ivText + "。", segHTML("ivSeg", S.iv, [["short","短め"],["std","標準"],["long","長め"],["custom","自分で決める"]]))}
+      ${S.iv === "custom" ? `<div class="sect" style="gap:6px"><div class="muted">各段階の日数（0〜365。0は当日中にもう一度）</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${(S.custom||SET_DEFAULT.custom).map((d,i)=>`<label class="search" style="padding:0 12px;gap:8px"><span class="muted" style="white-space:nowrap">段階${i+1}</span><input data-ci="${i}" type="number" inputmode="numeric" min="0" max="365" value="${esc(d)}" style="flex:1;min-width:3.5em;width:auto;text-align:right;font-variant-numeric:tabular-nums"><span class="muted">日</span></label>`).join("")}</div>
+        <div style="display:flex;gap:8px">${(S.custom||[]).length < 10 ? `<button class="btn ghost" id="cAdd" style="min-height:38px;flex:1">段階を増やす</button>` : ""}${(S.custom||[]).length > 2 ? `<button class="btn ghost" id="cDel" style="min-height:38px;flex:1">段階を減らす</button>` : ""}</div></div>` : ""}
+      ${setItem("間違えたとき", "", segHTML("wrongSeg", S.wrong, [["reset","段階1に戻す"],["back","1段階だけ戻す"]]))}
+      ${setItem("間違えた問題を出すタイミング", "", segHTML("wwSeg", S.wrongWhen, [["tomorrow","翌日"],["today","すぐ（今日中）"]]))}
+      ${setItem("×は合っていて、誤りの場所が違ったとき", "", segHTML("partSeg", S.part, [["wrong","不正解と同じ"],["back","1段階戻す"],["hold","段階はそのまま"]]))}
+      <div class="setrow"><div class="tx"><b>初めて正解した問題も復習に入れる</b><small>オフにすると、1回目で正解した問題は復習に出しません</small></div><button class="toggle ${S.firstOk?"on":""}" id="tFirst" aria-label="初回正解も復習"></button></div>
+      ${setItem("1回の復習で出す数", "", segHTML("capSeg", S.cap, [[20,"20問"],[50,"50問"],[100,"100問"],[0,"上限なし"]]))}
+      ${setItem("復習の順番", "", segHTML("ordSeg", S.order, [["weak","苦手な順"],["old","期限の古い順"],["random","ランダム"]]))}
+      ${setItem("普段の演習に復習を差し込む", "おまかせ・分野別などの演習中に、期限が来た復習問題を混ぜます", segHTML("mixSeg", S.mix, [[0,"しない"],[3,"3問ごと"],[5,"5問ごと"],[10,"10問ごと"]]))}
+      <div class="sect" style="gap:6px"><div class="tx"><b style="font-weight:500">復習に入れる問題</b></div>
+        <div class="setrow"><span>正誤問題</span><button class="toggle ${S.kinds.tf!==false?"on":""}" id="tKtf" aria-label="正誤問題"></button></div>
+        <div class="setrow"><span>まぎらわしい語句の4択</span><button class="toggle ${S.kinds.cf!==false?"on":""}" id="tKcf" aria-label="4択"></button></div></div>
+      <button class="linkbtn" id="setDefault" style="align-self:flex-start">復習の設定を初期値に戻す</button>
+      ` : ""}
     </div>
-    <div class="card sect"><span class="eyebrow">苦手な語句</span>
-      <div class="list">${Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,30).map(([t,n])=>`<button class="li" data-t="${esc(t)}"><span>${esc(t)}</span><small>${n}問ミス</small></button>`).join("") || '<div class="empty">まだありません</div>'}</div></div>
-    <div class="card sect"><span class="eyebrow">復習設定（間隔反復）</span>
-      <div class="setrow"><div class="tx"><b>間隔反復を使う</b><small>間違えた問題を翌日に、正解した問題は間隔をのばして再出題します</small></div><button class="toggle ${S.srs?"on":""}" id="tSrs" aria-label="間隔反復"></button></div>
-      <div><div class="tx" style="margin-bottom:6px"><b style="font-weight:500">1回の復習で出す数</b></div>
-        <div class="seg" id="capSeg">${[[20,"20問"],[50,"50問"],[100,"100問"],[0,"上限なし"]].map(([k,l])=>`<button data-k="${k}" class="${S.cap===k?"on":""}">${l}</button>`).join("")}</div></div>
-      <div><div class="tx" style="margin-bottom:6px"><b style="font-weight:500">復習の間隔</b></div>
-        <div class="seg" id="ivSeg"><button data-k="std" class="${S.iv==="std"?"on":""}">標準</button><button data-k="short" class="${S.iv==="short"?"on":""}">短め</button></div><small class="muted">${S.iv==="short"?"正解するたびに 1→2→4→7→14→30日後":"正解するたびに 1→3→7→14→30→60日後"}に再出題（間違えたら翌日）</small></div>
+
+    <div class="card sect"><span class="eyebrow">表示</span>
+      ${setItem("テーマ", "", segHTML("themeSeg", S.theme, [["auto","端末に合わせる"],["light","ライト"],["dark","ダーク"]]))}
     </div>
+
     <div class="card sect"><span class="eyebrow">データ</span>
-      <div class="confirm" id="resetBox">${RESET_ARMED ? `<span style="color:var(--ng);font-size:13.5px;flex:1">学習記録をすべて消します。元に戻せません。</span><button class="btn ghost" id="rCancel" style="min-height:40px">やめる</button><button class="btn" id="rDo" style="background:var(--ng);min-height:40px">消去する</button>` : `<button class="btn ghost" id="rArm">学習記録をリセット</button>`}</div></div>`;
-  if ($("#logout")) $("#logout").onclick = async () => { await Sync.logout(); viewStats(); };
+      <div class="confirm">${RESET_ARMED === "sched" ? `<span style="color:var(--ng);font-size:13.5px;flex:1">復習の予定だけを消します（正答数などの記録は残ります）。</span><button class="btn ghost" data-r="cancel" style="min-height:40px">やめる</button><button class="btn" data-r="sched" style="background:var(--ng);min-height:40px">消去する</button>`
+        : `<button class="btn ghost" data-r="armSched" style="min-height:42px">復習の予定だけリセット</button>`}</div>
+      <div class="confirm">${RESET_ARMED === "all" ? `<span style="color:var(--ng);font-size:13.5px;flex:1">学習記録をすべて消します。元に戻せません。</span><button class="btn ghost" data-r="cancel" style="min-height:40px">やめる</button><button class="btn" data-r="all" style="background:var(--ng);min-height:40px">消去する</button>`
+        : `<button class="btn ghost" data-r="armAll" style="min-height:42px">学習記録をすべてリセット</button>`}</div>
+    </div>`;
+  const set = (k, v) => { ST.set = Object.assign(S_(), {[k]: v}); save(); viewSettings(); };
+  const seg = (id, k, num) => { const el = $("#" + id); if (el) el.onclick = e => { const v = e.target.closest("[data-k]")?.dataset.k; if (v == null) return; set(k, num ? +v : v); }; };
+  if ($("#logout")) $("#logout").onclick = async () => { await Sync.logout(); viewSettings(); };
+  if ($("#syncNow")) $("#syncNow").onclick = async () => { $("#syncNow").textContent = "同期中…"; await Sync.pull(); viewSettings(); };
   if ($("#authForm")) {
-    const run = async mode => { const id = $("#aid").value.trim(), pw = $("#apw").value; if (!id || !pw) { Sync.error = "IDとパスワードを入力してください"; viewStats(); return; }
+    const run = async mode => { const id = $("#aid").value.trim(), pw = $("#apw").value; if (!id || !pw) { Sync.error = "IDとパスワードを入力してください"; viewSettings(); return; }
       $("#doLogin").disabled = $("#doSignup").disabled = true; $(mode === "signup" ? "#doSignup" : "#doLogin").textContent = "確認中…";
-      await Sync.auth(mode, id, pw); viewStats(); };
+      await Sync.auth(mode, id, pw); applyTheme(); viewSettings(); };
     $("#authForm").onsubmit = e => { e.preventDefault(); run("login"); };
     $("#doSignup").onclick = () => run("signup");
   }
-  $("#tSrs").onclick = () => { S.srs = !S.srs; save(); viewStats(); };
-  $("#capSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (k == null) return; S.cap = +k; save(); viewStats(); };
-  $("#ivSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; S.iv = k; save(); viewStats(); };
-  document.querySelectorAll(".list [data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (CARDS.some(c=>c.term===t)) { viewTerm(t); } else { const g = GROUPS.find(g=>g.terms.some(x=>x.term===t)); if (g) viewGroup(g.id); } });
-  if ($("#rArm")) $("#rArm").onclick = () => { RESET_ARMED = true; viewStats(); };
-  if ($("#rCancel")) $("#rCancel").onclick = () => { RESET_ARMED = false; viewStats(); };
-  if ($("#rDo")) $("#rDo").onclick = () => { RESET_ARMED = false; ST.rec = {}; ST.streak = {last:"", days:0}; save(); viewStats(); };
+  $("#tSrs").onclick = () => set("srs", !S.srs);
+  if (S.srs) {
+    seg("ivSeg", "iv"); seg("wrongSeg", "wrong"); seg("wwSeg", "wrongWhen"); seg("partSeg", "part"); seg("capSeg", "cap", true); seg("ordSeg", "order"); seg("mixSeg", "mix", true);
+    $("#tFirst").onclick = () => set("firstOk", !S.firstOk);
+    $("#tKtf").onclick = () => set("kinds", Object.assign({}, S.kinds, {tf: S.kinds.tf === false}));
+    $("#tKcf").onclick = () => set("kinds", Object.assign({}, S.kinds, {cf: S.kinds.cf === false}));
+    document.querySelectorAll("[data-ci]").forEach(inp => inp.onchange = () => { const c = (S.custom || SET_DEFAULT.custom).slice(); c[+inp.dataset.ci] = Math.max(0, Math.min(365, Math.round(+inp.value || 0))); set("custom", c); });
+    if ($("#cAdd")) $("#cAdd").onclick = () => { const c = (S.custom || SET_DEFAULT.custom).slice(); c.push(Math.min(365, (c[c.length-1] || 30) * 2)); set("custom", c); };
+    if ($("#cDel")) $("#cDel").onclick = () => { const c = (S.custom || SET_DEFAULT.custom).slice(0, -1); set("custom", c); };
+    $("#setDefault").onclick = () => { ST.set = Object.assign({}, SET_DEFAULT, {theme: S.theme}); save(); viewSettings(); };
+  }
+  seg("themeSeg", "theme"); applyTheme();
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const r = b.dataset.r;
+    if (r === "armSched") RESET_ARMED = "sched"; else if (r === "armAll") RESET_ARMED = "all"; else if (r === "cancel") RESET_ARMED = "";
+    else if (r === "sched") { Object.values(ST.rec).forEach(x => { x.due = null; x.box = 0; }); RESET_ARMED = ""; save(); }
+    else if (r === "all") { ST.rec = {}; ST.streak = {last:"", days:0}; RESET_ARMED = ""; save(); }
+    viewSettings(); });
 }
 
 /* ================= quiz runner ================= */
 let Q = null; // {queue, pos, results, title}
-function start(items, title){ if (!items || !items.length) return; Q = { queue: items.slice(), pos: 0, results: [], title }; chrome("quiz"); renderQ(); }
+function start(items, title, review){
+  if (!items || !items.length) return;
+  let queue = items.slice(); const S = S_();
+  if (!review && S.srs && S.mix > 0) {
+    const inQ = new Set(queue.map(x => x.key)); const extra = dueItems().filter(x => !inQ.has(x.key));
+    if (extra.length) { const out = []; queue.forEach((x, i) => { out.push(x); if ((i + 1) % S.mix === 0 && extra.length) out.push(Object.assign({}, extra.shift(), {_rv:true})); }); queue = out; }
+  }
+  Q = { queue, pos: 0, results: [], title }; chrome("quiz"); renderQ();
+}
 function qtop(){ return `<div class="qtop"><button class="xbtn" id="quit" aria-label="終了">×</button><div class="pbar"><i style="width:${Q.pos/Q.queue.length*100}%"></i></div><span class="qcount">${Q.pos+1}/${Q.queue.length}</span></div>`; }
 function renderQ(){ window.scrollTo({top:0}); const x = Q.queue[Q.pos]; (x.kind === "tf" ? renderTF : renderCF)(x); $("#quit").onclick = finish; }
 function stmtHTML(v, o={}){ return v.segments.map((s,i)=>`<span class="s ${o.reveal && i===v.wrong?"wrong":""} ${o.picked===i?"picked":""}" data-i="${i}">${esc(s)}</span>`).join(""); }
@@ -603,7 +686,7 @@ function renderTF(x){
   const c = x.card, v = x.v, a = AREA_OF[c.field] || AREAS[0];
   $("#app").innerHTML = `${qtop()}
     <div class="card">
-      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
+      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${x._rv?`<span class="chip hot">復習を差し込み</span>`:rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
       <div class="term">${esc(c.term)}</div>
       <div class="stmt" id="stmt">${stmtHTML(v)}</div>
     </div>
@@ -685,7 +768,7 @@ function finish(){
       <div class="stats3"><div><b>${done}</b><span>解いた</span></div><div><b>${ok}</b><span>正解</span></div><div><b>${done-ok}</b><span>要復習</span></div></div>
     </div>
     ${wrongs.length ? `<div class="card sect"><span class="eyebrow">見直し</span><div class="list">${wrongs.map(o => `<button class="li" data-k="${esc(o.x.key)}"><span>${esc(o.x.kind==="tf"?o.x.card.term:o.x.q.answer)}<br><small>${esc(o.x.kind==="tf"?o.x.card.viewpoint:o.x.g.title)}</small></span><small>${o.r==="part"?"場所ちがい":"×"}</small></button>`).join("")}</div></div>` : ""}
-    ${ST.set.srs && wrongs.length ? `<p class="muted" style="text-align:center;margin:0">間違えた${wrongs.length}問は、明日の「今日の復習」に入ります。</p>` : ""}`;
+    ${S_().srs && wrongs.length ? `<p class="muted" style="text-align:center;margin:0">間違えた${wrongs.length}問は、${S_().wrongWhen==="today"?"すぐに":"明日の"}「今日の復習」に入ります。</p>` : ""}`;
   const W = wrongs.map(o=>o.x);
   act(`<button class="btn ghost" id="home">ホームへ</button>${W.length?`<button class="btn" id="retry">間違いをもう一度</button>`:""}`);
   $("#home").onclick = () => go("home");
@@ -710,7 +793,7 @@ const Sync = {
     this.badge();
     if (this.user) this.pull();
   },
-  badge(){ const b = $("#sync"); if (!this.available) { b.hidden = true; return; } b.hidden = false; b.classList.toggle("on", !!this.user); $("#syncText").textContent = this.user ? this.user.id : "未ログイン"; b.onclick = () => go("stats"); b.style.cursor = "pointer"; },
+  badge(){ const b = $("#sync"); if (!this.available) { b.hidden = true; return; } b.hidden = false; b.classList.toggle("on", !!this.user); $("#syncText").textContent = this.user ? this.user.id : "未ログイン"; b.onclick = () => go("settings"); b.style.cursor = "pointer"; },
   async auth(mode, id, pass){
     this.error = "";
     try {
@@ -749,7 +832,7 @@ const Sync = {
   }
 };
 document.addEventListener("visibilitychange", () => { if (!Sync.user) return; if (document.visibilityState === "hidden") Sync.push(); else Sync.pull(); });
-function refresh(){ if (Q) return; const t = document.querySelector(".tabbar button.on")?.dataset.tab || "home"; if (["home","stats"].includes(t)) go(t); }
+function refresh(){ applyTheme(); if (Q) return; const t = document.querySelector(".tabbar button.on")?.dataset.tab || "home"; if (["home","stats","settings"].includes(t)) go(t); }
 
 /* ================= diagrams ================= */
 function renderDiagrams(d){
@@ -823,7 +906,7 @@ const DIAG = {
 function loadData(){ return new Promise((res, rej) => { if (window.QUESTIONS) return res(); const sc = document.createElement("script"); sc.src = "data.js"; sc.async = true; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
 function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.add("out"); setTimeout(() => sp.remove(), 300); }
 (async function boot(){
-  load();
+  load(); applyTheme();
   try { await loadData(); } catch(e) { $("#splashMsg").textContent = "読み込めませんでした。通信状況を確かめて、再読み込みしてください。"; return; }
   $("#splashMsg").textContent = "準備しています…";
   await new Promise(r => setTimeout(r, 0));
