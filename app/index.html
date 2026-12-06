@@ -236,6 +236,17 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 .sitem b{font-size:16px}
 .sitem p{margin:0;font-size:13.5px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sitem mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
+.kw{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;border-radius:3px}
+.kw:hover,.kw:focus-visible{background:var(--accent-soft);outline:none}
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(10,12,16,.42);opacity:0;transition:opacity .2s}
+.sheet-bg.in{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:640px;margin:0 auto;max-height:86vh;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s ease}
+.sheet.in{transform:none}
+.sheet .sh{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;border-bottom:1px solid var(--line)}
+.sheet .sh .grab{position:absolute;left:50%;top:6px;width:40px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
+.sheet .sh button{border:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px}
+.sheet .sb{overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.kwhint{font-size:12px;color:var(--faint)}
 .empty{text-align:center;color:var(--sub);padding:24px 8px;font-size:14px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.splash .lbar i,.spin{animation-duration:3s}}
 </style>
@@ -390,7 +401,7 @@ function chrome(mode){ // "tabs" | "quiz"
 function act(html){ $("#actin").innerHTML = html; }
 document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => go(b.dataset.tab));
 let CUR_TAB = "home";
-function go(tab, arg){ Q = null; CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, settings:viewSettings})[tab](arg); }
+function go(tab, arg){ closeSheet(); Q = null; CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, settings:viewSettings})[tab](arg); }
 
 /* ================= home ================= */
 function viewHome(){
@@ -463,13 +474,98 @@ function viewTerm(t){
   $("#app").innerHTML = `
     <button class="linkbtn" id="back" style="align-self:flex-start">‹ 戻る</button>
     <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(cs[0].field)}</span></div><div class="term">${esc(t)}</div></div>
-    ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${esc(c.essence)}</div>`:""}${renderDiagrams(c.diagram)}<span class="src">${c.variants.length}問${c.sources?.length?"　出題："+c.sources.map(esc).join("、"):""}</span></div>`).join("")}
+    ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, t)}</div>`:""}${renderDiagrams(c.diagram)}<span class="src">${c.variants.length}問${c.sources?.length?"　出題："+c.sources.map(esc).join("、"):""}</span></div>`).join("")}
     ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g=>gitemHTML(g)).join("")}</div>` : ""}
     <button class="btn block" id="go">この語句を解く（${cs.reduce((s,c)=>s+c.variants.length,0)}問）</button>`;
   $("#back").onclick = () => go(CUR_TAB);
   $("#go").onclick = () => start(shuffle(TF.filter(x => x.card.term === t)), t);
   document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => viewGroup(b.dataset.g));
 }
+
+/* ================= term links ================= */
+let LINK = null;   // {re, map: alias -> target}
+function buildLinks(){
+  const map = new Map();
+  const STOP = new Set(["日本","アメリカ","米国","イギリス","英国","フランス","ドイツ","中国","ロシア","韓国","インド","ブラジル","年代","活動","仕事","国家","労働","効率","エネルギー","政府","国民","社会","経済","政治","市場","企業","家計","地方","世界","国際","国内","海外","戦後","現代","制度","権利","義務","日本国","資本","価格","賃金","所得","生産","消費","需要","供給","貿易","投資","金利","法律","憲法","内閣","国会","裁判所","選挙","議会","大統領","首相","条約","契約"]);
+  const add = (alias, tgt) => { alias = String(alias || "").trim(); if (alias.length < 2 || /^[0-9０-９]+$/.test(alias) || STOP.has(alias)) return; if (!map.has(alias)) map.set(alias, tgt); };
+  const variants = name => { const out = [name]; const m = name.match(/^(.+?)[（(](.+?)[）)]$/); if (m) { out.push(m[1].trim(), m[2].trim()); } return out; };
+  CARDS.forEach(c => variants(c.term).forEach(a => add(a, {type:"term", term:c.term})));
+  GROUPS.forEach(g => g.terms.forEach(t => { const tgt = CARDS.some(c => c.term === t.term) ? {type:"term", term:t.term} : {type:"cterm", gid:g.id, term:t.term};
+    variants(t.term).forEach(a => add(a, tgt)); if (t.reading && t.reading.length <= 20) add(t.reading, tgt); }));
+  const keys = [...map.keys()].sort((a,b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  LINK = { re: new RegExp(keys.join("|"), "g"), map };
+}
+/* escape text and turn known terms into tappable links (each term once per block; skip the current term) */
+function lk(text, self){
+  const t = String(text ?? ""); if (!t) return "";
+  if (!LINK) buildLinks();
+  const skip = new Set(); if (self) { skip.add(self); const m = self.match(/^(.+?)[（(](.+?)[）)]$/); if (m) { skip.add(m[1].trim()); skip.add(m[2].trim()); } }
+  const used = new Set(); let out = "", last = 0;
+  t.replace(LINK.re, (m, idx) => {
+    const tgt = LINK.map.get(m); const id = tgt.type === "term" ? "t:" + tgt.term : "c:" + tgt.gid + ":" + tgt.term;
+    if (skip.has(m) || skip.has(tgt.term) || used.has(id)) return m;
+    const pv = t[idx - 1] || "", nx = t[idx + m.length] || "";
+    if (/^[\u30a0-\u30ff・]+$/.test(m) && (/[\u30a0-\u30ff]/.test(pv) || /[\u30a0-\u30ff]/.test(nx))) return m;   // part of a longer katakana word
+    if (/^[A-Za-z0-9]/.test(m) && /[A-Za-z0-9]/.test(pv) || /[A-Za-z0-9]$/.test(m) && /[A-Za-z0-9]/.test(nx)) return m;   // part of a longer latin word
+    used.add(id);
+    out += esc(t.slice(last, idx)) + `<span class="kw" role="button" tabindex="0" data-kw="${esc(id)}">${esc(m)}</span>`; last = idx + m.length; return m;
+  });
+  return out + esc(t.slice(last));
+}
+let SHEET = [];   // stack of ids
+function openSheet(id, push){
+  if (!push) SHEET = []; SHEET.push(id);
+  let bg = $("#sheetBg"), sh = $("#sheet");
+  if (!sh) {
+    bg = document.createElement("div"); bg.id = "sheetBg"; bg.className = "sheet-bg"; bg.onclick = closeSheet;
+    sh = document.createElement("div"); sh.id = "sheet"; sh.className = "sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
+    document.body.append(bg, sh); requestAnimationFrame(() => { bg.classList.add("in"); sh.classList.add("in"); });
+  }
+  renderSheet();
+}
+function closeSheet(){ SHEET = []; const bg = $("#sheetBg"), sh = $("#sheet"); if (!sh) return; bg.classList.remove("in"); sh.classList.remove("in"); setTimeout(() => { bg.remove(); sh.remove(); }, 250); }
+function renderSheet(){
+  const sh = $("#sheet"); const id = SHEET[SHEET.length - 1]; if (!sh || !id) return;
+  let body = "", actions = "";
+  if (id.startsWith("t:")) {
+    const term = id.slice(2), cs = CARDS.filter(c => c.term === term), a = AREA_OF[cs[0].field] || AREAS[0];
+    const rel = GROUPS.filter(g => g.terms.some(x => x.term === term));
+    const n = cs.reduce((s,c) => s + c.variants.length, 0);
+    body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(cs[0].field)}</span><span class="chip">${n}問</span></div><div class="term">${esc(term)}</div></div>
+      ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, term)}</div>`:""}${renderDiagrams(c.diagram)}</div>`).join("")}
+      ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g => `<div class="card"><b>${esc(g.title)}</b><div class="point" style="margin-top:6px">${lk(g.point, term)}</div></div>`).join("")}</div>` : ""}`;
+    actions = Q ? `<button class="btn soft block" data-sact="add" data-term="${esc(term)}">この語句の問題を演習の次に追加（${n}問）</button>` : `<button class="btn block" data-sact="solve" data-term="${esc(term)}">この語句を解く（${n}問）</button>`;
+  } else {
+    const [, gid, ...rest] = id.split(":"); const name = rest.join(":"); const g = GROUPS.find(x => x.id === gid); const t = g && g.terms.find(x => x.term === name); if (!g || !t) return;
+    const a = areaByName(g.area);
+    body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(g.field)}</span><span class="chip hot">まぎらわしい語句</span></div><div class="term">${esc(t.term)}</div>${t.reading && t.reading !== t.term ? `<div class="muted">${esc(t.reading)}</div>` : ""}</div>
+      <div class="card"><p style="margin:0">${lk(t.def, t.term)}</p></div>
+      <div class="sect"><span class="eyebrow">混同しやすい語句：${esc(g.title)}</span>${g.point ? `<div class="point">${lk(g.point, t.term)}</div>` : ""}
+      <div class="card deflist">${g.terms.filter(x => x.term !== t.term).map(x => `<div><b>${esc(x.term)}</b><p>${lk(x.def, x.term)}</p></div>`).join("")}</div>${compareHTML(g.compare)}</div>`;
+    const nq = (g.quiz||[]).length;
+    actions = nq ? (Q ? `<button class="btn soft block" data-sact="addg" data-gid="${esc(g.id)}">このグループの4択を演習の次に追加（${nq}問）</button>` : `<button class="btn block" data-sact="solveg" data-gid="${esc(g.id)}">このグループを4択で解く（${nq}問）</button>`) : "";
+  }
+  sh.innerHTML = `<div class="sh"><span class="grab"></span>${SHEET.length > 1 ? `<button data-sact="back">‹ 戻る</button>` : ""}<span style="flex:1"></span><button data-sact="close">閉じる</button></div>
+    <div class="sb">${body}<span class="kwhint">点線の語句をタップすると、その語句の解説が開きます。</span>${actions}</div>`;
+  sh.querySelector(".sb").scrollTop = 0;
+}
+document.addEventListener("click", e => {
+  const k = e.target.closest(".kw");
+  if (k) { e.preventDefault(); e.stopPropagation(); openSheet(k.dataset.kw, !!e.target.closest("#sheet")); return; }
+  const b = e.target.closest("[data-sact]"); if (!b) return;
+  const act = b.dataset.sact;
+  if (act === "close") closeSheet();
+  else if (act === "back") { SHEET.pop(); renderSheet(); }
+  else if (act === "solve") { closeSheet(); start(shuffle(TF.filter(x => x.card.term === b.dataset.term)), b.dataset.term); }
+  else if (act === "solveg") { const g = GROUPS.find(x => x.id === b.dataset.gid); closeSheet(); start(shuffle(CF.filter(x => x.g.id === g.id)), g.title); }
+  else if ((act === "add" || act === "addg") && Q) {
+    const items = act === "add" ? TF.filter(x => x.card.term === b.dataset.term) : CF.filter(x => x.g.id === b.dataset.gid);
+    const later = new Set(Q.queue.slice(Q.pos + 1).map(x => x.key)); const add = shuffle(items.filter(x => !later.has(x.key) && x.key !== Q.queue[Q.pos].key));
+    Q.queue.splice(Q.pos + 1, 0, ...add); b.textContent = add.length ? `${add.length}問を次に追加しました` : "すでに追加されています"; b.disabled = true;
+    const qc = $(".qcount"); if (qc) qc.textContent = (Q.pos + 1) + "/" + Q.queue.length;
+  }
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet")) closeSheet(); const k = e.target.closest && e.target.closest(".kw"); if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(k.dataset.kw, !!k.closest("#sheet")); } });
 
 /* ================= search ================= */
 let SEARCH_Q = "", SIDX = null;
@@ -557,8 +653,8 @@ function viewGroup(id){
   $("#app").innerHTML = `
     <button class="linkbtn" id="back" style="align-self:flex-start">‹ 戻る</button>
     <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(g.area)}</span><span class="chip">${esc(g.field)}</span></div><div class="term">${esc(g.title)}</div></div>
-    ${g.point ? `<div class="point">${esc(g.point)}</div>` : ""}
-    <div class="card deflist">${g.terms.map(t => `<div><b>${esc(t.term)}</b>${t.reading && t.reading !== t.term ? `<small>${esc(t.reading)}</small>` : ""}<p>${esc(t.def)}</p></div>`).join("")}</div>
+    ${g.point ? `<div class="point">${lk(g.point)}</div>` : ""}
+    <div class="card deflist">${g.terms.map(t => `<div><b>${esc(t.term)}</b>${t.reading && t.reading !== t.term ? `<small>${esc(t.reading)}</small>` : ""}<p>${lk(t.def, t.term)}</p></div>`).join("")}</div>
     ${compareHTML(g.compare)}
     ${g.sources?.length ? `<span class="src">過去問での出題：${g.sources.map(esc).join("、")}</span>` : ""}
     ${(g.quiz||[]).length ? `<button class="btn block" id="go">このグループを4択で解く（${g.quiz.length}問）</button>` : ""}`;
@@ -732,11 +828,12 @@ function judgeTF(sel){
   const msg = result==="ok" ? "正解" : result==="part" ? "×は正解。誤りの場所が違います" : "不正解";
   $("#res").innerHTML = `
     <div class="verdict ${result==="ok"?"ok":result==="part"?"part":"ng"}">${msg}<small>${isWrong ? "この文は誤り（×）" : "この文は正しい（○）"}</small></div>
-    ${isWrong ? `<div class="fix">下線部 → 正しくは <b>${esc(v.fix)}</b></div>` : ""}
-    ${v.explain ? `<div class="explain">${esc(v.explain)}</div>` : ""}
+    ${isWrong ? `<div class="fix">下線部 → 正しくは <b>${lk(v.fix, c.term)}</b></div>` : ""}
+    ${v.explain ? `<div class="explain">${lk(v.explain, c.term)}</div>` : ""}
     <div class="vp">狙われる視点：${esc(c.viewpoint)}</div>
-    ${c.essence ? `<div class="essence">${esc(c.essence)}</div>` : ""}
+    ${c.essence ? `<div class="essence">${lk(c.essence, c.term)}</div>` : ""}
     ${renderDiagrams(c.diagram)}
+    <span class="kwhint">点線の語句をタップすると、その語句の解説が開きます。</span>
     ${c.sources?.length ? `<div class="src">過去問での出題：${c.sources.map(esc).join("、")}</div>` : ""}`;
   const others = c.variants.length - 1;
   act(`${others?`<button class="btn ghost" id="more">別パターン ${others}問</button>`:""}<button class="btn" id="next">${Q.pos+1<Q.queue.length?"次へ":"結果を見る"}</button>`);
@@ -761,7 +858,7 @@ function renderCF(x){
       <div class="vp" style="margin-top:6px">${esc(g.title)}</div>
       <div class="prompt">${esc(x.q.prompt)}</div>
     </div>
-    <div class="opts" id="opts">${ch.map((n,i)=>`<button class="opt" data-i="${i}">${esc(n)}${defOf(n).reading && defOf(n).reading!==n?`<small>${esc(defOf(n).reading)}</small>`:""}<span class="def">${esc(defOf(n).def)}</span></button>`).join("")}</div>
+    <div class="opts" id="opts">${ch.map((n,i)=>`<button class="opt" data-i="${i}">${esc(n)}${defOf(n).reading && defOf(n).reading!==n?`<small>${esc(defOf(n).reading)}</small>`:""}<span class="def">${lk(defOf(n).def, n)}</span></button>`).join("")}</div>
     <div id="res" class="res"></div>`;
   act(`<button class="btn ghost" disabled>答えを選んでください</button>`);
   $("#opts").onclick = e => { const b = e.target.closest(".opt"); if (!b || $("#opts").dataset.done) return; judgeCF(+b.dataset.i); };
@@ -772,7 +869,7 @@ function judgeCF(i){
   const box = $("#opts"); box.dataset.done = "1";
   box.querySelectorAll(".opt").forEach((b,j) => { b.classList.add("done"); if (x._ch[j] === x.q.answer) b.classList.add("right"); else if (j === i) b.classList.add("bad"); });
   $("#res").innerHTML = `<div class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}<small>答え：${esc(x.q.answer)}</small></div>
-    ${g.point ? `<div class="point">${esc(g.point)}</div>` : ""}${compareHTML(g.compare)}`;
+    ${g.point ? `<div class="point">${lk(g.point, x.q.answer)}</div>` : ""}${compareHTML(g.compare)}`;
   act(`<button class="btn ghost" id="grp">グループを見る</button><button class="btn" id="next">${Q.pos+1<Q.queue.length?"次へ":"結果を見る"}</button>`);
   $("#next").onclick = next; $("#grp").onclick = () => { const id = g.id; Q = null; viewGroup(id); };
 }
