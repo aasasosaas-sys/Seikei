@@ -246,6 +246,7 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 .sheet .sh .grab{position:absolute;left:50%;top:6px;width:40px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
 .sheet .sh button{border:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px}
 .sheet .sb{overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.essence.gpt::before{content:"ポイント"}
 .kwhint{font-size:12px;color:var(--faint)}
 .empty{text-align:center;color:var(--sub);padding:24px 8px;font-size:14px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.splash .lbar i,.spin{animation-duration:3s}}
@@ -296,6 +297,7 @@ function initData(){
   TF = []; CARDS.forEach(c => (c.variants||[]).forEach((v,i) => TF.push({kind:"tf", key:"tf:"+c.id+"#"+i, card:c, v, i})));
   CF = []; GROUPS.forEach(g => (g.quiz||[]).forEach((q,i) => { if (g.terms.some(t => t.term === q.answer)) CF.push({kind:"cf", key:"cf:"+g.id+"#"+i, g, q, i}); }));
   BYKEY = {}; TF.concat(CF).forEach(x => BYKEY[x.key] = x);
+  GLOSS = (window.GLOSSARY || []).filter(e => e.term && e.def); GLOSS_BY = new Map(GLOSS.map(e => [e.term, e]));
 }
 /* text normalization: full/half width, upper/lower case, katakana/hiragana, spaces and brackets */
 function norm(s){ return String(s||"").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・･、。，．,.()（）「」『』【】〔〕\[\]"'“”‘’/／]/g, ""); }
@@ -474,7 +476,7 @@ function viewTerm(t){
   $("#app").innerHTML = `
     <button class="linkbtn" id="back" style="align-self:flex-start">‹ 戻る</button>
     <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(cs[0].field)}</span></div><div class="term">${esc(t)}</div></div>
-    ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, t)}</div>`:""}${renderDiagrams(c.diagram)}<span class="src">${c.variants.length}問${c.sources?.length?"　出題："+c.sources.map(esc).join("、"):""}</span></div>`).join("")}
+    ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, t)}</div>`:""}${renderDiagrams(c.diagram, c.term)}<span class="src">${c.variants.length}問${c.sources?.length?"　出題："+c.sources.map(esc).join("、"):""}</span></div>`).join("")}
     ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g=>gitemHTML(g)).join("")}</div>` : ""}
     <button class="btn block" id="go">この語句を解く（${cs.reduce((s,c)=>s+c.variants.length,0)}問）</button>`;
   $("#back").onclick = () => go(CUR_TAB);
@@ -483,7 +485,7 @@ function viewTerm(t){
 }
 
 /* ================= term links ================= */
-let LINK = null;   // {re, map: alias -> target}
+let LINK = null, LK_CTX = null, GLOSS = [], GLOSS_BY = new Map();   // LINK: {re, map: alias -> target}
 function buildLinks(){
   const map = new Map();
   const STOP = new Set(["日本","アメリカ","米国","イギリス","英国","フランス","ドイツ","中国","ロシア","韓国","インド","ブラジル","年代","活動","仕事","国家","労働","効率","エネルギー","政府","国民","社会","経済","政治","市場","企業","家計","地方","世界","国際","国内","海外","戦後","現代","制度","権利","義務","日本国","資本","価格","賃金","所得","生産","消費","需要","供給","貿易","投資","金利","法律","憲法","内閣","国会","裁判所","選挙","議会","大統領","首相","条約","契約"]);
@@ -492,6 +494,7 @@ function buildLinks(){
   CARDS.forEach(c => variants(c.term).forEach(a => add(a, {type:"term", term:c.term})));
   GROUPS.forEach(g => g.terms.forEach(t => { const tgt = CARDS.some(c => c.term === t.term) ? {type:"term", term:t.term} : {type:"cterm", gid:g.id, term:t.term};
     variants(t.term).forEach(a => add(a, tgt)); if (t.reading && t.reading.length <= 20) add(t.reading, tgt); }));
+  GLOSS.forEach(e => { const tgt = {type:"gloss", term:e.term}; variants(e.term).concat(e.aliases || []).forEach(a => add(a, tgt)); });
   const keys = [...map.keys()].sort((a,b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   LINK = { re: new RegExp(keys.join("|"), "g"), map };
 }
@@ -499,10 +502,11 @@ function buildLinks(){
 function lk(text, self){
   const t = String(text ?? ""); if (!t) return "";
   if (!LINK) buildLinks();
+  if (!self && LK_CTX) self = LK_CTX.self;
   const skip = new Set(); if (self) { skip.add(self); const m = self.match(/^(.+?)[（(](.+?)[）)]$/); if (m) { skip.add(m[1].trim()); skip.add(m[2].trim()); } }
-  const used = new Set(); let out = "", last = 0;
+  const used = LK_CTX ? LK_CTX.used : new Set(); let out = "", last = 0;
   t.replace(LINK.re, (m, idx) => {
-    const tgt = LINK.map.get(m); const id = tgt.type === "term" ? "t:" + tgt.term : "c:" + tgt.gid + ":" + tgt.term;
+    const tgt = LINK.map.get(m); const id = tgt.type === "term" ? "t:" + tgt.term : tgt.type === "gloss" ? "g:" + tgt.term : "c:" + tgt.gid + ":" + tgt.term;
     if (skip.has(m) || skip.has(tgt.term) || used.has(id)) return m;
     const pv = t[idx - 1] || "", nx = t[idx + m.length] || "";
     if (/^[\u30a0-\u30ff・]+$/.test(m) && (/[\u30a0-\u30ff]/.test(pv) || /[\u30a0-\u30ff]/.test(nx))) return m;   // part of a longer katakana word
@@ -532,9 +536,17 @@ function renderSheet(){
     const rel = GROUPS.filter(g => g.terms.some(x => x.term === term));
     const n = cs.reduce((s,c) => s + c.variants.length, 0);
     body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(cs[0].field)}</span><span class="chip">${n}問</span></div><div class="term">${esc(term)}</div></div>
-      ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, term)}</div>`:""}${renderDiagrams(c.diagram)}</div>`).join("")}
+      ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, term)}</div>`:""}${renderDiagrams(c.diagram, c.term)}</div>`).join("")}
       ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g => `<div class="card"><b>${esc(g.title)}</b><div class="point" style="margin-top:6px">${lk(g.point, term)}</div></div>`).join("")}</div>` : ""}`;
     actions = Q ? `<button class="btn soft block" data-sact="add" data-term="${esc(term)}">この語句の問題を演習の次に追加（${n}問）</button>` : `<button class="btn block" data-sact="solve" data-term="${esc(term)}">この語句を解く（${n}問）</button>`;
+  } else if (id.startsWith("g:")) {
+    const e = GLOSS_BY.get(id.slice(2)); if (!e) return; const a = AREA_OF[e.field] || AREAS[0];
+    const rel = (e.related || []).filter(r => r !== e.term).map(r => { const h = lk(r); return h.includes('class="kw"') ? `<span class="chip" style="font-size:13px;font-weight:500">${h}</span>` : ""; }).filter(Boolean);
+    body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(e.field || "用語")}</span><span class="chip">用語集</span></div><div class="term">${esc(e.term)}</div>${e.reading && e.reading !== e.term ? `<div class="muted">${esc(e.reading)}</div>` : ""}</div>
+      <div class="card"><p style="margin:0;font-size:15.5px">${lk(e.def, e.term)}</p></div>
+      ${e.point ? `<div class="essence gpt">${lk(e.point, e.term)}</div>` : ""}
+      ${rel.length ? `<div class="sect"><span class="eyebrow">関連する語句</span><div class="chips">${rel.join("")}</div></div>` : ""}`;
+    actions = "";
   } else {
     const [, gid, ...rest] = id.split(":"); const name = rest.join(":"); const g = GROUPS.find(x => x.id === gid); const t = g && g.terms.find(x => x.term === name); if (!g || !t) return;
     const a = areaByName(g.area);
@@ -573,6 +585,7 @@ function buildIndex(){
   const terms = {};
   CARDS.forEach(c => { const e = terms[c.term] || (terms[c.term] = {type:"term", term:c.term, field:c.field, cards:[], n:0}); e.cards.push(c); e.n += c.variants.length; });
   const out = Object.values(terms).map(e => ({...e, nt: norm(e.term), nb: norm(e.cards.map(c => c.viewpoint + "|" + (c.essence||"")).join("|")), snip: e.cards[0].essence || e.cards[0].viewpoint}));
+  GLOSS.forEach(e => { out.push({type:"gloss", e, term:e.term, nt: norm(e.term), nterms: (e.aliases||[]).map(norm).join("|") + "|" + norm(e.reading||""), nb: norm(e.def), snip: e.def}); });
   GROUPS.forEach(g => { out.push({type:"group", g, term:g.title, nt: norm(g.title), nterms: g.terms.map(t => norm(t.term) + "|" + norm(t.reading||"")).join("|"), nb: norm(g.point + "|" + g.terms.map(t => t.def).join("|")), snip: g.point}); });
   SIDX = out;
 }
@@ -585,7 +598,7 @@ function searchHits(qraw){
     if (e.nt === q) sc = 100; else if (e.nt.startsWith(q)) sc = 80; else if (e.nt.includes(q)) sc = 60;
     else if (e.nterms && e.nterms.includes(q)) sc = 55;
     else if (e.nb.includes(q)) sc = 20;
-    if (sc) hits.push({e, sc: sc + (e.type === "term" ? Math.min(e.n, 10) / 10 : 0)});
+    if (sc) hits.push({e, sc: sc + (e.type === "term" ? Math.min(e.n, 10) / 10 : e.type === "gloss" ? -1 : 0)});
   }
   return hits.sort((a,b) => b.sc - a.sc);
 }
@@ -595,14 +608,16 @@ function hl(text, qraw){ const t = String(text||""); const q = qraw.trim(); if (
 function sitemHTML(h, q){ const e = h.e;
   if (e.type === "term") { const a = AREA_OF[e.field] || AREAS[0];
     return `<button class="sitem" data-t="${esc(e.term)}"><span class="hd"><span class="chip ac" style="--ac:${a.ac}">${esc(e.field)}</span><span class="chip">${e.n}問</span></span><b>${hl(e.term, q)}</b><p>${esc(e.snip)}</p></button>`; }
+  if (e.type === "gloss") { const a = AREA_OF[e.e.field] || AREAS[0];
+    return `<button class="sitem" data-kw="g:${esc(e.term)}"><span class="hd"><span class="chip">用語集</span><span class="chip ac" style="--ac:${a.ac}">${esc(e.e.field||"")}</span></span><b>${hl(e.term, q)}</b><p>${esc(e.snip)}</p></button>`; }
   const g = e.g, a = areaByName(g.area);
   return `<button class="sitem" data-g="${esc(g.id)}"><span class="hd"><span class="chip hot">まぎらわしい</span><span class="chip ac" style="--ac:${a.ac}">${esc(g.field)}</span></span><b>${hl(g.title, q)}</b><p>${g.terms.map(t => hl(t.term, q)).join("・")}</p></button>`; }
 function renderSearch(q){
   const box = $("#sres"); if (!box) return;
   if (!q.trim()) { box.innerHTML = `<div class="empty">語句・略語・思想家名などで検索できます。<br>英字は大文字・小文字どちらでも探せます（例：apec）。</div>`; $("#sAll").hidden = true; return; }
   const hits = searchHits(q);
-  const terms = hits.filter(h => h.e.type === "term").length, groups = hits.length - terms;
-  box.innerHTML = hits.length ? `<div class="muted">語句 ${terms}件・まぎらわしい ${groups}件</div>` + hits.slice(0, 60).map(h => sitemHTML(h, q)).join("") + (hits.length > 60 ? `<div class="muted" style="text-align:center">上位60件を表示しています。語を足して絞り込んでください。</div>` : "")
+  const terms = hits.filter(h => h.e.type === "term").length, gl = hits.filter(h => h.e.type === "gloss").length, groups = hits.length - terms - gl;
+  box.innerHTML = hits.length ? `<div class="muted">語句 ${terms}件・まぎらわしい ${groups}件・用語集 ${gl}件</div>` + hits.slice(0, 60).map(h => sitemHTML(h, q)).join("") + (hits.length > 60 ? `<div class="muted" style="text-align:center">上位60件を表示しています。語を足して絞り込んでください。</div>` : "")
     : `<div class="empty">「${esc(q)}」に当てはまる語句は見つかりませんでした。</div>`;
   const pool = hitPool(hits);
   const all = $("#sAll"); all.hidden = !pool.length; all.textContent = `検索結果をまとめて演習（${Math.min(pool.length, 40)}問）`;
@@ -621,7 +636,7 @@ function viewSearch(){
   debounceInput(si, v => { SEARCH_Q = v; $("#sres").innerHTML = '<div class="spin"></div>'; requestAnimationFrame(() => renderSearch(v)); }, 300);
   si.addEventListener("keydown", e => { if (e.key === "Enter") { si.blur(); } });
   if (!SEARCH_Q) setTimeout(() => si.focus(), 50);
-  $("#sres").onclick = e => { const b = e.target.closest("[data-t],[data-g]"); if (!b) return; if (b.dataset.t) viewTerm(b.dataset.t); else viewGroup(b.dataset.g); };
+  $("#sres").onclick = e => { const k = e.target.closest("[data-kw]"); if (k && k.classList.contains("sitem")) { openSheet(k.dataset.kw); return; } const b = e.target.closest("[data-t],[data-g]"); if (!b) return; if (b.dataset.t) viewTerm(b.dataset.t); else viewGroup(b.dataset.g); };
   $("#sAll").onclick = () => { const pool = hitPool(searchHits(SEARCH_Q)); start(pick(pool, 40), "「" + SEARCH_Q.trim() + "」の演習"); };
 }
 
@@ -646,7 +661,7 @@ function viewConf(){
   debounceInput($("#cq"), v => { CONF_Q = v.trim(); $("#glist").innerHTML = confListHTML(confList()); }, 250);
   $("#glist").onclick = e => { const b = e.target.closest("[data-g]"); if (b) viewGroup(b.dataset.g); };
 }
-function compareHTML(c){ if (!c || !c.rows) return ""; return `<div class="diagram">${DIAG.compare(c)}</div>`; }
+function compareHTML(c){ if (!c || !c.rows) return ""; LK_CTX = { used: new Set() }; try { return `<div class="diagram">${DIAG.compare(c)}</div>`; } finally { LK_CTX = null; } }
 function viewGroup(id){
   const g = GROUPS.find(x => x.id === id); if (!g) return; const a = areaByName(g.area);
   chrome("tabs"); setTab(CUR_TAB);
@@ -832,7 +847,7 @@ function judgeTF(sel){
     ${v.explain ? `<div class="explain">${lk(v.explain, c.term)}</div>` : ""}
     <div class="vp">狙われる視点：${esc(c.viewpoint)}</div>
     ${c.essence ? `<div class="essence">${lk(c.essence, c.term)}</div>` : ""}
-    ${renderDiagrams(c.diagram)}
+    ${renderDiagrams(c.diagram, c.term)}
     <span class="kwhint">点線の語句をタップすると、その語句の解説が開きます。</span>
     ${c.sources?.length ? `<div class="src">過去問での出題：${c.sources.map(esc).join("、")}</div>` : ""}`;
   const others = c.variants.length - 1;
@@ -954,16 +969,19 @@ document.addEventListener("visibilitychange", () => { if (!Sync.user) return; if
 function refresh(){ applyTheme(); if (Q) return; const t = document.querySelector(".tabbar button.on")?.dataset.tab || "home"; if (["home","stats","settings"].includes(t)) go(t); }
 
 /* ================= diagrams ================= */
-function renderDiagrams(d){
+function renderDiagrams(d, self){
   if (!d) return "";
   const arr = Array.isArray(d) ? d : [d];
-  return arr.map(one => { try { return `<div class="diagram">${one.title?`<div class="dt">${esc(one.title)}</div>`:""}${(DIAG[one.type]||(()=>""))(one)}</div>`; } catch(e){ return ""; } }).join("");
+  LK_CTX = { self, used: new Set() };
+  try { return arr.map(one => { try { return `<div class="diagram">${one.title?`<div class="dt">${esc(one.title)}</div>`:""}${(DIAG[one.type]||(()=>""))(one)}</div>`; } catch(e){ return ""; } }).join(""); }
+  finally { LK_CTX = null; }
 }
+
 const DIAG = {
-  flow: d => `<div class="flow">${(d.steps||[]).map((s,i)=>(i?'<div class="ar">▼</div>':"")+`<div class="st">${esc(s)}</div>`).join("")}</div>`,
-  compare: d => `<table class="cmp">${d.headers?`<tr>${d.headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>`:""}${(d.rows||[]).map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`,
-  timeline: d => `<div class="tl">${(d.events||[]).map(e=>`<div class="ev"><b>${esc(e.year)}</b>${esc(e.label)}</div>`).join("")}</div>`,
-  hub: d => `<div class="hub"><div class="c">${esc(d.center)}</div><div class="its">${(d.items||[]).map(i=>`<div class="it">${esc(i.label)}${i.note?`<small>${esc(i.note)}</small>`:""}</div>`).join("")}</div></div>`,
+  flow: d => `<div class="flow">${(d.steps||[]).map((s,i)=>(i?'<div class="ar">▼</div>':"")+`<div class="st">${lk(s)}</div>`).join("")}</div>`,
+  compare: d => `<table class="cmp">${d.headers?`<tr>${d.headers.map(h=>`<th>${lk(h)}</th>`).join("")}</tr>`:""}${(d.rows||[]).map(r=>`<tr>${r.map((c,i)=>i===0?`<th>${lk(c)}</th>`:`<td>${lk(c)}</td>`).join("")}</tr>`).join("")}</table>`,
+  timeline: d => `<div class="tl">${(d.events||[]).map(e=>`<div class="ev"><b>${esc(e.year)}</b>${lk(e.label)}</div>`).join("")}</div>`,
+  hub: d => `<div class="hub"><div class="c">${lk(d.center)}</div><div class="its">${(d.items||[]).map(i=>`<div class="it">${lk(i.label)}${i.note?`<small>${lk(i.note)}</small>`:""}</div>`).join("")}</div></div>`,
   axis: d => {
     const items = (d.items||[]).slice().sort((a,b)=>a.pos-b.pos);
     const W=360, rowH=24, H=56+items.length*rowH;

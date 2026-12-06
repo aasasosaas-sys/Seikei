@@ -40,11 +40,33 @@ for f in sorted(glob.glob(os.path.join(ROOT, "confusables", "*.json"))):
             errs.append(f"{os.path.basename(f)}: bad/dup group {gid}"); continue
         g["quiz"] = [q for q in (g.get("quiz") or []) if q.get("answer") in names and q.get("prompt")]
         gids.add(gid); groups.append(g)
+# glossary: dedupe by term, skip words that already have a card or confusable entry
+existing = {c["term"] for c in cards} | {t.get("term") for g in groups for t in g["terms"]}
+gl, gidx = [], {}
+for f in sorted(glob.glob(os.path.join(ROOT, "glossary", "gl_*.json"))):
+    try:
+        data = json.load(open(f, encoding="utf-8"))
+    except Exception as e:
+        errs.append(f"{f}: JSON error {e}"); continue
+    for e in data:
+        t = (e.get("term") or "").strip(); d = (e.get("def") or "").strip()
+        if not t or not d or t in existing:
+            continue
+        if t in gidx:
+            o = gidx[t]
+            o["aliases"] = sorted(set(o.get("aliases") or []) | set(e.get("aliases") or []))
+            o["related"] = list(dict.fromkeys((o.get("related") or []) + (e.get("related") or [])))[:10]
+            continue
+        e = {k: e[k] for k in ("term", "aliases", "reading", "field", "def", "point", "related") if e.get(k)}
+        e["aliases"] = [a for a in e.get("aliases", []) if isinstance(a, str) and len(a) >= 2 and a not in existing]
+        gidx[t] = e; gl.append(e)
 out = os.path.join(ROOT, "app", "data.js")
 with open(out, "w", encoding="utf-8") as fp:
     fp.write("window.QUESTIONS=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n")
     fp.write("window.CONFUSABLES=" + json.dumps(groups, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    fp.write("window.GLOSSARY=" + json.dumps(gl, ensure_ascii=False, separators=(",", ":")) + ";\n")
 nv = sum(len(c["variants"]) for c in cards)
+print(f"glossary={len(gl)}")
 print(f"groups={len(groups)} cfq={sum(len(g['quiz']) for g in groups)}")
 print(f"cards={len(cards)} variants={nv} terms={len({c['term'] for c in cards})} -> {out}")
 for e in errs[:50]: print("WARN", e, file=sys.stderr)
