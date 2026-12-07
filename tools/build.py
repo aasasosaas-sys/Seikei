@@ -42,7 +42,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "confusables", "*.json"))):
         gids.add(gid); groups.append(g)
 # glossary: dedupe by term, skip words that already have a card or confusable entry
 existing = {c["term"] for c in cards} | {t.get("term") for g in groups for t in g["terms"]}
-gl, gidx = [], {}
+gl, gidx, galias = [], {}, {}
 for f in sorted(glob.glob(os.path.join(ROOT, "glossary", "gl_*.json"))):
     try:
         data = json.load(open(f, encoding="utf-8"))
@@ -52,14 +52,17 @@ for f in sorted(glob.glob(os.path.join(ROOT, "glossary", "gl_*.json"))):
         t = (e.get("term") or "").strip(); d = (e.get("def") or "").strip()
         if not t or not d or t in existing:
             continue
-        if t in gidx:
-            o = gidx[t]
-            o["aliases"] = sorted(set(o.get("aliases") or []) | set(e.get("aliases") or []))
+        key = t.strip("『』「」")
+        hit = gidx.get(t) or gidx.get(key) or galias.get(t) or galias.get(key) or next((gidx[a] for a in (e.get("aliases") or []) if a in gidx), None)
+        if hit is not None:
+            o = hit
+            o["aliases"] = sorted((set(o.get("aliases") or []) | set(e.get("aliases") or []) | {t}) - {o["term"]})
             o["related"] = list(dict.fromkeys((o.get("related") or []) + (e.get("related") or [])))[:10]
             continue
         e = {k: e[k] for k in ("term", "aliases", "reading", "field", "def", "point", "related") if e.get(k)}
         e["aliases"] = [a for a in e.get("aliases", []) if isinstance(a, str) and len(a) >= 2 and a not in existing]
-        gidx[t] = e; gl.append(e)
+        gidx[t] = e; gidx[key] = e; gl.append(e)
+        for a in e["aliases"]: galias.setdefault(a, e); galias.setdefault(a.strip("『』「」"), e)
 out = os.path.join(ROOT, "app", "data.js")
 with open(out, "w", encoding="utf-8") as fp:
     fp.write("window.QUESTIONS=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n")
