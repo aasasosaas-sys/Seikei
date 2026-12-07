@@ -509,6 +509,7 @@ function lk(text, self){
     const tgt = LINK.map.get(m); const id = tgt.type === "term" ? "t:" + tgt.term : tgt.type === "gloss" ? "g:" + tgt.term : "c:" + tgt.gid + ":" + tgt.term;
     if (skip.has(m) || skip.has(tgt.term) || used.has(id)) return m;
     const pv = t[idx - 1] || "", nx = t[idx + m.length] || "";
+    if ((m === "高裁" || m.startsWith("高等裁判")) && pv === "最") return m;   // 最高裁 is not 高裁
     if (/^[\u30a0-\u30ff・]+$/.test(m) && (/[\u30a0-\u30ff]/.test(pv) || /[\u30a0-\u30ff]/.test(nx))) return m;   // part of a longer katakana word
     if (/^[A-Za-z0-9]/.test(m) && /[A-Za-z0-9]/.test(pv) || /[A-Za-z0-9]$/.test(m) && /[A-Za-z0-9]/.test(nx)) return m;   // part of a longer latin word
     used.add(id);
