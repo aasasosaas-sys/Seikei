@@ -917,7 +917,7 @@ function renderTF(x){
   $("#app").innerHTML = `${qtop()}
     <div class="card">
       <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${S_().high && v.wrong >= 0 && Array.isArray(v.alts) ? `<span class="chip" style="background:var(--accent-soft);color:var(--accent)">ハイレベル</span>` : ""}${x._rv?`<span class="chip hot">復習を差し込み</span>`:rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
-      <div class="term">${esc(c.term)}</div>
+      ${termGivesAway(c, v) ? `<div class="vp" style="margin-top:6px">テーマ</div><div class="term" id="qterm">${esc(c.theme || c.field)}</div>` : `<div class="term">${esc(c.term)}</div>`}
       <div class="stmt" id="stmt">${stmtHTML(v)}</div>
     </div>
     <div id="act" class="ox"><button class="o" id="bo">○<small>正しい</small></button><button class="x" id="bx">×<small>誤り</small></button></div>
@@ -948,8 +948,17 @@ function fixStage(sel){
   act(`<button class="btn ghost" disabled>正しい訂正を選んでください</button>`);
   $("#fixOpts").onclick = e => { const b = e.target.closest(".opt"); if (!b) return; const pick = opts[+b.dataset.i]; revealTF(sel, pick === v.fix ? "ok" : "fixng", {opts, pick}); };
 }
+function termCores(t){ const out = [t]; const m = t.match(/^(.+?)[（(](.+?)[）)]$/); if (m) out.push(m[1].trim(), m[2].trim()); return out.filter(x => x.length >= 2); }
+/* the card's term would hint at the answer: it is the correction (or a choice) but does not appear in the statement */
+function termGivesAway(c, v){
+  if (v.wrong < 0) return false;
+  const cs = termCores(c.term), stmt = v.segments.join("");
+  if (cs.some(x => stmt.includes(x))) return false;
+  return cs.some(x => (v.fix || "").includes(x) || (v.alts || []).some(a => a.includes(x)));
+}
 function revealTF(sel, result, fq){
   const x = Q.queue[Q.pos], c = x.card, v = x.v, isWrong = v.wrong >= 0;
+  const qt = $("#qterm"); if (qt) { qt.previousElementSibling.textContent = "テーマ：" + (c.theme || c.field); qt.textContent = c.term; qt.removeAttribute("id"); }
   const recRes = result === "fixng" ? "part" : result;
   record(x.key, recRes); Q.results[Q.pos] = recRes;
   const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, {reveal:true, picked: sel >= 0 ? sel : undefined});

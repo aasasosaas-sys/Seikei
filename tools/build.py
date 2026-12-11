@@ -3,7 +3,11 @@
 import json, glob, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cards, ids, errs = [], set(), []
-for f in sorted(glob.glob(os.path.join(ROOT, "questions", "*.json"))):
+try:
+    THEMES = json.load(open(os.path.join(ROOT, "questions", "themes.json"), encoding="utf-8"))
+except Exception:
+    THEMES = {}
+for f in sorted(glob.glob(os.path.join(ROOT, "questions", "q*.json"))):
     try:
         data = json.load(open(f, encoding="utf-8"))
     except Exception as e:
@@ -27,6 +31,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "questions", "*.json"))):
             good.append(v)
         if not good: continue
         c["variants"] = good
+        if c["id"] in THEMES: c["theme"] = THEMES[c["id"]]
         ids.add(cid); cards.append(c)
 groups, gids = [], set()
 for f in sorted(glob.glob(os.path.join(ROOT, "confusables", "*.json"))):
