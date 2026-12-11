@@ -298,6 +298,20 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 :root[data-high="1"] .sheet{background:var(--bg);border-top:1px solid var(--hair)}
 :root[data-high="1"] .splash{background:var(--bg)}
 :root[data-high="1"] .s.wrong{color:var(--ng)}
+/* High-level switch card: luxurious while the mode is off (as an invitation), plain while the mode is on. Fixed colors on purpose. */
+.hlcard{border-radius:18px;padding:16px;color:#f2ede1;border:1px solid rgba(214,180,110,.4);background:radial-gradient(260px 120px at 100% 0,rgba(214,180,110,.16),transparent 70%),linear-gradient(135deg,#1d2744,#0e1424);box-shadow:0 10px 26px rgba(12,17,32,.28)}
+.hlcard .tx b{font-family:"Shippori Mincho B1","Noto Serif JP","Hiragino Mincho ProN",serif;font-weight:800;font-size:17px;color:#f1d99d;letter-spacing:.04em}
+.hlcard .tx small{color:#c9c0aa}
+.hlcard .hlbadge{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.28em;color:#d6b46e;border:1px solid rgba(214,180,110,.45);border-radius:4px;padding:1px 6px;margin-bottom:4px}
+.hlcard .toggle{background:rgba(255,255,255,.12);border-color:rgba(214,180,110,.45)}
+.hlcard .toggle.on{background:linear-gradient(180deg,#f1d99d,#a9843f);border-color:#d6b46e}
+:root[data-high="1"] .hlcard{color:#14161b;background:#ffffff;border:1px solid #e1e4ea;box-shadow:0 1px 2px rgba(20,22,27,.05),0 6px 20px rgba(20,22,27,.06)}
+:root[data-high="1"] .hlcard .tx b{font-family:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;font-weight:700;font-size:15px;color:#14161b;letter-spacing:0}
+:root[data-high="1"] .hlcard .tx small{color:#5d6471}
+:root[data-high="1"] .hlcard .hlbadge{color:#2a55c0;border-color:#c9d6f5}
+:root[data-high="1"] .hlcard .toggle{background:#eef0f4;border-color:#e1e4ea}
+:root[data-high="1"] .hlcard .toggle.on{background:#2a55c0;border-color:#2a55c0}
+.hlcard .toggle::after{background:#ffffff}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.splash .lbar i,.spin{animation-duration:3s}}
 </style>
 </head>
@@ -498,7 +512,7 @@ function viewStudy(){
     <div class="sect"><span class="eyebrow">問題数</span>
       <div class="seg" id="nSeg">${[10,20,40,80].map(n=>`<button data-k="${n}" class="${P.n===n?"on":""}">${n}問</button>`).join("")}</div></div>
     <div class="card"><button class="quick" id="toSearch"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="tx"><b>語句から探して解く</b><span>検索タブで調べて、そのまま演習</span></span><span class="go">›</span></button></div>
-    <div class="card"><div class="setrow"><div class="tx"><b>ハイレベルモード</b><small>場所を当てたら、正しい訂正も4択で選ぶ</small></div><button class="toggle ${S_().high?"on":""}" id="tHighS" aria-label="ハイレベルモード"></button></div></div>
+    <div class="hlcard"><div class="setrow"><div class="tx"><span class="hlbadge">HIGH LEVEL</span><b>ハイレベルモード</b><small>場所を当てたら、正しい訂正も4択で選ぶ</small></div><button class="toggle ${S_().high?"on":""}" id="tHighS" aria-label="ハイレベルモード"></button></div></div>
     <button class="btn block" id="startBtn" ${pool.length?"":"disabled"}>${pool.length ? Math.min(P.n,pool.length)+"問はじめる" : "該当する問題がありません"}</button>
     <p class="muted" style="margin:-6px 0 0;text-align:center">対象 ${pool.length}問</p>`;
   $("#areaSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.area = k; save(); viewStudy(); };
@@ -816,7 +830,7 @@ function viewSettings(){
     </div>
 
     <div class="card sect"><span class="eyebrow">演習</span>
-      <div class="setrow"><div class="tx"><b>ハイレベルモード</b><small>誤りの場所を当てたあと、「下線部を正しく直すとどれ？」の4択にも答えます。訂正まで正解して完全正解です。オンの間はアプリが専用のデザインになります</small></div><button class="toggle ${S.high?"on":""}" id="tHigh" aria-label="ハイレベルモード"></button></div>
+      <div class="hlcard" style="padding:14px"><div class="setrow"><div class="tx"><span class="hlbadge">HIGH LEVEL</span><b>ハイレベルモード</b><small>誤りの場所を当てたあと、「下線部を正しく直すとどれ？」の4択にも答えます。訂正まで正解して完全正解です。オンの間はアプリが専用のデザインになります</small></div><button class="toggle ${S.high?"on":""}" id="tHigh" aria-label="ハイレベルモード"></button></div></div>
     </div>
 
     <div class="card sect"><span class="eyebrow">表示</span>
