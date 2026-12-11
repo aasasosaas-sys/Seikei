@@ -152,6 +152,12 @@ main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(saf
 .fix b{color:var(--ok)}
 .explain{font-size:15px}
 .vp{font-size:12.5px;color:var(--sub)}
+.why{border:1px solid var(--line);border-left:4px solid var(--ng);border-radius:0 12px 12px 0;padding:10px 12px;font-size:14.5px;background:var(--card)}
+.why .wh{display:block;font-size:12px;font-weight:700;color:var(--ng);margin-bottom:3px}
+.why.load{color:var(--faint);font-size:13px;border-left-color:var(--line)}
+.whyo{font-size:13.5px;color:var(--sub)}
+.whyo summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+.whyo p{margin:8px 0 0}.whyo p b{color:var(--text)}
 .essence{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 12px;border-radius:0 12px 12px 0;font-size:14.5px}
 .essence::before{content:"本質";display:block;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.12em}
 .src{font-size:12px;color:var(--faint)}
@@ -1017,8 +1023,32 @@ function judgeTF(sel){
   const result = !isWrong ? (sel === -1 ? "ok" : "ng") : (sel === -1 ? "ng" : (sel === v.wrong ? "ok" : "part"));
   revealTF(sel, result, null);
 }
+/* reasons for wrong corrections live in app/why/NN.json (128 shards, a few dozen KB each) and are fetched
+   only when a correction quiz opens, so the main data stays light and nothing extra is parsed up front */
+const WHY = {};
+function whyShard(id){
+  let h = 0; for (let i = 0; i < id.length; i++) h = (Math.imul(h, 31) + id.charCodeAt(i)) >>> 0;
+  const n = h % 128;
+  return WHY[n] || (WHY[n] = fetch("why/" + String(n).padStart(3, "0") + ".json").then(r => r.ok ? r.json() : {}).catch(() => { delete WHY[n]; return {}; }));
+}
+function fillWhy(x, fq){
+  const c = x.card, v = x.v, tok = x.key + ":" + Q.pos;
+  const box = $("#whybox"); if (!box) return; box.dataset.tok = tok;
+  const paint = sh => {
+    const el = $("#whybox"); if (!el || el.dataset.tok !== tok) return;   // moved on already
+    const m = (sh && sh[c.id] && sh[c.id][x.i]) || {};
+    const miss = fq.pick !== v.fix;
+    const others = fq.opts.filter(o => o !== v.fix && o !== fq.pick && m[o]);
+    let h = "";
+    if (miss) h += m[fq.pick] ? `<div class="why"><span class="wh">「${esc(fq.pick)}」が違う理由</span>${lk(m[fq.pick], c.term)}</div>` : "";
+    if (others.length) h += `<details class="whyo"><summary>ほかの選択肢はなぜ違う？（${others.length}）</summary>${others.map(o => `<p><b>「${esc(o)}」</b><br>${esc(m[o])}</p>`).join("")}</details>`;
+    el.outerHTML = h ? `<div id="whybox" style="display:flex;flex-direction:column;gap:10px">${h}</div>` : "";
+  };
+  whyShard(c.id).then(paint);
+}
 function fixStage(sel){
   const x = Q.queue[Q.pos], v = x.v;
+  whyShard(x.card.id);   // prefetch while the user thinks
   const opts = shuffle([v.fix].concat(shuffle(v.alts.filter(a => a && a !== v.fix && a !== v.segments[v.wrong])).slice(0, 3)));
   const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, {reveal:true, picked: sel});
   $("#act").className = ""; $("#act").innerHTML = `
@@ -1047,6 +1077,7 @@ function revealTF(sel, result, fq){
   $("#res").innerHTML = `
     <div class="verdict ${result==="ok"?"ok":(result==="part"||result==="fixng")?"part":"ng"}">${msg}<small>${isWrong ? "この文は誤り（×）" : "この文は正しい（○）"}</small></div>
     ${fqHTML}
+    ${fq ? `<div id="whybox">${fq.pick !== v.fix ? `<div class="why load">選んだ訂正が違う理由を読み込み中…</div>` : ""}</div>` : ""}
     ${isWrong ? `<div class="fix">下線部 → 正しくは <b>${lk(v.fix, c.term)}</b></div>` : ""}
     ${v.explain ? `<div class="explain">${lk(v.explain, c.term)}</div>` : ""}
     <div class="vp">狙われる視点：${esc(c.viewpoint)}</div>
@@ -1057,6 +1088,7 @@ function revealTF(sel, result, fq){
   const others = c.variants.length - 1;
   act(`${others?`<button class="btn ghost" id="more">別パターン ${others}問</button>`:""}<button class="btn" id="next">${Q.pos+1<Q.queue.length?"次へ":"結果を見る"}</button>`);
   $("#next").onclick = next;
+  if (fq) fillWhy(x, fq);
   autoNext(result === "ok");
   if (others) $("#more").onclick = () => {
     const rest = c.variants.map((vv,i)=>BYKEY["tf:"+c.id+"#"+i]).filter(y => y && y.i !== x.i && !Q.queue.slice(Q.pos+1).some(z=>z.key===y.key));

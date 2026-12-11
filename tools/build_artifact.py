@@ -23,4 +23,7 @@ qs = json.loads(d[0][len('window.QUESTIONS='):].rstrip(';'))
 cf = json.loads(d[1][len('window.CONFUSABLES='):].rstrip(';')) if len(d) > 1 else []
 gl = json.loads(d[2][len('window.GLOSSARY='):].rstrip(';')) if len(d) > 2 else []
 json.dump({"questions": qs, "confusables": cf, "glossary": gl}, open(os.path.join(out, 'questions.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(",", ":"))
+import shutil
+wd = os.path.join(out, 'why'); shutil.rmtree(wd, ignore_errors=True)
+shutil.copytree(os.path.join(ROOT, 'app/why'), wd)
 print('ok')

@@ -7,32 +7,55 @@ try:
     THEMES = json.load(open(os.path.join(ROOT, "questions", "themes.json"), encoding="utf-8"))
 except Exception:
     THEMES = {}
+# why each wrong correction (alts) is wrong: questions/altwhy/qNN.json {"cardId#vi": {alt: why}}
+ALTWHY = {}
+for f in sorted(glob.glob(os.path.join(ROOT, "questions", "altwhy", "q*.json"))):
+    try:
+        ALTWHY[os.path.basename(f)[:3]] = json.load(open(f, encoding="utf-8"))
+    except Exception as e:
+        errs.append(f"{f}: JSON error {e}")
+NSHARD = 128
+def shard_of(cid):
+    h = 0
+    b = cid.encode("utf-16-le")
+    for i in range(0, len(b), 2):
+        h = (h * 31 + int.from_bytes(b[i:i+2], "little")) & 0xFFFFFFFF
+    return h % NSHARD
+shards = [dict() for _ in range(NSHARD)]
+nwhy = 0
 for f in sorted(glob.glob(os.path.join(ROOT, "questions", "q*.json"))):
+    aw = ALTWHY.get(os.path.basename(f)[:3], {})
     try:
         data = json.load(open(f, encoding="utf-8"))
     except Exception as e:
         errs.append(f"{f}: JSON error {e}"); continue
     for c in data:
-        cid = c.get("id")
+        cid = c.get("id"); oid = cid
         if not cid or not c.get("term") or not c.get("variants"):
             errs.append(f"{os.path.basename(f)}: missing id/term/variants: {cid}"); continue
         if cid in ids:
             n = 2
             while f"{cid}-{n}" in ids: n += 1
             c["id"] = cid = f"{cid}-{n}"
-        good = []
-        for v in c["variants"]:
+        good, whys = [], {}
+        for oi, v in enumerate(c["variants"]):
             seg, w = v.get("segments"), v.get("wrong", -1)
             if not isinstance(seg, list) or len(seg) < 2 or not isinstance(w, int) or w >= len(seg) or w < -1:
                 errs.append(f"{cid}: bad variant {str(v)[:80]}"); continue
             if w >= 0 and not v.get("fix"):
                 errs.append(f"{cid}: wrong variant without fix"); continue
             v = {k: x for k, x in v.items() if k != "trap"}   # not used by the app
+            wy = aw.get(f"{oid}#{oi}") or {}
+            if w >= 0 and isinstance(v.get("alts"), list) and wy:
+                m = {a: wy[a] for a in v["alts"] if isinstance(wy.get(a), str) and wy[a].strip()}
+                if m: whys[str(len(good))] = m
             good.append(v)
         if not good: continue
         c["variants"] = good
         if c["id"] in THEMES: c["theme"] = THEMES[c["id"]]
         ids.add(cid); cards.append(c)
+        if whys:
+            shards[shard_of(cid)][cid] = whys; nwhy += sum(len(m) for m in whys.values())
 groups, gids = [], set()
 for f in sorted(glob.glob(os.path.join(ROOT, "confusables", "*.json"))):
     try:
@@ -74,6 +97,14 @@ with open(out, "w", encoding="utf-8") as fp:
     fp.write("window.QUESTIONS=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n")
     fp.write("window.CONFUSABLES=" + json.dumps(groups, ensure_ascii=False, separators=(",", ":")) + ";\n")
     fp.write("window.GLOSSARY=" + json.dumps(gl, ensure_ascii=False, separators=(",", ":")) + ";\n")
+# lazily fetched by the app only when a high-level correction is answered: keeps data.js light
+wd = os.path.join(ROOT, "app", "why")
+os.makedirs(wd, exist_ok=True)
+for fn in glob.glob(os.path.join(wd, "*.json")): os.remove(fn)
+for i, sh in enumerate(shards):
+    with open(os.path.join(wd, f"{i:03d}.json"), "w", encoding="utf-8") as fp:
+        json.dump(sh, fp, ensure_ascii=False, separators=(",", ":"))
+print(f"altwhy={nwhy} -> app/why/ ({NSHARD} files)")
 nv = sum(len(c["variants"]) for c in cards)
 print(f"glossary={len(gl)}")
 print(f"groups={len(groups)} cfq={sum(len(g['quiz']) for g in groups)}")
