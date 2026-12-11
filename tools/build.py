@@ -23,6 +23,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "questions", "*.json"))):
                 errs.append(f"{cid}: bad variant {str(v)[:80]}"); continue
             if w >= 0 and not v.get("fix"):
                 errs.append(f"{cid}: wrong variant without fix"); continue
+            v = {k: x for k, x in v.items() if k != "trap"}   # not used by the app
             good.append(v)
         if not good: continue
         c["variants"] = good

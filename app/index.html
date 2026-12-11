@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=Shippori+Mincho+B1:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <style>
 /* Layout: one-column phone-first app shell — header / scrolling view / bottom tab bar. Quiz mode swaps the tab bar for an action bar. */
 :root{
@@ -256,23 +256,24 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
   --ok:#7fcf9c; --ok-soft:rgba(127,207,156,.12); --ng:#ef8e82; --ng-soft:rgba(239,142,130,.12); --warn:#e4bf6a; --warn-soft:rgba(228,191,106,.13);
   --a-sei:#9fb5ff; --a-kei:#6fd3b4; --a-koku:#f0b27a; --a-kyo:#d4a6f0;
   --gold:#d6b46e; --gold-hi:#f1d99d; --gold-lo:#a9843f; --hair:rgba(214,180,110,.28);
-  --font-head:"Shippori Mincho B1","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
-  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.35);
+  --font-head:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;
+  --shadow:none;
   color-scheme:dark;
 }
-:root[data-high="1"] body{background:radial-gradient(1200px 600px at 50% -200px,rgba(214,180,110,.10),transparent 60%),var(--bg);background-attachment:fixed}
-:root[data-high="1"] .top{background:linear-gradient(var(--bg),rgba(12,17,32,.92))}
+:root[data-high="1"] body{background:var(--bg)}
+:root[data-high="1"] .shell{background:radial-gradient(900px 360px at 50% -160px,rgba(214,180,110,.09),transparent 70%) no-repeat}
+:root[data-high="1"] .top{background:var(--bg)}
 :root[data-high="1"] .top .brand{letter-spacing:.06em}
 :root[data-high="1"] .top .brand{line-height:1.25;white-space:nowrap;min-width:0}
 :root[data-high="1"] .top .brand::before{content:"HIGH LEVEL";display:flex;align-items:center;gap:8px;font-family:var(--font-body);font-size:9.5px;font-weight:700;letter-spacing:.34em;color:var(--gold);margin-bottom:3px}
 :root[data-high="1"] .top .brand::after{content:"";display:block;width:28px;height:1px;margin-top:5px;background:linear-gradient(90deg,var(--gold),transparent)}
 :root[data-high="1"] h1,:root[data-high="1"] .term,:root[data-high="1"] .tile .nm,:root[data-high="1"] .hero .big,:root[data-high="1"] .stats3 b{font-family:var(--font-head);font-weight:800;letter-spacing:.03em}
-:root[data-high="1"] .card,:root[data-high="1"] .tile,:root[data-high="1"] .gitem,:root[data-high="1"] .sitem,:root[data-high="1"] .diagram{border-color:var(--hair);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--surface)}
+:root[data-high="1"] .card,:root[data-high="1"] .tile,:root[data-high="1"] .gitem,:root[data-high="1"] .sitem,:root[data-high="1"] .diagram{border-color:var(--hair);background:var(--surface);box-shadow:none}
 :root[data-high="1"] .hero{background:linear-gradient(135deg,#1d2744 0%,#121a2e 55%,#0e1424 100%);color:var(--ink);border:1px solid var(--hair);position:relative;overflow:hidden}
-:root[data-high="1"] .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;border:1px solid var(--hair);box-shadow:0 0 0 18px rgba(214,180,110,.04),0 0 0 40px rgba(214,180,110,.025)}
+:root[data-high="1"] .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;border:1px solid var(--hair);pointer-events:none}
 :root[data-high="1"] .hero .eyebrow{color:var(--gold);opacity:1;letter-spacing:.2em}
 :root[data-high="1"] .hero .big{color:var(--gold-hi)}
-:root[data-high="1"] .btn{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,var(--gold-lo));color:var(--accent-ink);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px rgba(214,180,110,.18);letter-spacing:.04em}
+:root[data-high="1"] .btn{background:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,var(--gold-lo));color:var(--accent-ink);box-shadow:0 1px 0 rgba(255,255,255,.35) inset;letter-spacing:.04em}
 :root[data-high="1"] .btn.inv{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--accent-ink)}
 :root[data-high="1"] .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--hair);box-shadow:none}
 :root[data-high="1"] .btn.soft{background:var(--accent-soft);color:var(--gold-hi);border:1px solid var(--hair);box-shadow:none}
@@ -284,9 +285,9 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 :root[data-high="1"] .seg button.on{background:var(--surface2);color:var(--gold-hi);box-shadow:0 0 0 1px var(--hair) inset}
 :root[data-high="1"] .toggle.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));border-color:var(--gold)}
 :root[data-high="1"] .frow.on .check{background:var(--gold);border-color:var(--gold);color:var(--accent-ink)}
-:root[data-high="1"] .tabbar{background:rgba(10,14,27,.92);border-top:1px solid var(--hair)}
+:root[data-high="1"] .tabbar{background:#0a0e1b;border-top:1px solid var(--hair);backdrop-filter:none;-webkit-backdrop-filter:none}
 :root[data-high="1"] .tabbar button.on{color:var(--gold-hi)}
-:root[data-high="1"] .actbar{background:rgba(10,14,27,.9);border-top:1px solid var(--hair)}
+:root[data-high="1"] .actbar{background:#0a0e1b;border-top:1px solid var(--hair);backdrop-filter:none;-webkit-backdrop-filter:none}
 :root[data-high="1"] .ox button{border-color:var(--hair);background:var(--surface);font-family:var(--font-head)}
 :root[data-high="1"] .opt{border-color:var(--line);background:var(--surface)}
 :root[data-high="1"] .opt:not(.done):hover{border-color:var(--gold)}
@@ -301,8 +302,8 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 :root[data-high="1"] .splash{background:var(--bg)}
 :root[data-high="1"] .s.wrong{color:var(--ng)}
 /* High-level switch card: luxurious while the mode is off (as an invitation), plain while the mode is on. Fixed colors on purpose. */
-.hlcard{border-radius:18px;padding:16px;color:#f2ede1;border:1px solid rgba(214,180,110,.4);background:radial-gradient(260px 120px at 100% 0,rgba(214,180,110,.16),transparent 70%),linear-gradient(135deg,#1d2744,#0e1424);box-shadow:0 10px 26px rgba(12,17,32,.28)}
-.hlcard .tx b{font-family:"Shippori Mincho B1","Noto Serif JP","Hiragino Mincho ProN",serif;font-weight:800;font-size:17px;color:#f1d99d;letter-spacing:.04em}
+.hlcard{border-radius:18px;padding:16px;color:#f2ede1;border:1px solid rgba(214,180,110,.4);background:linear-gradient(135deg,#1d2744,#0e1424)}
+.hlcard .tx b{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Noto Serif JP",serif;font-weight:800;font-size:17px;color:#f1d99d;letter-spacing:.04em}
 .hlcard .tx small{color:#c9c0aa}
 .hlcard .hlbadge{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.28em;color:#d6b46e;border:1px solid rgba(214,180,110,.45);border-radius:4px;padding:1px 6px;margin-bottom:4px}
 .hlcard .toggle{background:rgba(255,255,255,.12);border-color:rgba(214,180,110,.45)}
@@ -1146,7 +1147,8 @@ function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.ad
   go("home");
   hideSplash();
   Sync.init();
-  (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { if (!SIDX) buildIndex(); });
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
+  idle(() => { if (!LINK) buildLinks(); idle(() => { if (!SIDX) buildIndex(); }); });
 })();
 </script>
 </body>
