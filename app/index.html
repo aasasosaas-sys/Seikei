@@ -337,7 +337,7 @@ const CYCLES = {
   w: { short:[1,2,4,7,14], std:[1,3,7,14,30], long:[1,4,10,30,60] },
   o: { short:[3,7,14,30], std:[7,14,30,60], long:[14,30,60,120] },
 };
-const SET_DEFAULT = {srs:true, target:"all", wIv:"std", wCustom:[1,3,7,14,30], oIv:"std", oCustom:[7,14,30,60], graduate:false, cap:50, wrong:"reset", wrongWhen:"tomorrow", part:"wrong", mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
+const SET_DEFAULT = {srs:true, target:"all", wIv:"std", wCustom:[1,3,7,14,30], oIv:"std", oCustom:[7,14,30,60], graduate:false, high:false, cap:50, wrong:"reset", wrongWhen:"tomorrow", part:"wrong", mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
 function S_(){ return Object.assign({}, SET_DEFAULT, ST.set, {kinds: Object.assign({}, SET_DEFAULT.kinds, ST.set.kinds || {})}); }
 function cycle(w){ const S = S_(), k = w ? "w" : "o", mode = S[k + "Iv"];
   if (mode === "custom") { const c = (S[k + "Custom"] || []).map(n => Math.max(0, Math.min(365, Math.round(+n || 0)))); return c.length ? c : CYCLES[k].std; }
@@ -449,6 +449,7 @@ function viewStudy(){
     <div class="sect"><span class="eyebrow">問題数</span>
       <div class="seg" id="nSeg">${[10,20,40,80].map(n=>`<button data-k="${n}" class="${P.n===n?"on":""}">${n}問</button>`).join("")}</div></div>
     <div class="card"><button class="quick" id="toSearch"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="tx"><b>語句から探して解く</b><span>検索タブで調べて、そのまま演習</span></span><span class="go">›</span></button></div>
+    <div class="card"><div class="setrow"><div class="tx"><b>ハイレベルモード</b><small>場所を当てたら、正しい訂正も4択で選ぶ</small></div><button class="toggle ${S_().high?"on":""}" id="tHighS" aria-label="ハイレベルモード"></button></div></div>
     <button class="btn block" id="startBtn" ${pool.length?"":"disabled"}>${pool.length ? Math.min(P.n,pool.length)+"問はじめる" : "該当する問題がありません"}</button>
     <p class="muted" style="margin:-6px 0 0;text-align:center">対象 ${pool.length}問</p>`;
   $("#areaSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.area = k; save(); viewStudy(); };
@@ -459,6 +460,7 @@ function viewStudy(){
   $("#nSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.n = +k; save(); viewStudy(); };
   $("#startBtn").onclick = () => start(pick(studyPool(), P.n), "学習");
   $("#toSearch").onclick = () => go("search");
+  $("#tHighS").onclick = () => { ST.set = Object.assign(S_(), {high: !S_().high}); save(); viewStudy(); };
 }
 function studyPool(){
   const P = ST.pref; const area = P.area || "all";
@@ -761,6 +763,10 @@ function viewSettings(){
       ` : ""}
     </div>
 
+    <div class="card sect"><span class="eyebrow">演習</span>
+      <div class="setrow"><div class="tx"><b>ハイレベルモード</b><small>誤りの場所を当てたあと、「下線部を正しく直すとどれ？」の4択にも答えます。訂正まで正解して完全正解です</small></div><button class="toggle ${S.high?"on":""}" id="tHigh" aria-label="ハイレベルモード"></button></div>
+    </div>
+
     <div class="card sect"><span class="eyebrow">表示</span>
       ${setItem("テーマ", "", segHTML("themeSeg", S.theme, [["auto","端末に合わせる"],["light","ライト"],["dark","ダーク"]]))}
     </div>
@@ -795,6 +801,7 @@ function viewSettings(){
     $("#setDefault").onclick = () => { ST.set = Object.assign({}, SET_DEFAULT, {theme: S.theme}); save(); viewSettings(); };
   }
   seg("themeSeg", "theme"); applyTheme();
+  $("#tHigh").onclick = () => set("high", !S.high);
   document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const r = b.dataset.r;
     if (r === "armSched") RESET_ARMED = "sched"; else if (r === "armAll") RESET_ARMED = "all"; else if (r === "cancel") RESET_ARMED = "";
     else if (r === "sched") { Object.values(ST.rec).forEach(x => { x.due = null; x.box = 0; }); RESET_ARMED = ""; save(); }
@@ -820,7 +827,7 @@ function renderTF(x){
   const c = x.card, v = x.v, a = AREA_OF[c.field] || AREAS[0];
   $("#app").innerHTML = `${qtop()}
     <div class="card">
-      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${x._rv?`<span class="chip hot">復習を差し込み</span>`:rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
+      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${S_().high && v.wrong >= 0 && Array.isArray(v.alts) ? `<span class="chip" style="background:var(--accent-soft);color:var(--accent)">ハイレベル</span>` : ""}${x._rv?`<span class="chip hot">復習を差し込み</span>`:rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
       <div class="term">${esc(c.term)}</div>
       <div class="stmt" id="stmt">${stmtHTML(v)}</div>
     </div>
@@ -835,15 +842,34 @@ function renderTF(x){
     $("#stmt").onclick = e => { const s = e.target.closest(".s"); if (s) judgeTF(+s.dataset.i); };
   };
 }
+function hasFixQuiz(v){ return S_().high && v.wrong >= 0 && Array.isArray(v.alts) && v.alts.filter(a => a && a !== v.fix).length >= 3; }
 function judgeTF(sel){
-  const x = Q.queue[Q.pos], c = x.card, v = x.v, isWrong = v.wrong >= 0;
+  const x = Q.queue[Q.pos], v = x.v, isWrong = v.wrong >= 0;
+  if (isWrong && sel === v.wrong && hasFixQuiz(v)) return fixStage(sel);
   const result = !isWrong ? (sel === -1 ? "ok" : "ng") : (sel === -1 ? "ng" : (sel === v.wrong ? "ok" : "part"));
-  record(x.key, result); Q.results[Q.pos] = result;
+  revealTF(sel, result, null);
+}
+function fixStage(sel){
+  const x = Q.queue[Q.pos], v = x.v;
+  const opts = shuffle([v.fix].concat(shuffle(v.alts.filter(a => a && a !== v.fix && a !== v.segments[v.wrong])).slice(0, 3)));
+  const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, {reveal:true, picked: sel});
+  $("#act").className = ""; $("#act").innerHTML = `
+    <div class="hint" style="color:var(--accent);background:var(--accent-soft)">誤りの場所は正解。下線部を正しく直すとどれ？</div>
+    <div class="opts" id="fixOpts" style="margin-top:10px">${opts.map((o,i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
+  act(`<button class="btn ghost" disabled>正しい訂正を選んでください</button>`);
+  $("#fixOpts").onclick = e => { const b = e.target.closest(".opt"); if (!b) return; const pick = opts[+b.dataset.i]; revealTF(sel, pick === v.fix ? "ok" : "fixng", {opts, pick}); };
+}
+function revealTF(sel, result, fq){
+  const x = Q.queue[Q.pos], c = x.card, v = x.v, isWrong = v.wrong >= 0;
+  const recRes = result === "fixng" ? "part" : result;
+  record(x.key, recRes); Q.results[Q.pos] = recRes;
   const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, {reveal:true, picked: sel >= 0 ? sel : undefined});
   $("#act").remove();
-  const msg = result==="ok" ? "正解" : result==="part" ? "×は正解。誤りの場所が違います" : "不正解";
+  const msg = result==="ok" ? (fq ? "正解（訂正まで完璧）" : "正解") : result==="fixng" ? "場所は正解。でも訂正が違います" : result==="part" ? "×は正解。誤りの場所が違います" : "不正解";
+  const fqHTML = fq ? `<div class="opts">${fq.opts.map(o => `<div class="opt done ${o === v.fix ? "right" : o === fq.pick ? "bad" : ""}" style="cursor:default">${esc(o)}${o === v.fix ? `<small>正しい訂正</small>` : o === fq.pick ? `<small>あなたの答え</small>` : ""}</div>`).join("")}</div>` : "";
   $("#res").innerHTML = `
-    <div class="verdict ${result==="ok"?"ok":result==="part"?"part":"ng"}">${msg}<small>${isWrong ? "この文は誤り（×）" : "この文は正しい（○）"}</small></div>
+    <div class="verdict ${result==="ok"?"ok":(result==="part"||result==="fixng")?"part":"ng"}">${msg}<small>${isWrong ? "この文は誤り（×）" : "この文は正しい（○）"}</small></div>
+    ${fqHTML}
     ${isWrong ? `<div class="fix">下線部 → 正しくは <b>${lk(v.fix, c.term)}</b></div>` : ""}
     ${v.explain ? `<div class="explain">${lk(v.explain, c.term)}</div>` : ""}
     <div class="vp">狙われる視点：${esc(c.viewpoint)}</div>
