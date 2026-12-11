@@ -248,6 +248,10 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 .sheet .sb{overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 .essence.gpt::before{content:"ポイント"}
 .kwhint{font-size:12px;color:var(--faint)}
+.loadbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;overflow:hidden;pointer-events:none;opacity:0;animation:ldfade .12s ease .1s forwards}
+.loadbar::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:var(--accent);border-radius:2px;animation:slide 1s ease-in-out infinite}
+.loadov{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:color-mix(in srgb,var(--bg) 78%,transparent);color:var(--sub);font-size:13.5px;font-weight:500;opacity:0;animation:ldfade .15s ease .12s forwards}
+@keyframes ldfade{to{opacity:1}}
 .empty{text-align:center;color:var(--sub);padding:24px 8px;font-size:14px}
 /* ===== High-level mode: midnight navy + gold, serif display. Overrides both light and dark. ===== */
 :root[data-high="1"]{
@@ -337,6 +341,8 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
     <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
   </div>
 </nav>
+<div class="loadbar" id="loadbar" hidden></div>
+<div class="loadov" id="loadov" hidden role="status" aria-live="polite"><div class="spin"></div><div>問題を準備しています…</div></div>
 <div class="actbar" id="actbar" hidden><div class="in" id="actin"></div></div>
 
 <script>
@@ -373,6 +379,20 @@ function debounceInput(el, fn, ms){ let t = null, comp = false;
   el.addEventListener("input", e => { if (comp || e.isComposing) return; clearTimeout(t); t = setTimeout(() => fn(el.value), ms); });
 }
 const fieldOf = x => x.kind === "tf" ? x.card.field : x.g.field;
+
+/* ================= loading indicator for heavier taps ================= */
+/* Taps on these controls first paint a loader, then run their real handler on the next frame.
+   The loader only becomes visible after ~0.1 s, so fast actions never flash it. */
+const HEAVY = '.tabbar button, #goReview, #goMix, #goConf, #startBtn, #cfGo, #sAll, #retry, #go, #toSearch, [data-sact="solve"], [data-sact="solveg"], .sitem, .gitem, .kw, #home';
+const STARTS = '#goReview, #goMix, #goConf, #startBtn, #cfGo, #sAll, #retry, #go, [data-sact="solve"], [data-sact="solveg"]';
+let DEFER = false;
+document.addEventListener("click", e => {
+  if (DEFER) return;
+  const b = e.target.closest(HEAVY); if (!b || b.disabled) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const el = b.matches(STARTS) ? $("#loadov") : $("#loadbar"); el.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => { DEFER = true; try { b.click(); } finally { DEFER = false; el.hidden = true; } }));
+}, true);
 
 /* ================= state ================= */
 const KEY = "seikei-drill-v2";
