@@ -263,7 +263,9 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 :root[data-high="1"] body{background:radial-gradient(1200px 600px at 50% -200px,rgba(214,180,110,.10),transparent 60%),var(--bg);background-attachment:fixed}
 :root[data-high="1"] .top{background:linear-gradient(var(--bg),rgba(12,17,32,.92))}
 :root[data-high="1"] .top .brand{letter-spacing:.06em}
-:root[data-high="1"] .top .brand::after{content:"HIGH LEVEL";margin-left:10px;font-family:var(--font-body);font-size:10px;font-weight:700;letter-spacing:.28em;color:var(--gold);border:1px solid var(--hair);border-radius:4px;padding:2px 6px;vertical-align:3px}
+:root[data-high="1"] .top .brand{line-height:1.25;white-space:nowrap;min-width:0}
+:root[data-high="1"] .top .brand::before{content:"HIGH LEVEL";display:flex;align-items:center;gap:8px;font-family:var(--font-body);font-size:9.5px;font-weight:700;letter-spacing:.34em;color:var(--gold);margin-bottom:3px}
+:root[data-high="1"] .top .brand::after{content:"";display:block;width:28px;height:1px;margin-top:5px;background:linear-gradient(90deg,var(--gold),transparent)}
 :root[data-high="1"] h1,:root[data-high="1"] .term,:root[data-high="1"] .tile .nm,:root[data-high="1"] .hero .big,:root[data-high="1"] .stats3 b{font-family:var(--font-head);font-weight:800;letter-spacing:.03em}
 :root[data-high="1"] .card,:root[data-high="1"] .tile,:root[data-high="1"] .gitem,:root[data-high="1"] .sitem,:root[data-high="1"] .diagram{border-color:var(--hair);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--surface)}
 :root[data-high="1"] .hero{background:linear-gradient(135deg,#1d2744 0%,#121a2e 55%,#0e1424 100%);color:var(--ink);border:1px solid var(--hair);position:relative;overflow:hidden}
