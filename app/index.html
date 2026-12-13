@@ -1000,8 +1000,8 @@ function renderTF(x){
   const c = x.card, v = x.v, a = AREA_OF[c.field] || AREAS[0];
   $("#app").innerHTML = `${qtop()}
     <div class="card">
-      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${S_().high && v.wrong >= 0 && Array.isArray(v.alts) ? `<span class="chip" style="background:var(--accent-soft);color:var(--accent)">ハイレベル</span>` : ""}${x._rv?`<span class="chip hot">復習を差し込み</span>`:rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
-      ${termGivesAway(c, v) ? `<div class="vp" style="margin-top:6px">テーマ</div><div class="term" id="qterm">${esc(c.theme || c.field)}</div>` : `<div class="term">${esc(c.term)}</div>`}
+      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span>${(c.frequency||0)>=2?`<span class="chip hot">頻出 ${c.frequency}年度</span>`:""}${S_().high ? `<span class="chip" style="background:var(--accent-soft);color:var(--accent)">ハイレベル</span>` : ""}${x._rv?`<span class="chip hot">復習を差し込み</span>`:rec(x.key)&&rec(x.key).last!=="ok"?`<span class="chip">復習</span>`:""}</div>
+      ${cardHidesTerm(c) ? `<div class="vp" style="margin-top:6px">テーマ</div><div class="term" id="qterm">${esc(c.theme || c.field)}</div>` : `<div class="term">${esc(c.term)}</div>`}
       <div class="stmt" id="stmt">${stmtHTML(v)}</div>
     </div>
     <div id="act" class="ox"><button class="o" id="bo">○<small>正しい</small></button><button class="x" id="bx">×<small>誤り</small></button></div>
@@ -1059,6 +1059,8 @@ function fixStage(sel){
 }
 function termCores(t){ const out = [t]; const m = t.match(/^(.+?)[（(](.+?)[）)]$/); if (m) out.push(m[1].trim(), m[2].trim()); return out.filter(x => x.length >= 2); }
 /* the card's term would hint at the answer: it is the correction (or a choice) but does not appear in the statement */
+/* decided per card, not per variant: if the heading changed only on × statements, the heading itself would give the answer away */
+function cardHidesTerm(c){ if (c._hide === undefined) c._hide = c.variants.some(v => termGivesAway(c, v)); return c._hide; }
 function termGivesAway(c, v){
   if (v.wrong < 0) return false;
   const cs = termCores(c.term), stmt = v.segments.join("");
