@@ -114,7 +114,7 @@ main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(saf
 .linkbtn{border:0;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px}
 /* tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--faint);font-size:10px;font-weight:700;white-space:nowrap;min-width:0}
 .tabbar button svg{width:24px;height:24px}
 .tabbar button.on{color:var(--accent)}
@@ -151,6 +151,24 @@ main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(saf
 .fix{font-size:15px}
 .fix b{color:var(--ok)}
 .explain{font-size:15px}
+.bpl{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.bpl:last-child{border-bottom:0}
+.bpl .nm{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bpl .nm small{margin-left:6px;font-size:11px;color:var(--accent);font-weight:700}
+.bpl.me{background:var(--accent-soft);border-radius:10px;padding:8px 8px}
+.bpl.away{opacity:.45}
+.bpl b{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.bpl .dots{display:flex;gap:3px;flex-wrap:wrap;max-width:46%}
+.bpl .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.bpl .dots i.ok{background:var(--ok)}.bpl .dots i.ng{background:var(--ng)}
+.bboard{padding:6px 12px}
+.bboard .bpl{padding:5px 2px}.bboard .bpl.me{padding:5px 8px}
+.bcode{font-family:var(--font-head);font-weight:900;font-size:44px;letter-spacing:.18em;line-height:1.1}
+.bcount{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:40px}
+.bcount b{font-family:var(--font-head);font-size:96px;line-height:1;color:var(--accent)}
+.brev summary{cursor:pointer;font-weight:700;list-style:none}
+.brev[open] summary{margin-bottom:8px}
+.okm{color:var(--ok);font-weight:900}.ngm{color:var(--ng);font-weight:900}
 .vp{font-size:12.5px;color:var(--sub)}
 .why{border:1px solid var(--line);border-left:4px solid var(--ng);border-radius:0 12px 12px 0;padding:10px 12px;font-size:14.5px;background:var(--card)}
 .why .wh{display:block;font-size:12px;font-weight:700;color:var(--ng);margin-bottom:3px}
@@ -358,8 +376,9 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
   <div class="in">
     <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
     <button data-tab="study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6M9 12h4"/></svg>学習</button>
+    <button data-tab="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 6 3H3v3l3.5 3.5"/><path d="m5 14 4 4M7 17l-3 3M3 19l2 2"/></svg>対戦</button>
     <button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>検索</button>
-    <button data-tab="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/><path d="M7 9h0M17 9h0"/></svg>まぎらわしい</button>
+    <button data-tab="conf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/><path d="M7 9h0M17 9h0"/></svg>紛らわしい</button>
     <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>記録</button>
     <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
   </div>
@@ -533,7 +552,7 @@ function chrome(mode){ // "tabs" | "quiz"
 function act(html){ $("#actin").innerHTML = html; }
 document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => go(b.dataset.tab));
 let CUR_TAB = "home";
-function go(tab, arg){ closeSheet(); Q = null; CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, settings:(a => viewSettings(a === undefined ? "" : a))})[tab](arg); }
+function go(tab, arg){ closeSheet(); Q = null; if (tab !== "battle") btStop(); CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, battle:viewBattle, settings:(a => viewSettings(a === undefined ? "" : a))})[tab](arg); }
 
 /* ================= home ================= */
 function viewHome(){
@@ -1157,6 +1176,282 @@ function finish(){
   document.querySelectorAll(".list [data-k]").forEach(b => b.onclick = () => start([BYKEY[b.dataset.k]], "見直し"));
 }
 
+/* ================= battle: friends (Supabase RPC + polling) and CPU (local) ================= */
+const BT = { mode: null, me: null, s: null, items: [], idx: 0, t0: 0, mine: [], phase: "", timer: null, cpuT: [], sendq: [], sending: false, round: 0, view: "", startAt: 0, KEY: "seikei-battle" };
+/* CPU strength by 偏差値 (35–80): accuracy and answer speed both scale with it */
+function cpuLv(h){ h = Math.min(80, Math.max(35, +h || 50)); const mean = Math.max(2200, 9000 - (h - 50) * 190); return { h, acc: Math.min(.98, Math.max(.35, .64 + (h - 50) * .014)), ms: [mean * .65, mean * 1.35] }; }
+const CPU_NAMES = ["ソクラテス", "モンテスキュー", "ケインズ", "ロック"];
+function btPts(r, ms){ return r === "ok" ? 100 + Math.max(0, 50 - Math.floor(ms / 400)) : 0; }
+function btSave(){ try { BT.mode === "net" && BT.me ? localStorage.setItem(BT.KEY, JSON.stringify(BT.me)) : localStorage.removeItem(BT.KEY); } catch(e){} }
+function btStop(){ clearTimeout(BT.timer); BT.timer = null; }
+function btErr(e){ return ({ notfound: "その部屋は見つかりません。コードを確かめてください。", started: "その部屋はもう始まっています。", full: "満員です（最大4人）。", dupname: "同じ名前の人がいます。名前を変えてください。", name: "名前を入れてください。", alone: "2人以上そろうと始められます。", auth: "部屋の情報が切れました。入り直してください。" })[e] || "通信できませんでした。電波を確かめて、もう一度試してください。"; }
+async function btCall(fn, args){ try { return await Sync.rpc(fn, args); } catch(e) { return { error: "net" }; } }
+function btPick(n, area){
+  const fields = area && area !== "all" ? (AREAS.find(a => a.k === area) || {}).fields : null;
+  const pool = shuffle(TF.filter(x => !fields || fields.includes(x.card.field)));
+  const out = [], used = new Set();
+  for (const x of pool) { if (used.has(x.card.id)) continue; used.add(x.card.id); out.push(x.key); if (out.length >= n) break; }
+  return out;
+}
+function btName(){ const v = ($("#bName")?.value || "").trim().slice(0, 12); if (v) { ST.pref.bname = v; save(); } return v; }
+function btReset(){ btStop(); BT.cpuT.forEach(clearTimeout); BT.cpuT = []; BT.items = []; BT.idx = 0; BT.mine = []; BT.phase = ""; BT.sendq = []; BT.view = ""; BT.startAt = 0; }
+function btQuit(){
+  const me = BT.me, mode = BT.mode;
+  btReset(); BT.mode = null; BT.me = null; BT.s = null; btSave();
+  if (mode === "net" && me) btCall("seikei_room_leave", { p_code: me.code, p_pid: me.pid, p_secret: me.secret });
+  go("battle");
+}
+
+/* ---- entry ---- */
+function viewBattle(pre){
+  if (BT.mode) return btShow();
+  chrome("tabs");
+  const P = ST.pref, name = P.bname || (Sync.user ? Sync.user.id : "");
+  const n = P.bn || 10, area = P.barea || "all";
+  const areaSeg = id => `<div class="seg" id="${id}">${[["all", "すべて"]].concat(AREAS.map(a => [a.k, a.name])).map(([k, l]) => `<button data-k="${k}" class="${area === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  $("#app").innerHTML = `
+    <div class="sect-h"><h1 style="font-size:22px">対戦</h1><small>正誤＋誤りの場所当て</small></div>
+    <div class="card"><span class="eyebrow">あなたの名前</span>
+      <label class="search" style="padding:0 12px;margin-top:6px"><input id="bName" maxlength="12" value="${esc(name)}" placeholder="ニックネーム（12文字まで）" autocomplete="nickname"></label></div>
+    <div class="card"><span class="eyebrow">問題</span>
+      <div class="seg" id="bnSeg" style="margin-top:6px">${[5, 10, 15].map(k => `<button data-k="${k}" class="${n === k ? "on" : ""}">${k}問</button>`).join("")}</div>
+      <div style="margin-top:8px">${areaSeg("baSeg")}</div></div>
+    <div class="sect"><div class="sect-h"><h2>友達と対戦</h2><small>2〜4人・リアルタイム</small></div>
+      ${Sync.available ? `<div class="card">
+        <button class="btn block" id="bMake">部屋を作る</button>
+        <div style="display:flex;gap:8px;margin-top:10px"><label class="search" style="flex:1;min-width:0;padding:0 12px"><input id="bCode" maxlength="5" placeholder="部屋コード" value="${esc(pre || "")}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700;min-width:0;width:100%"></label><button class="btn ghost" id="bJoin" style="flex:none;width:auto;padding:0 20px">入る</button></div>
+        <p class="muted" id="bMsg" style="margin:8px 0 0;min-height:1em"></p></div>`
+      : `<div class="card muted">このページでは友達対戦を使えません。GitHub Pages 版のアプリで開いてください。CPU対戦は使えます。</div>`}
+    </div>
+    <div class="sect"><div class="sect-h"><h2>CPUと対戦</h2><small>ひとりで練習</small></div>
+      <div class="card">
+        <div class="sect-h" style="padding:0"><span class="eyebrow">CPUの偏差値</span><b id="bHv" style="font-size:22px;font-variant-numeric:tabular-nums">${P.bdev || 55}</b></div>
+        <input type="range" id="bDev" min="35" max="80" step="1" value="${P.bdev || 55}" style="width:100%;accent-color:var(--accent);margin:8px 0 2px">
+        <p class="muted" id="bDevTx" style="margin:0;font-size:12.5px"></p>
+        <span class="eyebrow" style="display:block;margin-top:10px">相手の人数</span>
+        <div class="seg" id="bCn" style="margin-top:6px">${[1, 2, 3].map(k => `<button data-k="${k}" class="${(P.bcn || 1) === k ? "on" : ""}">${k}人</button>`).join("")}</div>
+        <button class="btn block" id="bCpu" style="margin-top:12px">CPUと対戦する</button></div></div>
+    <div class="card muted" style="font-size:13px">正解すると100点＋速さボーナス（最大50点。時間がたつほど減る）。×の文は誤りの場所まで当てて正解です。答えた問題は復習の記録にも残ります。</div>`;
+  const seg = (id, key, num) => $("#" + id).onclick = e => { const b = e.target.closest("button"); if (!b) return; ST.pref[key] = num ? +b.dataset.k : b.dataset.k; save(); $("#" + id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  seg("bnSeg", "bn", true); seg("baSeg", "barea"); seg("bCn", "bcn", true);
+  const devTx = () => { const L = cpuLv($("#bDev").value); $("#bHv").textContent = L.h; $("#bDevTx").textContent = `正答率 約${Math.round(L.acc * 100)}%・1問 約${(L.ms[0] / 650 * 1).toFixed(1)}秒で解く`; };
+  $("#bDev").oninput = devTx; $("#bDev").onchange = () => { ST.pref.bdev = +$("#bDev").value; save(); }; devTx();
+  $("#bCpu").onclick = btStartCpu;
+  if (!Sync.available) return;
+  const msg = t => { $("#bMsg").textContent = t; };
+  $("#bMake").onclick = async () => {
+    const nm = btName(); if (!nm) return msg(btErr("name"));
+    msg("部屋を作っています…");
+    const r = await btCall("seikei_room_create", { p_name: nm, p_keys: btPick(ST.pref.bn || 10, ST.pref.barea || "all"), p_opts: { n: ST.pref.bn || 10, area: ST.pref.barea || "all" } });
+    if (r.error) return msg(btErr(r.error));
+    btBeginNet({ code: r.code, pid: r.pid, secret: r.secret, name: nm });
+  };
+  $("#bJoin").onclick = async () => {
+    const nm = btName(); if (!nm) return msg(btErr("name"));
+    const code = ($("#bCode").value || "").trim().toUpperCase(); if (code.length !== 5) return msg("5文字の部屋コードを入れてください。");
+    msg("入室しています…");
+    const r = await btCall("seikei_room_join", { p_code: code, p_name: nm });
+    if (r.error) return msg(btErr(r.error));
+    btBeginNet({ code: r.code, pid: r.pid, secret: r.secret, name: nm });
+  };
+}
+function btBeginNet(me){ btReset(); BT.mode = "net"; BT.me = me; BT.s = null; BT.round = 0; btSave(); $("#app").innerHTML = `<div class="card muted">部屋に接続しています…</div>`; btPoll(); }
+function btStartCpu(){
+  btName();
+  btReset(); BT.mode = "cpu"; BT.me = { pid: "me", name: ST.pref.bname || "あなた" };
+  const lv = ST.pref.bdev || 55, cn = ST.pref.bcn || 1, n = ST.pref.bn || 10;
+  const names = shuffle(CPU_NAMES.slice()).slice(0, cn);
+  BT.s = { status: "play", round: 1, host: "me", keys: btPick(n, ST.pref.barea || "all"), opts: { n, lv },
+    players: [{ id: "me", name: BT.me.name, score: 0, res: [], done: false }].concat(names.map((nm, i) => ({ id: "cpu" + i, name: nm + "（CPU・" + lv + "）", score: 0, res: [], done: false, cpu: lv }))) };
+  BT.round = 1; BT.startAt = Date.now() + 3200;
+  btShow();
+}
+function btCpuRun(){
+  const s = BT.s, n = s.keys.length;
+  s.players.filter(p => p.cpu).forEach(p => {
+    const L = cpuLv(p.cpu);
+    const step = () => {
+      if (BT.mode !== "cpu" || BT.s !== s || p.done) return;
+      const ms = Math.round(L.ms[0] + Math.random() * (L.ms[1] - L.ms[0]));
+      BT.cpuT.push(setTimeout(() => {
+        if (BT.mode !== "cpu" || BT.s !== s) return;
+        const r = Math.random() < L.acc ? "ok" : (Math.random() < .5 ? "ng" : "part");
+        p.res.push(r); p.score += btPts(r, ms); p.done = p.res.length >= n;
+        btCpuCheck(); btBoardUpdate(); if (!p.done) step();
+      }, ms));
+    };
+    step();
+  });
+}
+function btCpuCheck(){ const s = BT.s; if (s.status === "play" && s.players.every(p => p.done)) { s.status = "done"; btShow(); } }
+
+/* ---- polling (friends) ---- */
+async function btPoll(){
+  btStop(); if (BT.mode !== "net" || !BT.me) return;
+  const me = BT.me;
+  const s = await btCall("seikei_room_state", { p_code: me.code, p_pid: me.pid });
+  if (BT.me !== me) return;
+  if (s.error === "notfound" || (s.players && !s.players.some(p => p.id === me.pid))) {
+    btReset(); BT.mode = null; BT.me = null; btSave();
+    if (CUR_TAB === "battle") { viewBattle(); $("#bMsg") && ($("#bMsg").textContent = "部屋がなくなりました。"); }
+    return;
+  }
+  if (!s.error) { BT.s = s; btShow(); }
+  BT.timer = setTimeout(btPoll, BT.phase === "q" ? 2000 : 1500);
+}
+function btFlush(){
+  if (BT.sending || !BT.sendq.length || BT.mode !== "net") return;
+  BT.sending = true; const a = BT.sendq[0], me = BT.me;
+  btCall("seikei_room_answer", { p_code: me.code, p_pid: me.pid, p_secret: me.secret, p_idx: a.i, p_r: a.r, p_ms: a.ms }).then(r => {
+    BT.sending = false;
+    if (r.error === "net") return setTimeout(btFlush, 1500);
+    BT.sendq.shift(); btFlush();
+  });
+}
+
+/* ---- screens ---- */
+function btShow(){
+  if (CUR_TAB !== "battle") return;
+  const s = BT.s; if (!s) return;
+  if (s.round !== BT.round) { BT.round = s.round; BT.items = []; BT.idx = 0; BT.mine = []; BT.phase = ""; BT.view = ""; BT.startAt = 0; BT.sendq = []; }
+  if (s.status === "lobby") return btLobby();
+  if (!BT.items.length) {
+    BT.items = s.keys.map(k => BYKEY[k] || null);
+    if (BT.mode === "net") { const mine = s.players.find(p => p.id === BT.me.pid); BT.idx = mine ? mine.res.length : 0; }
+  }
+  if (!BT.startAt && s.wait_ms != null) BT.startAt = Date.now() + Math.max(0, s.wait_ms);
+  if (s.status === "done") return btResult();
+  if (BT.idx >= BT.items.length) return btWait();
+  if (BT.startAt > Date.now()) return btCount();
+  if (BT.phase !== "q" && BT.phase !== "fb") { btQ(); return; }
+  btBoardUpdate();
+}
+function btBoard(){
+  const s = BT.s, n = s.keys.length, myId = BT.mode === "net" ? BT.me.pid : "me";
+  return s.players.slice().sort((a, b) => b.score - a.score).map(p => `<div class="bpl ${p.id === myId ? "me" : ""} ${p.away ? "away" : ""}">
+    <span class="nm">${esc(p.name)}${p.id === myId ? "<small>あなた</small>" : ""}</span>
+    <span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${p.res[i] === "ok" ? "ok" : p.res[i] ? "ng" : ""}"></i>`).join("")}</span>
+    <b>${p.score}</b></div>`).join("");
+}
+function btBoardUpdate(){ const el = $("#bBoard"); if (el) el.innerHTML = btBoard(); else if (BT.view === "wait" || BT.view === "lobby") btShow2(); }
+function btShow2(){ BT.view = ""; btShow(); }
+function btLobby(){
+  BT.phase = "lobby"; chrome("quiz");
+  const s = BT.s, me = BT.me, host = s.host === me.pid, sig = JSON.stringify([s.players.map(p => [p.id, p.name, p.away]), s.host]);
+  if (BT.view === "lobby" && BT.lobbySig === sig) return;
+  BT.view = "lobby"; BT.lobbySig = sig;
+  const link = location.origin + location.pathname + "?room=" + s.code;
+  const area = s.opts.area && s.opts.area !== "all" ? (AREAS.find(a => a.k === s.opts.area) || {}).name : "すべての分野";
+  $("#app").innerHTML = `
+    <div class="sect-h"><h1 style="font-size:22px">対戦の部屋</h1><small>${s.keys.length}問・${esc(area || "")}</small></div>
+    <div class="hero" style="align-items:center;text-align:center"><span class="eyebrow">部屋コード</span><div class="bcode">${esc(s.code)}</div>
+      <button class="btn inv" id="bShare">招待リンクを${navigator.share ? "送る" : "コピー"}</button><p id="bCopied"></p></div>
+    <div class="card"><span class="eyebrow">参加者（${s.players.length}/4）</span>
+      <div class="rows" style="margin-top:6px">${s.players.map(p => `<div class="bpl ${p.id === me.pid ? "me" : ""}"><span class="nm">${s.host === p.id ? "👑 " : ""}${esc(p.name)}${p.id === me.pid ? "<small>あなた</small>" : ""}</span></div>`).join("")}</div></div>
+    <p class="muted" style="text-align:center">${host ? (s.players.length < 2 ? "友達が入るのを待っています。コードかリンクを送ってください。" : "そろったら「始める」を押してください。") : "部屋を作った人が始めるのを待っています…"}</p>`;
+  act(`<button class="btn ghost" id="bLeave">退出</button>${host ? `<button class="btn" id="bGo" ${s.players.length < 2 ? "disabled" : ""}>始める</button>` : ""}`);
+  $("#bLeave").onclick = btQuit;
+  $("#bShare").onclick = async () => {
+    try { if (navigator.share) { await navigator.share({ title: "政経 正誤ドリルで対戦", text: "部屋コード " + s.code, url: link }); return; } await navigator.clipboard.writeText(link); $("#bCopied").textContent = "コピーしました"; }
+    catch(e) { $("#bCopied").textContent = link; }
+  };
+  if (host) $("#bGo").onclick = async () => { $("#bGo").disabled = true; const r = await btCall("seikei_room_start", { p_code: me.code, p_pid: me.pid, p_secret: me.secret }); if (r.error) { alert(btErr(r.error)); $("#bGo").disabled = false; } else btPoll(); };
+}
+function btCount(){
+  if (BT.view === "count") { btBoardUpdate(); return; }   // already counting: one timer loop only
+  BT.phase = "count"; chrome("quiz");
+  { BT.view = "count"; $("#app").innerHTML = `<div class="bcount"><small>まもなく開始</small><b id="bNum"></b><div class="card" id="bBoard" style="width:100%">${btBoard()}</div></div>`; act(`<button class="btn ghost" id="bLeave">やめる</button>`); $("#bLeave").onclick = () => confirm("対戦をやめますか？") && btQuit(); }
+  const tick = () => {
+    if (BT.phase !== "count") return;
+    const left = BT.startAt - Date.now();
+    if (left <= 0) { if (BT.mode === "cpu") btCpuRun(); return btQ(); }
+    const el = $("#bNum"); if (el) el.textContent = Math.ceil(left / 1000);
+    setTimeout(tick, Math.min(250, left));
+  };
+  tick();
+}
+function btQ(keepT){
+  const x = BT.items[BT.idx];
+  if (!x) { btAnswer("ng", 0, true); return; }
+  BT.phase = "q"; BT.view = "q"; chrome("quiz");
+  const c = x.card, v = x.v, a = AREA_OF[c.field] || AREAS[0], n = BT.items.length;
+  $("#app").innerHTML = `<div class="qtop"><button class="xbtn" id="bQuit" aria-label="やめる">×</button><div class="pbar"><i style="width:${BT.idx / n * 100}%"></i></div><span class="qcount">${BT.idx + 1}/${n}</span></div>
+    <div class="card bboard" id="bBoard">${btBoard()}</div>
+    <div class="card">
+      <div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(c.field)}</span></div>
+      ${cardHidesTerm(c) ? `<div class="vp" style="margin-top:6px">テーマ</div><div class="term">${esc(c.theme || c.field)}</div>` : `<div class="term">${esc(c.term)}</div>`}
+      <div class="stmt" id="stmt">${stmtHTML(v)}</div>
+    </div>
+    <div id="act" class="ox"><button class="o" id="bo">○<small>正しい</small></button><button class="x" id="bx">×<small>誤り</small></button></div>
+    <div id="res" class="res"></div>`;
+  act(`<button class="btn ghost" disabled>答えを選んでください</button>`);
+  if (!keepT) BT.t0 = performance.now();
+  $("#bQuit").onclick = () => confirm("対戦をやめますか？") && btQuit();
+  $("#bo").onclick = () => btJudge(-1);
+  $("#bx").onclick = () => {
+    $("#stmt").classList.add("picking");
+    $("#act").className = ""; $("#act").innerHTML = `<div class="hint">間違っている部分をタップ<button id="undo">戻る</button></div>`;
+    $("#undo").onclick = () => btQ(true);
+    $("#stmt").onclick = e => { const s = e.target.closest(".s"); if (s) btJudge(+s.dataset.i); };
+  };
+}
+function btJudge(sel){
+  if (BT.phase !== "q") return;
+  const x = BT.items[BT.idx], c = x.card, v = x.v, ms = Math.round(performance.now() - BT.t0);
+  const r = v.wrong < 0 ? (sel === -1 ? "ok" : "ng") : (sel === -1 ? "ng" : sel === v.wrong ? "ok" : "part");
+  record(x.key, r);
+  BT.mine[BT.idx] = { x, r, ms, sel };
+  BT.phase = "fb";
+  const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, { reveal: true, picked: sel >= 0 ? sel : undefined });
+  $("#act").remove();
+  const pt = btPts(r, ms);
+  $("#res").innerHTML = `<div class="verdict ${r === "ok" ? "ok" : r === "part" ? "part" : "ng"}">${r === "ok" ? `正解 +${pt}点` : r === "part" ? "×は正解。でも場所が違う" : "不正解"}<small>${v.wrong >= 0 ? "この文は誤り（×）" : "この文は正しい（○）"}・${(ms / 1000).toFixed(1)}秒</small></div>
+    ${v.wrong >= 0 ? `<div class="fix">下線部 → 正しくは <b>${esc(v.fix)}</b></div>` : ""}`;
+  btAnswer(r, ms);
+  const last = BT.idx >= BT.items.length;
+  act(`<button class="btn" id="bNext">${last ? "結果へ" : "次へ"}</button>`);
+  let moved = false; const go2 = () => { if (moved || BT.phase !== "fb") return; moved = true; BT.phase = ""; btShow(); };
+  $("#bNext").onclick = go2;
+  if (r === "ok") setTimeout(go2, 1300);
+}
+function btAnswer(r, ms, skip){
+  const i = BT.idx; BT.idx++;
+  if (BT.mode === "cpu") { const p = BT.s.players[0]; p.res.push(r); p.score += btPts(r, ms); p.done = p.res.length >= BT.items.length; btCpuCheck(); btBoardUpdate(); }
+  else { BT.sendq.push({ i, r, ms }); btFlush(); const p = BT.s.players.find(p => p.id === BT.me.pid); if (p && p.res.length === i) { p.res.push(r); p.score += btPts(r, ms); } btBoardUpdate(); }
+  if (skip) btShow();
+}
+function btWait(){
+  BT.phase = "wait"; chrome("quiz");
+  BT.view = "wait";
+  $("#app").innerHTML = `<div class="sect-h"><h1 style="font-size:22px">全問解き終わりました</h1><small>ほかの人を待っています</small></div><div class="card" id="bBoard">${btBoard()}</div><p class="muted" style="text-align:center">全員がそろうと結果が出ます。</p>`;
+  act(`<button class="btn ghost" id="bLeave">やめる</button>`); $("#bLeave").onclick = () => confirm("結果を見ずに抜けますか？") && btQuit();
+}
+function btResult(){
+  if (BT.view === "result") return;
+  BT.phase = "result"; BT.view = "result"; chrome("quiz");
+  const s = BT.s, myId = BT.mode === "net" ? BT.me.pid : "me", host = s.host === myId;
+  const ranked = s.players.slice().sort((a, b) => b.score - a.score);
+  const myRank = ranked.findIndex(p => p.id === myId) + 1;
+  const medal = i => ["🥇", "🥈", "🥉"][i] || (i + 1) + "位";
+  $("#app").innerHTML = `
+    <div class="hero" style="text-align:center;align-items:center"><span class="eyebrow">結果</span><div class="big">${myRank === 1 ? "優勝！" : myRank + "位"}</div><p>${s.keys.length}問中 ${BT.mine.filter(m => m && m.r === "ok").length}問正解</p></div>
+    <div class="card"><div class="rows">${ranked.map((p, i) => `<div class="bpl ${p.id === myId ? "me" : ""}"><span class="nm">${medal(i)} ${esc(p.name)}${p.id === myId ? "<small>あなた</small>" : ""}</span><span class="dots">${p.res.map(r => `<i class="${r === "ok" ? "ok" : "ng"}"></i>`).join("")}</span><b>${p.score}</b></div>`).join("")}</div></div>
+    <div class="sect"><div class="sect-h"><h2>問題のふり返り</h2></div>
+      ${BT.mine.map(m => m && `<details class="card brev"><summary><span class="${m.r === "ok" ? "okm" : "ngm"}">${m.r === "ok" ? "○" : "×"}</span> ${esc(m.x.card.term)}</summary>
+        <div class="stmt" style="font-size:15px">${stmtHTML(m.x.v, { reveal: true })}</div>
+        ${m.x.v.wrong >= 0 ? `<div class="fix">下線部 → 正しくは <b>${lk(m.x.v.fix, m.x.card.term)}</b></div>` : `<div class="fix">この文は正しい（○）</div>`}
+        ${m.x.v.explain ? `<div class="explain">${lk(m.x.v.explain, m.x.card.term)}</div>` : ""}</details>`).join("")}</div>`;
+  act(`<button class="btn ghost" id="bLeave">${BT.mode === "net" ? "退出" : "終わる"}</button>${BT.mode === "cpu" ? `<button class="btn" id="bAgain">もう一度</button>` : host ? `<button class="btn" id="bAgain">もう一度（新しい問題）</button>` : ""}`);
+  $("#bLeave").onclick = btQuit;
+  if ($("#bAgain")) $("#bAgain").onclick = async () => {
+    if (BT.mode === "cpu") return btStartCpu();
+    $("#bAgain").disabled = true;
+    const r = await btCall("seikei_room_again", { p_code: BT.me.code, p_pid: BT.me.pid, p_secret: BT.me.secret, p_keys: btPick(s.opts.n || 10, s.opts.area || "all") });
+    if (r.error) { alert(btErr(r.error)); $("#bAgain").disabled = false; } else btPoll();
+  };
+  if (BT.mode === "net" && !host) act(`<button class="btn ghost" id="bLeave">退出</button><button class="btn ghost" disabled>部屋を作った人が次を始めると戻ります</button>`), ($("#bLeave").onclick = btQuit);
+}
+
 /* ================= sync (Supabase + Google) ================= */
 const Sync = {
   url: "https://umbhnuthgduedqwummes.supabase.co",
@@ -1296,9 +1591,13 @@ function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.ad
   $("#splashMsg").textContent = "準備しています…";
   await new Promise(r => setTimeout(r, 0));
   initData();
-  go("home");
-  hideSplash();
   Sync.init();
+  let room = null; try { room = new URLSearchParams(location.search).get("room"); if (room) history.replaceState(null, "", location.pathname); } catch(e){}
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(BT.KEY) || "null"); } catch(e){}
+  if (saved && saved.code && Sync.available && !room) { BT.mode = "net"; BT.me = saved; go("battle"); btPoll(); }
+  else if (room) go("battle", room.toUpperCase().slice(0, 5));
+  else go("home");
+  hideSplash();
   const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
   idle(() => { if (!LINK) buildLinks(); idle(() => { if (!SIDX) buildIndex(); }); });
 })();
