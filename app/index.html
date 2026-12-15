@@ -1116,7 +1116,10 @@ function revealTF(sel, result, fq){
   autoNext(result === "ok");
   if (others) $("#more").onclick = () => {
     const rest = c.variants.map((vv,i)=>BYKEY["tf:"+c.id+"#"+i]).filter(y => y && y.i !== x.i && !Q.queue.slice(Q.pos+1).some(z=>z.key===y.key));
-    Q.queue.splice(Q.pos+1, 0, ...shuffle(rest)); next();
+    if (!rest.length) return;
+    Q.queue.splice(Q.pos+1, 0, ...shuffle(rest));   // queued right after this one; the user moves on with 次へ
+    const m = $("#more"); m.disabled = true; m.textContent = `次から${rest.length}問追加`;
+    $("#next").textContent = "次へ";
   };
 }
 function choicesFor(x){
