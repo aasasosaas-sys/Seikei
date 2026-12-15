@@ -151,21 +151,24 @@ main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(saf
 .fix{font-size:15px}
 .fix b{color:var(--ok)}
 .explain{font-size:15px}
-.bpl{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.bpl{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--line);border-radius:10px}
 .bpl:last-child{border-bottom:0}
 .bpl .nm{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bpl .nm small{margin-left:6px;font-size:11px;color:var(--accent);font-weight:700}
-.bpl.me{background:var(--accent-soft);border-radius:10px;padding:8px 8px}
+.bpl.me{background:var(--accent-soft);border-bottom-color:transparent}
 .bpl.away{opacity:.45}
-.bpl b{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
-.bpl .dots{display:flex;gap:3px;flex-wrap:wrap;max-width:46%}
+.bpl b{font-variant-numeric:tabular-nums;text-align:right}
+.bpl .dots{display:grid;grid-template-columns:repeat(var(--n,10),7px);gap:3px;justify-content:end}
 .bpl .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .bpl .dots i.ok{background:var(--ok)}.bpl .dots i.ng{background:var(--ng)}
+.brow{grid-template-columns:minmax(0,1fr) auto auto;width:100%;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.brow .nm small{display:block;margin:2px 0 0;font-weight:500}
+.brow .go{color:var(--accent);font-weight:700;font-size:13px;white-space:nowrap}
 .bboard{padding:6px 12px}
-.bboard .bpl{padding:5px 2px}.bboard .bpl.me{padding:5px 8px}
+.bboard .bpl{padding:5px 8px}
 .bcode{font-family:var(--font-head);font-weight:900;font-size:44px;letter-spacing:.18em;line-height:1.1}
 .bcount{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:40px}
-.bcount b{font-family:var(--font-head);font-size:96px;line-height:1;color:var(--accent)}
+.bcount>b{font-family:var(--font-head);font-size:96px;line-height:1;color:var(--accent)}
 .brev summary{cursor:pointer;font-weight:700;list-style:none}
 .brev[open] summary{margin-bottom:8px}
 .okm{color:var(--ok);font-weight:900}.ngm{color:var(--ng);font-weight:900}
@@ -1218,9 +1221,12 @@ function viewBattle(pre){
       <div style="margin-top:8px">${areaSeg("baSeg")}</div></div>
     <div class="sect"><div class="sect-h"><h2>友達と対戦</h2><small>2〜4人・リアルタイム</small></div>
       ${Sync.available ? `<div class="card">
-        <button class="btn block" id="bMake">部屋を作る</button>
+        <div class="setrow" style="padding:0 0 10px"><div class="tx"><b>公開部屋にする</b><small>オンにすると、下の「公開中の部屋」に出て、だれでも入れます</small></div><button class="toggle ${P.bpub ? "on" : ""}" id="bPub" aria-label="公開部屋にする"></button></div>
+        <button class="btn block" id="bMake">${P.bpub ? "公開部屋を作る" : "部屋を作る"}</button>
         <div style="display:flex;gap:8px;margin-top:10px"><label class="search" style="flex:1;min-width:0;padding:0 12px"><input id="bCode" maxlength="5" placeholder="部屋コード" value="${esc(pre || "")}" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700;min-width:0;width:100%"></label><button class="btn ghost" id="bJoin" style="flex:none;width:auto;padding:0 20px">入る</button></div>
-        <p class="muted" id="bMsg" style="margin:8px 0 0;min-height:1em"></p></div>`
+        <p class="muted" id="bMsg" style="margin:8px 0 0;min-height:1em"></p></div>
+      <div class="card"><div class="sect-h" style="padding:0"><span class="eyebrow">公開中の部屋</span><button class="linkbtn" id="bReload">更新</button></div>
+        <div class="rows" id="bList" style="margin-top:6px"><p class="muted" style="margin:6px 0">読み込み中…</p></div></div>`
       : `<div class="card muted">このページでは友達対戦を使えません。GitHub Pages 版のアプリで開いてください。CPU対戦は使えます。</div>`}
     </div>
     <div class="sect"><div class="sect-h"><h2>CPUと対戦</h2><small>ひとりで練習</small></div>
@@ -1239,21 +1245,40 @@ function viewBattle(pre){
   $("#bCpu").onclick = btStartCpu;
   if (!Sync.available) return;
   const msg = t => { $("#bMsg").textContent = t; };
+  $("#bPub").onclick = () => { ST.pref.bpub = !ST.pref.bpub; save(); $("#bPub").classList.toggle("on", !!ST.pref.bpub); $("#bMake").textContent = ST.pref.bpub ? "公開部屋を作る" : "部屋を作る"; };
+  const join = async code => {
+    const nm = btName(); if (!nm) return msg(btErr("name"));
+    msg("入室しています…");
+    const r = await btCall("seikei_room_join", { p_code: code, p_name: nm });
+    if (r.error) { msg(btErr(r.error)); return btList(); }
+    btBeginNet({ code: r.code, pid: r.pid, secret: r.secret, name: nm });
+  };
+  $("#bReload").onclick = () => btList();
+  $("#bList").onclick = e => { const b = e.target.closest("[data-code]"); if (b) join(b.dataset.code); };
+  btList();
   $("#bMake").onclick = async () => {
     const nm = btName(); if (!nm) return msg(btErr("name"));
     msg("部屋を作っています…");
-    const r = await btCall("seikei_room_create", { p_name: nm, p_keys: btPick(ST.pref.bn || 10, ST.pref.barea || "all"), p_opts: { n: ST.pref.bn || 10, area: ST.pref.barea || "all" } });
+    const r = await btCall("seikei_room_create", { p_name: nm, p_keys: btPick(ST.pref.bn || 10, ST.pref.barea || "all"), p_opts: { n: ST.pref.bn || 10, area: ST.pref.barea || "all", public: !!ST.pref.bpub } });
     if (r.error) return msg(btErr(r.error));
     btBeginNet({ code: r.code, pid: r.pid, secret: r.secret, name: nm });
   };
-  $("#bJoin").onclick = async () => {
-    const nm = btName(); if (!nm) return msg(btErr("name"));
+  $("#bJoin").onclick = () => {
     const code = ($("#bCode").value || "").trim().toUpperCase(); if (code.length !== 5) return msg("5文字の部屋コードを入れてください。");
-    msg("入室しています…");
-    const r = await btCall("seikei_room_join", { p_code: code, p_name: nm });
-    if (r.error) return msg(btErr(r.error));
-    btBeginNet({ code: r.code, pid: r.pid, secret: r.secret, name: nm });
+    join(code);
   };
+}
+/* public room list on the battle menu: refreshed every 5 s only while the menu is on screen */
+async function btList(){
+  btStop();
+  const el = $("#bList"); if (!el || BT.mode) return;
+  const r = await btCall("seikei_room_list", {});
+  const el2 = $("#bList"); if (!el2 || BT.mode || CUR_TAB !== "battle") return;
+  if (r && r.error) el2.innerHTML = `<p class="muted" style="margin:6px 0">読み込めませんでした。</p>`;
+  else if (!r.length) el2.innerHTML = `<p class="muted" style="margin:6px 0">いまは公開中の部屋がありません。「公開部屋にする」をオンにして作ってみましょう。</p>`;
+  else el2.innerHTML = r.map(x => { const area = x.area && x.area !== "all" ? (AREAS.find(a => a.k === x.area) || {}).name : "すべて";
+    return `<button class="bpl brow" data-code="${esc(x.code)}"><span class="nm">${esc(x.host_name || "")}の部屋<small style="color:var(--sub)">${x.n || 10}問・${esc(area || "")}</small></span><span class="muted" style="font-size:13px">${x.players}/4人</span><span class="go">入る ›</span></button>`; }).join("");
+  BT.timer = setTimeout(btList, 5000);
 }
 function btBeginNet(me){ btReset(); BT.mode = "net"; BT.me = me; BT.s = null; BT.round = 0; btSave(); $("#app").innerHTML = `<div class="card muted">部屋に接続しています…</div>`; btPoll(); }
 function btStartCpu(){
@@ -1329,8 +1354,8 @@ function btShow(){
 function btBoard(){
   const s = BT.s, n = s.keys.length, myId = BT.mode === "net" ? BT.me.pid : "me";
   return s.players.slice().sort((a, b) => b.score - a.score).map(p => `<div class="bpl ${p.id === myId ? "me" : ""} ${p.away ? "away" : ""}">
-    <span class="nm">${esc(p.name)}${p.id === myId ? "<small>あなた</small>" : ""}</span>
-    <span class="dots">${Array.from({ length: n }, (_, i) => `<i class="${p.res[i] === "ok" ? "ok" : p.res[i] ? "ng" : ""}"></i>`).join("")}</span>
+    <span class="nm">${esc(p.name)}${p.id === myId && p.name !== "あなた" ? "<small>あなた</small>" : ""}</span>
+    <span class="dots" style="--n:${Math.min(n, 10)}">${Array.from({ length: n }, (_, i) => `<i class="${p.res[i] === "ok" ? "ok" : p.res[i] ? "ng" : ""}"></i>`).join("")}</span>
     <b>${p.score}</b></div>`).join("");
 }
 function btBoardUpdate(){ const el = $("#bBoard"); if (el) el.innerHTML = btBoard(); else if (BT.view === "wait" || BT.view === "lobby") btShow2(); }
@@ -1343,7 +1368,7 @@ function btLobby(){
   const link = location.origin + location.pathname + "?room=" + s.code;
   const area = s.opts.area && s.opts.area !== "all" ? (AREAS.find(a => a.k === s.opts.area) || {}).name : "すべての分野";
   $("#app").innerHTML = `
-    <div class="sect-h"><h1 style="font-size:22px">対戦の部屋</h1><small>${s.keys.length}問・${esc(area || "")}</small></div>
+    <div class="sect-h"><h1 style="font-size:22px">対戦の部屋</h1><small>${s.public ? `<span class="chip" style="background:var(--ok-soft);color:var(--ok)">公開</span> ` : `<span class="chip">非公開</span> `}${s.keys.length}問・${esc(area || "")}</small></div>
     <div class="hero" style="align-items:center;text-align:center"><span class="eyebrow">部屋コード</span><div class="bcode">${esc(s.code)}</div>
       <button class="btn inv" id="bShare">招待リンクを${navigator.share ? "送る" : "コピー"}</button><p id="bCopied"></p></div>
     <div class="card"><span class="eyebrow">参加者（${s.players.length}/4）</span>
@@ -1435,7 +1460,7 @@ function btResult(){
   const medal = i => ["🥇", "🥈", "🥉"][i] || (i + 1) + "位";
   $("#app").innerHTML = `
     <div class="hero" style="text-align:center;align-items:center"><span class="eyebrow">結果</span><div class="big">${myRank === 1 ? "優勝！" : myRank + "位"}</div><p>${s.keys.length}問中 ${BT.mine.filter(m => m && m.r === "ok").length}問正解</p></div>
-    <div class="card"><div class="rows">${ranked.map((p, i) => `<div class="bpl ${p.id === myId ? "me" : ""}"><span class="nm">${medal(i)} ${esc(p.name)}${p.id === myId ? "<small>あなた</small>" : ""}</span><span class="dots">${p.res.map(r => `<i class="${r === "ok" ? "ok" : "ng"}"></i>`).join("")}</span><b>${p.score}</b></div>`).join("")}</div></div>
+    <div class="card"><div class="rows">${ranked.map((p, i) => `<div class="bpl ${p.id === myId ? "me" : ""}"><span class="nm">${medal(i)} ${esc(p.name)}${p.id === myId ? "<small>あなた</small>" : ""}</span><span class="dots" style="--n:${Math.min(s.keys.length, 10)}">${p.res.map(r => `<i class="${r === "ok" ? "ok" : "ng"}"></i>`).join("")}</span><b>${p.score}</b></div>`).join("")}</div></div>
     <div class="sect"><div class="sect-h"><h2>問題のふり返り</h2></div>
       ${BT.mine.map(m => m && `<details class="card brev"><summary><span class="${m.r === "ok" ? "okm" : "ngm"}">${m.r === "ok" ? "○" : "×"}</span> ${esc(m.x.card.term)}</summary>
         <div class="stmt" style="font-size:15px">${stmtHTML(m.x.v, { reveal: true })}</div>
