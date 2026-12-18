@@ -498,6 +498,9 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 .dk-pt b{display:inline-block;font-size:11px;color:var(--accent);margin-right:8px;letter-spacing:.05em}
 .dk-card.em .dk-pt{display:block;animation:fadeup .45s 1.1s both}
 .dk-card.done .dkm{animation:none;background-size:100% 100%}.dk-card.done .dkf{animation:none;opacity:1}.dk-card.done .fterm{animation:none}.dk-card.done .dk-pt{animation:none}
+.rsm{display:flex;align-items:center;gap:10px;padding:12px 14px;border-left:4px solid var(--accent)}
+.rsm>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.rsm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rsm small{font-size:12px;color:var(--sub)}
+.rsm .btn{flex:none;min-height:40px;padding:8px 14px;font-size:14px}.rsm .linkbtn{flex:none;color:var(--faint);font-size:18px}
 </style>
 </head>
 <body>
@@ -602,7 +605,7 @@ const CYCLES = {
   w: { short:[1,2,4,7,14], std:[1,3,7,14,30], long:[1,4,10,30,60] },
   o: { short:[3,7,14,30], std:[7,14,30,60], long:[14,30,60,120] },
 };
-const SET_DEFAULT = {srs:true, target:"all", wIv:"std", wCustom:[1,3,7,14,30], oIv:"std", oCustom:[7,14,30,60], graduate:false, high:false, skipOk:true, qn:10, ratio:"any", freqW:"normal", noRepeat:true, cfChoices:4, locate:true, autoNext:false, diagram:"open", kwLinks:true, fontSize:"m", cap:50, wrong:"reset", wrongWhen:"tomorrow", part:"wrong", mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
+const SET_DEFAULT = {srs:true, target:"all", wIv:"std", wCustom:[1,3,7,14,30], oIv:"std", oCustom:[7,14,30,60], graduate:false, high:false, skipOk:true, unseenFirst:true, qn:10, ratio:"any", freqW:"normal", noRepeat:true, cfChoices:4, locate:true, autoNext:false, diagram:"open", kwLinks:true, fontSize:"m", cap:50, wrong:"reset", wrongWhen:"tomorrow", part:"wrong", mix:0, order:"weak", kinds:{tf:true, cf:true}, theme:"auto"};
 function S_(){ return Object.assign({}, SET_DEFAULT, ST.set, {kinds: Object.assign({}, SET_DEFAULT.kinds, ST.set.kinds || {})}); }
 function cycle(w){ const S = S_(), k = w ? "w" : "o", mode = S[k + "Iv"];
   if (mode === "custom") { const c = (S[k + "Custom"] || []).map(n => Math.max(0, Math.min(365, Math.round(+n || 0)))); return c.length ? c : CYCLES[k].std; }
@@ -678,6 +681,13 @@ function pick(items, n){
 }
 function pickRaw(items, n){
   if (n <= 0) return [];
+  /* まだ解いていない問題を先に: unseen ones first, then the rest by weight */
+  if (S_().unseenFirst !== false) { const un = items.filter(x => !rec(x.key));
+    if (un.length && un.length < items.length) { const a = pickW(un, Math.min(n, un.length)); return a.length >= n ? a : a.concat(pickW(items.filter(x => rec(x.key)), n - a.length)); } }
+  return pickW(items, n);
+}
+function pickW(items, n){
+  if (n <= 0) return [];
   const arr = items.map(x => ({x, k: Math.pow(Math.random(), 1/weight(x))})).sort((a,b)=>b.k-a.k).map(o=>o.x).slice(0, n);
   if (S_().noRepeat) for (let i=1;i<arr.length;i++){ const same = (p,q) => p.kind==="tf" && q.kind==="tf" && p.card.id===q.card.id; if (same(arr[i],arr[i-1])) { const j = arr.findIndex((y,idx)=>idx>i && !same(y,arr[i])); if (j>0) [arr[i],arr[j]]=[arr[j],arr[i]]; } }
   return arr;
@@ -692,6 +702,20 @@ let CUR_TAB = "home";
 function go(tab, arg){ closeSheet(); Q = null; document.body.classList.remove("decking"); if (tab !== "battle") btStop(); CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, battle:viewBattle, settings:(a => viewSettings(a === undefined ? "" : a))})[tab](arg); }
 
 /* ================= home ================= */
+/* 途中から再開 cards (home and 流れ list) */
+function resumeHTML(only){
+  const m = only === "flow" ? null : rsMain(), r = rsGet() || {}, fq = only === "main" ? null : r.fq, dk = only === "main" ? null : r.deck;
+  const row = (id, ey, t, sub) => `<div class="card rsm"><div><span class="eyebrow">${ey}</span><b>${esc(t)}</b><small>${sub}</small></div><button class="btn" data-rs="${id}">途中から再開</button><button class="linkbtn" data-rsx="${id}" aria-label="破棄">×</button></div>`;
+  let h = "";
+  if (m) { const done = m.res.filter(Boolean).length; h += row("main", "問題演習の続き", m.title || "演習", `${done}/${m.q.length}問 解答済み`); }
+  if (fq && fq.items && fq.items.length) h += row("fq", "流れの問題の続き", fq.title || "流れ", `${fq.res.filter(v => v !== null && v !== undefined).length}/${fq.items.length}問 解答済み`);
+  if (dk && dk.fid) h += row("deck", "スライドの続き", dk.title || "", `${dk.si + 1}/${dk.n}枚目から`);
+  return h;
+}
+function bindResume(){
+  document.querySelectorAll("[data-rs]").forEach(b => b.onclick = () => { const k = b.dataset.rs; if (k === "main") resumeMain(); else if (k === "fq") resumeFq(); else resumeDeck(); });
+  document.querySelectorAll("[data-rsx]").forEach(b => b.onclick = () => { const r = rsGet() || {}; r[b.dataset.rsx] = null; rsPut(r); b.closest(".rsm").remove(); });
+}
 function viewHome(){
   const due = dueItems(), h = new Date().getHours();
   const hello = h < 5 ? "夜ふかしですね" : h < 11 ? "おはようございます" : h < 18 ? "こんにちは" : "こんばんは";
@@ -700,6 +724,7 @@ function viewHome(){
     return `<button class="tile" style="--ac:${a.ac}" data-area="${a.k}"><span class="nm">${a.name}</span><span class="sub">${a.fields.join("・")}</span><span class="meter"><i style="width:${pct}%"></i></span><span class="nums"><span>${pct}% 学習</span><span>${s.done ? Math.round(s.ok/s.done*100)+"% 正答" : "未着手"}</span></span></button>`; }).join("");
   $("#app").innerHTML = `
     <div class="sect-h"><h1 style="font-size:22px">${hello}</h1><small>${sd ? "連続 "+sd+"日" : "今日から始めましょう"}</small></div>
+    ${resumeHTML()}
     <div class="hero">
       <span class="eyebrow">今日の復習</span>
       ${S_().srs ? `<div class="row"><div class="big">${due.length}<small>問</small></div>
@@ -707,10 +732,11 @@ function viewHome(){
         <p>${!due.length ? "今日の復習はすべて終わっています。新しい問題に進みましょう。" : ST.set.cap && due.length > ST.set.cap ? `1回${ST.set.cap}問ずつ出します（残り${due.length}問）。上限は「設定」タブで変えられます。` : "間違えた問題と、忘れかけの問題を出します。"}</p>`
       : `<p>間隔反復はオフになっています。「設定」タブでオンにできます。</p>`}
     </div>
-    <div class="card"><button class="quick" id="goMix"><span class="ic">${S_().qn}</span><span class="tx"><b>おまかせ${S_().qn}問</b><span>全分野から、苦手と未学習を多めに</span></span><span class="go">›</span></button></div>
+    <div class="card"><button class="quick" id="goMix"><span class="ic">${S_().qn}</span><span class="tx"><b>おまかせ${S_().qn}問</b><span>全分野から、まだ解いていない問題を先に</span></span><span class="go">›</span></button></div>
     <div class="card"><button class="quick" id="goFlows"><span class="ic" style="background:var(--ok-soft);color:var(--ok)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><path d="M7 6h5a5 5 0 0 1 5 5M7 18h5a5 5 0 0 0 5-5"/></svg></span><span class="tx"><b>流れで覚える</b><span>因果でつなぐ年表・動くスライド・並び替え</span></span><span class="go">›</span></button></div>
     <div class="card"><button class="quick" id="goConf"><span class="ic" style="background:var(--warn-soft);color:var(--warn)">4択</span><span class="tx"><b>まぎらわしい語句 4択</b><span>${GROUPS.length}グループ・${CF.length}問から${S_().qn}問</span></span><span class="go">›</span></button></div>
     <div class="sect"><div class="sect-h"><h2>分野から選ぶ</h2><small>${CARDS.length}カード・${TF.length}問</small></div><div class="tiles">${tiles}</div></div>`;
+  bindResume();
   if ($("#goReview")) $("#goReview").onclick = () => start(reviewBatch(due), "今日の復習", true);
   $("#goMix").onclick = () => start(pickMix(TF, S_().qn), "おまかせ");
   $("#goConf").onclick = () => start(pickMix(CF, S_().qn), "まぎらわしい語句");
@@ -1080,6 +1106,7 @@ function viewSettings(page){
       <div class="hlcard"><div class="setrow"><div class="tx"><span class="hlbadge">HIGH LEVEL</span><b>ハイレベルモード</b><small>誤りの場所を当てたあと、「下線部を正しく直すとどれ？」の4択にも答えます。オンの間はアプリが専用のデザインになります</small></div><button class="toggle ${S.high?"on":""}" id="tHigh" aria-label="ハイレベルモード"></button></div></div>
       <div class="card sect" style="gap:16px">
         ${setItem("「おまかせ」の問題数", "ホームの「おまかせ」と「まぎらわしい語句 4択」で出す数", segHTML("qnSeg", S.qn, [[10,"10問"],[20,"20問"],[30,"30問"]]))}
+        ${toggleRow("tUnseen", S.unseenFirst !== false, "まだ解いていない問題を先に出す", "一度も解いていない問題から出します。解き終えたら苦手な問題が中心になります")}
         ${toggleRow("tSkipOk", S.skipOk, "おまかせで正解した問題を出さない", "前回正解した問題を除きます。足りないときだけ正解した問題で補います")}
         ${setItem("正しい文と誤った文の割合", "正誤問題で、○の文と×の文のどちらを多く出すか", segHTML("ratioSeg", S.ratio, [["any","どちらでも"],["more_wrong","誤文多め"],["half","半々"],["more_ok","正文多め"]]))}
         ${setItem("頻出語句を優先する度合い", "過去問で何度も出た語句を、どれだけ出やすくするか", segHTML("freqSeg", S.freqW, [["off","重視しない"],["normal","普通"],["high","重視"]]))}
@@ -1141,7 +1168,7 @@ function viewSettings(page){
     $("#authForm").onsubmit = e => { e.preventDefault(); run("login"); };
     $("#doSignup").onclick = () => run("signup");
   }
-  tog("tHigh", "high"); tog("tSkipOk", "skipOk"); tog("tNoRep", "noRepeat"); tog("tLocate", "locate"); tog("tAuto", "autoNext"); tog("tKw", "kwLinks"); tog("tSrs", "srs"); tog("tGrad", "graduate");
+  tog("tHigh", "high"); tog("tSkipOk", "skipOk"); tog("tUnseen", "unseenFirst"); tog("tNoRep", "noRepeat"); tog("tLocate", "locate"); tog("tAuto", "autoNext"); tog("tKw", "kwLinks"); tog("tSrs", "srs"); tog("tGrad", "graduate");
   seg("qnSeg", "qn", true); seg("ratioSeg", "ratio"); seg("freqSeg", "freqW"); seg("cfnSeg", "cfChoices", true); seg("dgSeg", "diagram"); seg("themeSeg", "theme"); seg("fsSeg", "fontSize");
   seg("tgSeg", "target"); seg("wIvSeg", "wIv"); seg("oIvSeg", "oIv"); seg("wrongSeg", "wrong"); seg("wwSeg", "wrongWhen"); seg("partSeg", "part"); seg("capSeg", "cap", true); seg("ordSeg", "order"); seg("mixSeg", "mix", true);
   if ($("#tKtf")) $("#tKtf").onclick = () => set("kinds", Object.assign({}, S.kinds, {tf: S.kinds.tf === false}));
@@ -1171,7 +1198,20 @@ function start(items, title, review){
   Q = { queue, pos: 0, results: [], title }; chrome("quiz"); renderQ();
 }
 function qtop(){ return `<div class="qtop"><button class="xbtn" id="quit" aria-label="終了">×</button><div class="pbar"><i style="width:${Q.pos/Q.queue.length*100}%"></i></div><span class="qcount">${Q.pos+1}/${Q.queue.length}</span></div>`; }
-function renderQ(){ window.scrollTo({top:0}); const x = Q.queue[Q.pos]; (x.kind === "tf" ? renderTF : renderCF)(x); $("#quit").onclick = finish; }
+/* 途中から再開: the current session is kept in localStorage until every question is answered */
+const RS_KEY = "seikei-resume";
+function rsGet(){ try { return JSON.parse(localStorage.getItem(RS_KEY) || "null"); } catch(e) { return null; } }
+function rsPut(o){ try { o ? localStorage.setItem(RS_KEY, JSON.stringify(o)) : localStorage.removeItem(RS_KEY); } catch(e) {} }
+function rsMain(){ const r = rsGet(); return r && r.main && r.main.q.length ? r.main : null; }
+function rsSaveMain(){ if (!Q || Q.noResume) return; const r = rsGet() || {}; const left = Q.queue.some((x, i) => !Q.results[i]);
+  r.main = left ? { q: Q.queue.map(x => x._rv ? [x.key, 1] : [x.key]), res: Q.results.slice(), title: Q.title, t: Date.now() } : null; rsPut(r); }
+function resumeMain(){ const m = rsMain(); if (!m) return;
+  const queue = m.q.map(([k, rv]) => BYKEY[k] && (rv ? Object.assign({}, BYKEY[k], { _rv: true }) : BYKEY[k])).filter(Boolean);
+  const res = m.q.map((_, i) => m.res[i]).filter((_, i) => BYKEY[m.q[i][0]]);
+  if (!queue.length) { const r = rsGet() || {}; r.main = null; rsPut(r); return go("home"); }
+  let pos = res.findIndex(v => !v); if (pos < 0) pos = queue.length - 1;
+  Q = { queue, pos, results: res, title: m.title }; chrome("quiz"); renderQ(); }
+function renderQ(){ window.scrollTo({top:0}); const x = Q.queue[Q.pos]; rsSaveMain(); (x.kind === "tf" ? renderTF : renderCF)(x); $("#quit").onclick = finish; }
 function stmtHTML(v, o={}){ return v.segments.map((s,i)=>`<span class="s ${o.reveal && i===v.wrong?"wrong":""} ${o.picked===i?"picked":""}" data-i="${i}">${esc(s)}</span>`).join(""); }
 function renderTF(x){
   const c = x.card, v = x.v, a = AREA_OF[c.field] || AREAS[0];
@@ -1248,7 +1288,7 @@ function revealTF(sel, result, fq){
   const x = Q.queue[Q.pos], c = x.card, v = x.v, isWrong = v.wrong >= 0;
   const qt = $("#qterm"); if (qt) { qt.previousElementSibling.textContent = "テーマ：" + (c.theme || c.field); qt.textContent = c.term; qt.removeAttribute("id"); }
   const recRes = result === "fixng" ? "part" : result;
-  record(x.key, recRes); Q.results[Q.pos] = recRes;
+  record(x.key, recRes); Q.results[Q.pos] = recRes; rsSaveMain();
   const st = $("#stmt"); st.classList.remove("picking"); st.onclick = null; st.innerHTML = stmtHTML(v, {reveal:true, picked: sel >= 0 ? sel : undefined});
   $("#act").remove();
   const msg = result==="ok" ? (fq ? "正解（訂正まで完璧）" : "正解") : result==="fixng" ? "場所は正解。でも訂正が違います" : result==="part" ? "×は正解。誤りの場所が違います" : "不正解";
@@ -1300,7 +1340,7 @@ function renderCF(x){
 }
 function judgeCF(i){
   const x = Q.queue[Q.pos], g = x.g, chosen = x._ch[i], ok = chosen === x.q.answer;
-  record(x.key, ok ? "ok" : "ng"); Q.results[Q.pos] = ok ? "ok" : "ng";
+  record(x.key, ok ? "ok" : "ng"); Q.results[Q.pos] = ok ? "ok" : "ng"; rsSaveMain();
   const box = $("#opts"); box.dataset.done = "1";
   box.querySelectorAll(".opt").forEach((b,j) => { b.classList.add("done"); if (x._ch[j] === x.q.answer) b.classList.add("right"); else if (j === i) b.classList.add("bad"); });
   $("#res").innerHTML = `<div class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}<small>答え：${esc(x.q.answer)}</small></div>
@@ -1318,6 +1358,7 @@ function autoNext(ok){
 function next(){ clearTimeout(AUTO_T); Q.pos++; Q.pos < Q.queue.length ? renderQ() : finish(); }
 function finish(){
   if (!Q) return go("home");
+  rsSaveMain();
   const done = Q.results.filter(Boolean).length, ok = Q.results.filter(r=>r==="ok").length, pct = done ? Math.round(ok/done*100) : 0;
   const wrongs = Q.queue.map((x,i)=>({x,r:Q.results[i]})).filter(o=>o.r && o.r!=="ok");
   const R = 52, C = 2*Math.PI*R;
@@ -1383,6 +1424,7 @@ async function viewFlows(){
     <div class="hero"><span class="eyebrow">並び替え・因果ミックス</span>
       <p>出来事を「原因 → 結果」でつなげて覚えると、年号を忘れても順番が再現できます。全部の流れから出題します。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn inv" id="fMixO">並び替え10問</button><button class="btn inv" id="fMixC">因果・正誤10問</button></div></div>
+    ${resumeHTML("flow")}
     <button class="card ovgo" id="fMap"><span class="eyebrow">全体一覧表</span><b>全${nSteps}の出来事を1枚に</b><span>テーマ別・年代順で一覧。別テーマに影響した出来事は矢印でつながります（${FLOWS.reduce((a, f) => a + (f.x || []).length, 0)}本）。</span></button>
     ${groups.map(g => `<div class="sect"><div class="sect-h"><h2>${g.a.name}</h2><small>${g.fs.length}</small></div>
       ${g.fs.map(f => { const st = flowStat(f); return `<button class="card flowcard" data-f="${esc(f.id)}" style="--ac:${g.a.ac}">
@@ -1392,7 +1434,7 @@ async function viewFlows(){
         <span class="nums"><span>${st.n}の出来事・${(f.quiz || []).length}問</span><span>${st.done ? `${st.ok}/${st.n} 定着` : "未着手"}</span></span></button>`; }).join("")}</div>`).join("")}
     <p class="muted" style="text-align:center;font-size:12px">ほかの問題 ${nQ}問・並び替えと因果の問題は出来事から自動で作られます</p>`;
   $("#fBack").onclick = () => go("study");
-  $("#fMap").onclick = () => viewFlowMap();
+  $("#fMap").onclick = () => viewFlowMap(); bindResume();
   $("#fMixO").onclick = () => fqStart(fqMix("order", 10), "並び替えミックス");
   $("#fMixC").onclick = () => fqStart(fqMix("cause", 10), "因果・正誤ミックス");
   document.querySelectorAll(".flowcard").forEach(b => b.onclick = () => viewFlow(b.dataset.f));
@@ -1537,6 +1579,7 @@ async function viewFlow(id, focus){
     <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(f.field || f.area)}</span><span class="chip">${f.steps.length}の出来事</span></div>
       <h1 style="font-size:22px;margin:6px 0 4px">${esc(f.title)}</h1><p class="muted" style="margin:0">${esc(f.lead || "")}</p></div>
     <div class="fbtns"><button class="btn" id="fSlide">▶ スライドで見る</button><button class="btn ghost" id="fQuiz">問題を解く</button></div>
+    ${(() => { const d = (rsGet() || {}).deck; return d && d.fid === f.id ? `<button class="btn soft block" id="fResume">途中から再開（${d.si + 1}/${d.n}枚目）</button>` : ""; })()}
     <div class="flegend"><span class="k-cause">原因→結果</span><span class="k-reaction">対応・反動</span><span class="k-background">背景</span><span class="k-contrast">対照</span></div>
     <p class="muted" style="font-size:12.5px;margin:0">出来事をタップすると、つながる原因と結果が光ります。太字の語句をタップすると「何をしたか」が開きます。</p>
     <div class="ftl" id="ftl">${html}</div>
@@ -1544,6 +1587,7 @@ async function viewFlow(id, focus){
     <button class="btn block" id="fQuiz2" style="margin-top:6px">この流れの問題を解く</button>`;
   $("#fBack").onclick = viewFlows;
   $("#fSlide").onclick = () => deckOpen(f);
+  if ($("#fResume")) $("#fResume").onclick = () => resumeDeck(f.id);
   $("#fQuiz").onclick = $("#fQuiz2").onclick = () => fqStart(fqFlow(f), f.title, f.id);
   $("#ftl").onclick = e => {
     const t = e.target.closest(".fterm"); if (t) { openSheet("f:" + t.dataset.st); return; }
@@ -1643,7 +1687,7 @@ function deckRender(){
     main = `<div class="dk-tips"><span class="eyebrow">並び替えのコツ</span>${(f.tips || ["因果の矢印をたどって、順番を自分で説明できるか確かめよう。"]).map((t, i) => `<div class="essence gpt" style="animation-delay:${i * .2}s">${lk(t)}</div>`).join("")}
       <button class="btn block" id="dkQuiz" style="margin-top:14px">この流れの問題を解く</button></div>`;
   }
-  $("#app").innerHTML = top + `<div class="dk" id="dk">${main}</div>`; window.scrollTo({ top: 0 });
+  $("#app").innerHTML = top + `<div class="dk" id="dk">${main}</div>`; window.scrollTo({ top: 0 }); dkSave();
   act(`<button class="btn ghost" id="dkPrev" ${DK.si === 0 && DK.rv === 0 ? "disabled" : ""}>‹ 戻る</button><button class="btn" id="dkNext">${DK.si === N - 1 ? "閉じる" : "次へ ›"}</button>`);
   $("#dkX").onclick = deckClose; $("#dkPrev").onclick = deckPrev; $("#dkNext").onclick = deckNext;
   $("#dk").onclick = e => { if (e.target.closest(".kw,button,.fterm")) { const t = e.target.closest("[data-st]"); if (t) openSheet("f:" + t.dataset.st); return; } deckNext(); };
@@ -1682,17 +1726,21 @@ function deckNext(){
     DK.em = DK.rv; deckEmph($("#dkStage")?.lastElementChild, true); const h = $("#dk .dk-hint"); if (h) h.textContent = dkHint(sl);
     return requestAnimationFrame(deckScroll); }
   if (sl.t === "phase" && DK.rv < sl.p.steps.length) { DK.rv++; return deckReveal(sl); }
-  if (DK.si >= DK.slides.length - 1) return deckClose();
+  if (DK.si >= DK.slides.length - 1) { dkSave(true); return deckClose(); }
   DK.si++; DK.em = 0; DK.rv = DK.slides[DK.si].t === "phase" ? 1 : 0; deckRender();
 }
 /* add the next card in place (no full redraw, so the page does not jump), then bring it into view above the bottom buttons */
+function dkSave(clear){ const r = rsGet() || {}; r.deck = clear ? null : { fid: DK.f.id, si: DK.si, rv: DK.rv, n: DK.slides.length, title: DK.f.title, back: DK.back }; rsPut(r); }
+async function resumeDeck(fid){ const d = (rsGet() || {}).deck; if (!d) return; if (!FLOWS) { flowLoading(); await loadFlows(); }
+  const f = FLOW_BY.get(fid || d.fid); if (!f) return; deckOpen(f, null, d.back); DK.si = Math.min(d.si, DK.slides.length - 1);
+  const sl = DK.slides[DK.si]; DK.rv = sl.t === "phase" ? Math.max(1, Math.min(d.rv, sl.p.steps.length)) : 0; DK.em = DK.rv; deckRender(); }
 function dkHint(sl){ return !DK.rv ? "タップで始める" : DK.em !== DK.rv ? "タップで過去問のキーワードを確認" : DK.rv < sl.p.steps.length ? "タップで次の出来事へ" : "タップで次へ"; }
 function deckReveal(sl){
   const stage = $("#dkStage"); if (!stage) return deckRender();
   stage.querySelectorAll(".fresh").forEach(el => el.classList.remove("fresh"));
   const k = DK.rv - 1, s = sl.p.steps[k]; stage.insertAdjacentHTML("beforeend", deckCard(DK.f, s, k, true));
   const hint = $("#dk .dk-hint"); if (hint) hint.textContent = dkHint(sl);
-  const pv = $("#dkPrev"); if (pv) pv.disabled = false;
+  const pv = $("#dkPrev"); if (pv) pv.disabled = false; dkSave();
   requestAnimationFrame(() => { deckFar(sl.p.steps); deckScroll(); });
 }
 function deckScroll(){
@@ -1745,38 +1793,58 @@ function qNext(f){
   return { type: "next", s, n, l: (f.out.get(s.id) || []).find(l => l.to === n.id), opts: shuffle([n].concat(shuffle(wrong).slice(0, 3))) };
 }
 function qHand(f, q, i){ return { type: q.type === "tf" ? "tf" : "mc", f, q, key: f.id + "#q" + i }; }
+/* how new an item is to this learner: steps (or handmade questions) never answered count most */
+function fqNew(x){ const R = frec(); const ks = x.type === "order" ? x.ss.map(s => s.key) : x.type === "why" ? [x.B.key] : x.type === "next" ? [x.n.key] : [x.key];
+  return ks.filter(k => !R[k]).length / ks.length + (ks.some(k => R[k] && R[k].last === "ng") ? .3 : 0) - (ks.every(k => R[k] && R[k].last === "ok") ? .2 : 0); }
+function fqRank(items, n){ return shuffle(items).map(x => ({ x, v: fqNew(x) + Math.random() * .15 })).sort((a, b) => b.v - a.v).slice(0, n).map(o => o.x); }
+function fqSer(x){ const k = s => s.key;
+  return x.type === "order" ? { t: "o", ss: x.ss.map(k) } : x.type === "why" ? { t: "w", A: k(x.A), B: k(x.B), o: x.opts.map(k) } : x.type === "next" ? { t: "n", s: k(x.s), n: k(x.n), o: x.opts.map(k) } : { t: "h", key: x.key, ord: x.ord }; }
+function fqDes(d){ const st = key => { const [fid, sid] = String(key).split("#"); return FLOW_BY.get(fid)?.sid.get(sid); };
+  if (d.t === "o") { const ss = d.ss.map(st); return ss.every(Boolean) ? { type: "order", ss } : null; }
+  if (d.t === "w" || d.t === "n") { const a = st(d.t === "w" ? d.A : d.s), b = st(d.t === "w" ? d.B : d.n), o = d.o.map(st); if (!a || !b || !o.every(Boolean)) return null;
+    const l = (a.f.out.get(a.id) || []).find(z => z.to === b.id); return d.t === "w" ? { type: "why", A: a, B: b, l, opts: o } : { type: "next", s: a, n: b, l, opts: o }; }
+  const [fid, qi] = d.key.split("#q"), f = FLOW_BY.get(fid), q = f && f.quiz[+qi]; if (!q) return null; const x = qHand(f, q, +qi); if (d.ord) x.ord = d.ord; return x; }
+function fqSave(){ const r = rsGet() || {}; const left = FQ.items.some((_, i) => FQ.res[i] === undefined || FQ.res[i] === null);
+  r.fq = left ? { items: FQ.items.map(fqSer), res: FQ.items.map((_, i) => FQ.res[i] ?? null), title: FQ.title, fid: FQ.fid, ok: FQ.ok } : null; rsPut(r); }
+async function resumeFq(){ const r = rsGet() || {}, d = r.fq; if (!d) return; if (!FLOWS) { flowLoading(); await loadFlows(); }
+  const items = d.items.map(fqDes), keep = items.map(Boolean); const res = d.res.filter((_, i) => keep[i]);
+  Object.assign(FQ, { items: items.filter(Boolean), res: res.map(v => v === null ? undefined : v), title: d.title, fid: d.fid, ok: res.filter(v => v === true).length });
+  if (!FQ.items.length) { r.fq = null; rsPut(r); return viewFlows(); }
+  FQ.pos = Math.max(0, FQ.res.findIndex(v => v === undefined)); if (FQ.res.every(v => v !== undefined)) FQ.pos = FQ.items.length - 1;
+  Q = null; chrome("quiz"); fqRender(); }
 function fqFlow(f){
   const out = [];
   for (let k = 0; k < 4; k++) { const q = qOrder(f.steps); if (q) out.push(q); }
   for (let k = 0; k < 3; k++) { const q = qWhy(f); if (q && !out.some(o => o.type === "why" && o.B === q.B)) out.push(q); }
   for (let k = 0; k < 2; k++) { const q = qNext(f); if (q && !out.some(o => o.type === "next" && o.s === q.s)) out.push(q); }
+  for (let k = 0; k < 6; k++) { const q = qOrder(f.steps); if (q) out.push(q); }
   (f.quiz || []).forEach((q, i) => out.push(qHand(f, q, i)));
-  return shuffle(out).slice(0, 15);
+  return fqRank(out, 15);
 }
 function fqMix(kind, n){
   const out = [];
   if (kind === "order") {
-    for (let t = 0; out.length < n && t < n * 6; t++) {
+    for (let t = 0; out.length < n * 3 && t < n * 12; t++) {
       // half from one flow, half across flows (共通テストは国内と国際の出来事を混ぜることもある)
       const pool = t % 2 ? FLOWS[Math.floor(Math.random() * FLOWS.length)].steps : shuffle(FLOWS.flatMap(f => f.steps)).slice(0, 40);
       const q = qOrder(pool); if (q) out.push(q);
     }
   } else {
     const fs = shuffle(FLOWS.slice());
-    for (let t = 0; out.length < n && t < n * 4; t++) {
+    for (let t = 0; out.length < n * 3 && t < n * 8; t++) {
       const f = fs[t % fs.length], r = Math.random();
       let q = r < .35 ? qWhy(f) : r < .5 ? qNext(f) : null;
       if (!q && (f.quiz || []).length) { const i = Math.floor(Math.random() * f.quiz.length); q = qHand(f, f.quiz[i], i); }
-      if (q) out.push(q);
+      if (q && !out.some(o => o.key && o.key === q.key)) out.push(q);
     }
   }
-  return out;
+  return fqRank(out, n);
 }
 const FQ = { items: [], pos: 0, ok: 0, title: "", fid: null, res: [] };
 function fqStart(items, title, fid){
   items = items.filter(Boolean); if (!items.length) return;
   Q = null; Object.assign(FQ, { items, pos: 0, ok: 0, title, fid, res: [] });
-  chrome("quiz"); fqRender();
+  chrome("quiz"); fqRender(); fqSave();
 }
 function fqTop(){ return `<div class="qtop"><button class="xbtn" id="fqX" aria-label="終了">×</button><div class="pbar"><i style="width:${FQ.pos / FQ.items.length * 100}%"></i></div><span class="qcount">${FQ.pos + 1}/${FQ.items.length}</span></div>`; }
 function fqRender(){
@@ -1808,7 +1876,7 @@ function fqRender(){
 }
 function fqJudge(sel, opts){
   const x = FQ.items[FQ.pos], ok = sel === x.ans; if (ok) FQ.ok++;
-  FQ.res[FQ.pos] = ok;
+  FQ.res[FQ.pos] = ok; fqSave();
   document.querySelectorAll("#fqOpts .opt").forEach((b, i) => { b.classList.add("done"); if (i === x.ans) b.classList.add("right"); else if (i === sel) b.classList.add("bad"); });
   let ex = "";
   if (x.type === "order") {
