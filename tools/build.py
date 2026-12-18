@@ -92,6 +92,35 @@ for f in sorted(glob.glob(os.path.join(ROOT, "glossary", "gl_*.json"))):
         e["aliases"] = [a for a in e.get("aliases", []) if isinstance(a, str) and len(a) >= 2 and a not in existing]
         gidx[t] = e; gidx[key] = e; gl.append(e)
         for a in e["aliases"]: galias.setdefault(a, e); galias.setdefault(a.strip("『』「」"), e)
+# flows (流れで覚える): validated and written to app/flows.json, fetched lazily by the app
+flows, fids = [], set()
+for f in sorted(glob.glob(os.path.join(ROOT, "flows", "fl_*.json"))):
+    try:
+        data = json.load(open(f, encoding="utf-8"))
+    except Exception as e:
+        errs.append(f"{f}: JSON error {e}"); continue
+    for fl in data:
+        fid = fl.get("id"); steps = fl.get("steps") or []
+        if not fid or fid in fids or len(steps) < 3:
+            errs.append(f"{os.path.basename(f)}: bad/dup flow {fid}"); continue
+        sids, ok = set(), True
+        for st in steps:
+            if not st.get("id") or st["id"] in sids or not st.get("term") or not isinstance(st.get("sort"), (int, float)):
+                errs.append(f"{fid}: bad step {str(st)[:60]}"); ok = False; break
+            sids.add(st["id"])
+        if not ok: continue
+        fl["steps"] = sorted(steps, key=lambda x: x["sort"])
+        fl["links"] = [l for l in (fl.get("links") or []) if l.get("from") in sids and l.get("to") in sids and l.get("from") != l.get("to")]
+        q2 = []
+        for q in fl.get("quiz") or []:
+            if q.get("type") == "tf" and isinstance(q.get("answer"), bool) and q.get("q"): q2.append(q)
+            elif q.get("type") != "tf" and isinstance(q.get("choices"), list) and len(q["choices"]) == 4 and isinstance(q.get("answer"), int) and 0 <= q["answer"] < 4 and q.get("q"): q2.append(q)
+            else: errs.append(f"{fid}: bad quiz {str(q)[:60]}")
+        fl["quiz"] = q2
+        fids.add(fid); flows.append(fl)
+with open(os.path.join(ROOT, "app", "flows.json"), "w", encoding="utf-8") as fp:
+    json.dump(flows, fp, ensure_ascii=False, separators=(",", ":"))
+print(f"flows={len(flows)} steps={sum(len(x['steps']) for x in flows)} fquiz={sum(len(x['quiz']) for x in flows)} -> app/flows.json")
 out = os.path.join(ROOT, "app", "data.js")
 with open(out, "w", encoding="utf-8") as fp:
     fp.write("window.QUESTIONS=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n")

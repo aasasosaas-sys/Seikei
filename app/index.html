@@ -172,6 +172,93 @@ main{flex:1;padding:4px max(16px,env(safe-area-inset-right)) calc(96px + env(saf
 .brev summary{cursor:pointer;font-weight:700;list-style:none}
 .brev[open] summary{margin-bottom:8px}
 .okm{color:var(--ok);font-weight:900}.ngm{color:var(--ng);font-weight:900}
+/* flows */
+.flowcard{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;border:1px solid var(--line);border-left:4px solid var(--ac);margin-top:10px;color:inherit;font:inherit;cursor:pointer}
+.flowcard .ft{font-weight:800;font-size:16px}
+.flowcard .fl{font-size:13px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.flowcard .fchain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px}
+.flowcard .fchain i{font-style:normal;background:var(--surface2);border-radius:6px;padding:2px 6px}
+.flowcard .fchain b{color:var(--faint);font-weight:400}
+.flowcard .meter{height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}.flowcard .meter i{display:block;height:100%;background:var(--ac)}
+.flowcard .nums{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.fbtns{display:flex;gap:8px;margin:12px 0 6px}.fbtns .btn{flex:1}
+.flegend{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;margin-bottom:4px}
+.flegend span{padding:2px 8px;border-radius:99px;background:var(--surface2);border-left:3px solid currentColor;font-weight:700}
+.k-cause{color:#d9534f}.k-reaction{color:#2f80ed}.k-background{color:#8a8f98}.k-contrast{color:#b07d0a}.k-none{color:var(--faint)}
+:root[data-high="1"] .k-cause{color:#ff8a80}:root[data-high="1"] .k-reaction{color:#82b1ff}
+.ftl{margin-top:10px;transition:opacity .2s}
+.fphase{margin:18px 0 8px;font-weight:800;font-size:13px;color:var(--accent);letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.fphase::after{content:"";flex:1;height:1px;background:var(--line)}
+.fstep{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .25s,border-color .2s}
+.fdate{font-weight:800;font-size:12px;word-break:keep-all;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.3}
+.fterm{border:0;background:none;padding:0;font:inherit;font-weight:800;font-size:16px;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.fwhat{margin:6px 0 0;font-size:14.5px}
+.fmore{display:none;font-size:13.5px;color:var(--sub)}
+.fmore p{margin:6px 0 0}.fmore b{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--surface2);margin-right:6px;color:var(--ink)}
+.fpt{color:var(--accent);font-weight:700}
+.ffar{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:12px;font-weight:700}
+.farrow{display:flex;align-items:center;gap:8px;padding:2px 0 2px calc(2.3em + 12px);min-height:34px}
+.farrow i{flex:none;position:relative;width:3px;align-self:stretch;min-height:30px;background:currentColor;border-radius:2px;opacity:.7}
+.farrow i::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);border:6px solid transparent;border-top:8px solid currentColor;border-bottom:0}
+.farrow span{font-size:12.5px;font-weight:700}.farrow em{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid currentColor;margin-right:6px}
+.ftl.focusing .fstep{opacity:.35}
+.ftl.focusing .fstep.on,.ftl.focusing .fstep.up,.ftl.focusing .fstep.down{opacity:1}
+.ftl .fstep.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);transform:scale(1.01)}
+.ftl .fstep.on .fmore{display:block;animation:fadeup .3s}
+.ftl .fstep.up{border-color:#2f80ed;box-shadow:0 0 0 2px rgba(47,128,237,.18)}
+.ftl .fstep.down{border-color:#d9534f;box-shadow:0 0 0 2px rgba(217,83,79,.18)}
+.ftl.focusing .farrow{opacity:.3}.ftl.focusing .farrow.lit{opacity:1}
+.fcon button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;font:inherit;color:inherit;cursor:pointer}
+.fcon button:last-child{border-bottom:0}.fcon span{font-size:11px;font-weight:800;margin-right:6px}.fcon small{display:block;color:var(--sub);margin-top:2px}
+.fref{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:1px solid var(--line);margin-top:8px;color:inherit;font:inherit;cursor:pointer}
+.fref small{color:var(--sub);font-size:11.5px}.fref span{font-size:13px;color:var(--sub)}
+.ford{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ford>div{display:flex;gap:10px;align-items:flex-start}.ford b{flex:none;width:1.8em;height:1.8em;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ford span{font-size:14.5px}.ford em{display:block;font-style:normal;font-weight:800}
+.ordopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ordopts .opt{text-align:center;align-items:center}
+.fans{display:flex;flex-direction:column;gap:2px}
+.fa-s{display:flex;align-items:baseline;gap:8px}.fa-s small{min-width:5.5em;color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
+.fa-a{padding:2px 0 2px 6.2em;font-size:12.5px;font-weight:700;color:var(--sub)}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* deck (animated slides) */
+body.decking main{max-width:720px}
+.dk{min-height:60vh;cursor:pointer;user-select:none;-webkit-user-select:none}
+.dk-title{display:flex;flex-direction:column;gap:10px;padding-top:6vh}
+.dk-title h1{font-size:28px;margin:0;animation:fadeup .5s both}.dk-title>p{margin:0;color:var(--sub);animation:fadeup .5s .1s both}
+.dk-flowpre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.dk-flowpre span{display:inline-flex;align-items:center;gap:6px;animation:pop .45s both}
+.dk-flowpre i{font-style:normal;font-weight:700;font-size:13px;padding:4px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--ac,var(--line))}
+.dk-flowpre b{color:var(--accent)}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(6px)}to{opacity:1;transform:none}}
+.dk-phase{position:relative;padding-right:30px}
+.dk-stage{display:flex;flex-direction:column;margin-top:8px}
+.dk-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.dk-card.fresh{animation:cardin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:.35s;border-color:var(--accent)}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.dk-date{font-weight:800;font-size:12.5px;color:var(--accent)}
+.dk-card p{margin:6px 0 0;font-size:14.5px}.dk-res{color:var(--sub);font-size:13.5px!important}
+.dk-far{display:block;margin-top:6px;font-size:12px;font-weight:800}
+.dk-card.fresh .dk-far{animation:pop .4s 1s both}
+.dk-arrow{display:flex;align-items:center;gap:10px;padding:2px 0 2px 22px;min-height:44px}
+.dk-arrow i{flex:none;position:relative;width:4px;align-self:stretch;min-height:40px;background:currentColor;border-radius:2px;transform-origin:top}
+.dk-arrow i::after{content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);border:8px solid transparent;border-top:10px solid currentColor;border-bottom:0}
+.dk-arrow.fresh i{animation:grow .4s ease-out both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.dk-arrow span{font-weight:800;font-size:14px}.dk-arrow em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;margin-right:6px}
+.dk-arrow.fresh span{animation:slidein .35s .25s both}
+@keyframes slidein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.dk-from{font-size:12.5px;font-weight:700;color:var(--sub);padding:0 0 8px 2px}
+.dk-hint{text-align:center;color:var(--faint);font-size:12.5px;margin-top:14px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.dk-svg{position:absolute;left:0;pointer-events:none;overflow:visible}
+.dk-svg path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1s .7s ease-out forwards}
+.dk-svg marker path{fill:currentColor;stroke:none;animation:none;stroke-dasharray:none}
+@keyframes draw{to{stroke-dashoffset:0}}
+.dk-chain{display:flex;flex-direction:column;align-items:center;gap:0;padding-top:6px}
+.dk-cs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center;animation:pop .4s both;min-width:60%}
+.dk-cs small{display:block;font-size:11px;color:var(--accent);font-weight:800}.dk-cs b{font-size:14.5px}
+.dk-cl{font-size:11.5px;font-weight:800;padding:3px 0 3px 14px;border-left:3px solid currentColor;margin:4px 0;animation:fadeup .35s both;max-width:80%}
+.dk-tips{display:flex;flex-direction:column;gap:10px;padding-top:6px}.dk-tips .essence{animation:fadeup .45s both}
 .vp{font-size:12.5px;color:var(--sub)}
 .why{border:1px solid var(--line);border-left:4px solid var(--ng);border-radius:0 12px 12px 0;padding:10px 12px;font-size:14.5px;background:var(--card)}
 .why .wh{display:block;font-size:12px;font-weight:700;color:var(--ng);margin-bottom:3px}
@@ -555,7 +642,7 @@ function chrome(mode){ // "tabs" | "quiz"
 function act(html){ $("#actin").innerHTML = html; }
 document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => go(b.dataset.tab));
 let CUR_TAB = "home";
-function go(tab, arg){ closeSheet(); Q = null; if (tab !== "battle") btStop(); CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, battle:viewBattle, settings:(a => viewSettings(a === undefined ? "" : a))})[tab](arg); }
+function go(tab, arg){ closeSheet(); Q = null; document.body.classList.remove("decking"); if (tab !== "battle") btStop(); CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, battle:viewBattle, settings:(a => viewSettings(a === undefined ? "" : a))})[tab](arg); }
 
 /* ================= home ================= */
 function viewHome(){
@@ -574,11 +661,13 @@ function viewHome(){
       : `<p>間隔反復はオフになっています。「設定」タブでオンにできます。</p>`}
     </div>
     <div class="card"><button class="quick" id="goMix"><span class="ic">${S_().qn}</span><span class="tx"><b>おまかせ${S_().qn}問</b><span>全分野から、苦手と未学習を多めに</span></span><span class="go">›</span></button></div>
+    <div class="card"><button class="quick" id="goFlows"><span class="ic" style="background:var(--ok-soft);color:var(--ok)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><path d="M7 6h5a5 5 0 0 1 5 5M7 18h5a5 5 0 0 0 5-5"/></svg></span><span class="tx"><b>流れで覚える</b><span>因果でつなぐ年表・動くスライド・並び替え</span></span><span class="go">›</span></button></div>
     <div class="card"><button class="quick" id="goConf"><span class="ic" style="background:var(--warn-soft);color:var(--warn)">4択</span><span class="tx"><b>まぎらわしい語句 4択</b><span>${GROUPS.length}グループ・${CF.length}問から${S_().qn}問</span></span><span class="go">›</span></button></div>
     <div class="sect"><div class="sect-h"><h2>分野から選ぶ</h2><small>${CARDS.length}カード・${TF.length}問</small></div><div class="tiles">${tiles}</div></div>`;
   if ($("#goReview")) $("#goReview").onclick = () => start(reviewBatch(due), "今日の復習", true);
   $("#goMix").onclick = () => start(pickMix(TF, S_().qn), "おまかせ");
   $("#goConf").onclick = () => start(pickMix(CF, S_().qn), "まぎらわしい語句");
+  $("#goFlows").onclick = viewFlows;
   document.querySelectorAll(".tile").forEach(t => t.onclick = () => { const a = AREAS.find(x => x.k === t.dataset.area); ST.pref.area = a.k; ST.pref.fields = a.fields.slice(); save(); go("study"); });
 }
 
@@ -591,6 +680,7 @@ function viewStudy(){
   const pool = studyPool();
   $("#app").innerHTML = `
     <h1 style="font-size:22px">学習</h1>
+    <div class="card"><button class="quick" id="toFlows"><span class="ic" style="background:var(--ok-soft);color:var(--ok)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><path d="M7 6h5a5 5 0 0 1 5 5M7 18h5a5 5 0 0 0 5-5"/></svg></span><span class="tx"><b>流れで覚える（並び替え・因果）</b><span>動くスライド・年表・並び替え問題</span></span><span class="go">›</span></button></div>
     <div class="seg" id="areaSeg">${[["all","すべて"]].concat(AREAS.map(a=>[a.k,a.name])).map(([k,l])=>`<button data-k="${k}" class="${area===k?"on":""}">${l}</button>`).join("")}</div>
     <div class="card" style="padding:4px 14px">
       <div class="sect-h" style="padding:10px 2px 4px"><span class="eyebrow">分野（未選択ならすべて）</span><span><button class="linkbtn" id="selAll">すべて選択</button><button class="linkbtn" id="selNone">解除</button></span></div>
@@ -612,6 +702,7 @@ function viewStudy(){
   $("#nSeg").onclick = e => { const k = e.target.closest("[data-k]")?.dataset.k; if (!k) return; P.n = +k; save(); viewStudy(); };
   $("#startBtn").onclick = () => start(P.mode === "mix" ? pickMix(studyPool(), P.n) : pick(studyPool(), P.n), "学習");
   $("#toSearch").onclick = () => go("search");
+  $("#toFlows").onclick = viewFlows;
   $("#tHighS").onclick = () => { ST.set = Object.assign(S_(), {high: !S_().high}); save(); applyTheme(); viewStudy(); };
 }
 function studyPool(){
@@ -693,7 +784,8 @@ function renderSheet(){
     const n = cs.reduce((s,c) => s + c.variants.length, 0);
     body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(cs[0].field)}</span><span class="chip">${n}問</span></div><div class="term">${esc(term)}</div></div>
       ${cs.map(c => `<div class="card res"><span class="eyebrow">狙われる視点</span><b>${esc(c.viewpoint)}</b>${c.essence?`<div class="essence">${lk(c.essence, term)}</div>`:""}${renderDiagrams(c.diagram, c.term)}</div>`).join("")}
-      ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g => `<div class="card"><b>${esc(g.title)}</b><div class="point" style="margin-top:6px">${lk(g.point, term)}</div></div>`).join("")}</div>` : ""}`;
+      ${rel.length ? `<div class="sect"><span class="eyebrow">まぎらわしい語句</span>${rel.map(g => `<div class="card"><b>${esc(g.title)}</b><div class="point" style="margin-top:6px">${lk(g.point, term)}</div></div>`).join("")}</div>` : ""}
+      ${flowRefHTML(term)}`;
     actions = Q ? `<button class="btn soft block" data-sact="add" data-term="${esc(term)}">この語句の問題を演習の次に追加（${n}問）</button>` : `<button class="btn block" data-sact="solve" data-term="${esc(term)}">この語句を解く（${n}問）</button>`;
   } else if (id.startsWith("g:")) {
     const e = GLOSS_BY.get(id.slice(2)); if (!e) return; const a = AREA_OF[e.field] || AREAS[0];
@@ -701,8 +793,11 @@ function renderSheet(){
     body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(e.field || "用語")}</span><span class="chip">用語集</span></div><div class="term">${esc(e.term)}</div>${e.reading && e.reading !== e.term ? `<div class="muted">${esc(e.reading)}</div>` : ""}</div>
       <div class="card"><p style="margin:0;font-size:15.5px">${lk(e.def, e.term)}</p></div>
       ${e.point ? `<div class="essence gpt">${lk(e.point, e.term)}</div>` : ""}
-      ${rel.length ? `<div class="sect"><span class="eyebrow">関連する語句</span><div class="chips">${rel.join("")}</div></div>` : ""}`;
+      ${rel.length ? `<div class="sect"><span class="eyebrow">関連する語句</span><div class="chips">${rel.join("")}</div></div>` : ""}
+      ${flowRefHTML(e.term)}`;
     actions = "";
+  } else if (id.startsWith("f:")) {
+    const r = flowSheetBody(id.slice(2)); if (!r) return; body = r.body; actions = r.actions;
   } else {
     const [, gid, ...rest] = id.split(":"); const name = rest.join(":"); const g = GROUPS.find(x => x.id === gid); const t = g && g.terms.find(x => x.term === name); if (!g || !t) return;
     const a = areaByName(g.area);
@@ -724,6 +819,8 @@ document.addEventListener("click", e => {
   const act = b.dataset.sact;
   if (act === "close") closeSheet();
   else if (act === "back") { SHEET.pop(); renderSheet(); }
+  else if (act === "fstep") openSheet("f:" + b.dataset.k, true);
+  else if (act === "fopen") { closeSheet(); document.body.classList.remove("decking"); FQ.items = []; viewFlow(b.dataset.f, b.dataset.s); }
   else if (act === "solve") { closeSheet(); start(shuffle(TF.filter(x => x.card.term === b.dataset.term)), b.dataset.term); }
   else if (act === "solveg") { const g = GROUPS.find(x => x.id === b.dataset.gid); closeSheet(); start(shuffle(CF.filter(x => x.g.id === g.id)), g.title); }
   else if ((act === "add" || act === "addg") && Q) {
@@ -1182,6 +1279,343 @@ function finish(){
   document.querySelectorAll(".list [data-k]").forEach(b => b.onclick = () => start([BYKEY[b.dataset.k]], "見直し"));
 }
 
+/* ================= flows (流れで覚える：並び替え・因果) =================
+   flows.json is fetched only when the flow screens (or a term sheet) need it, so start-up stays light */
+let FLOWS = null, FLOW_BY = new Map(), FLOW_P = null, FLOW_TERM = new Map();
+function loadFlows(){
+  if (FLOWS) return Promise.resolve(FLOWS);
+  return FLOW_P || (FLOW_P = fetch("flows.json").then(r => r.ok ? r.json() : Promise.reject()).then(a => {
+    FLOWS = Array.isArray(a) ? a : [];
+    FLOWS.forEach(f => {
+      FLOW_BY.set(f.id, f); f.sid = new Map();
+      f.steps.forEach((s, i) => { s.f = f; s.i = i; s.key = f.id + "#" + s.id; f.sid.set(s.id, s);
+        [s.term].concat(String(s.term).match(/^(.+?)[（(](.+?)[）)]$/)?.slice(1) || []).forEach(t => { t = t.trim(); if (t.length >= 2) { if (!FLOW_TERM.has(t)) FLOW_TERM.set(t, []); FLOW_TERM.get(t).push(s); } }); });
+      f.into = new Map(); f.out = new Map();
+      (f.links || []).forEach(l => { if (!f.sid.has(l.from) || !f.sid.has(l.to)) return;
+        (f.out.get(l.from) || f.out.set(l.from, []).get(l.from)).push(l); (f.into.get(l.to) || f.into.set(l.to, []).get(l.to)).push(l); });
+    });
+    return FLOWS;
+  }).catch(() => { FLOW_P = null; return []; }));
+}
+const FKIND = { cause: "原因", reaction: "対応・反動", background: "背景", contrast: "対照" };
+function frec(){ return ST.flow || (ST.flow = {}); }
+function flowMark(key, ok){ const r = frec()[key] || (frec()[key] = { n: 0, ok: 0 }); r.n++; if (ok) r.ok++; r.last = ok ? "ok" : "ng"; r.t = Date.now(); }
+function flowStat(f){ const R = frec(); const done = f.steps.filter(s => R[s.key]).length, ok = f.steps.filter(s => R[s.key] && R[s.key].last === "ok").length; return { done, ok, n: f.steps.length }; }
+function phasesOf(f){ const out = []; f.steps.forEach(s => { const p = s.phase || ""; if (!out.length || out[out.length - 1].name !== p) out.push({ name: p, steps: [] }); out[out.length - 1].steps.push(s); }); return out; }
+function flowLoading(){ $("#app").innerHTML = `<div class="card muted" style="text-align:center;padding:28px">流れを読み込んでいます…</div>`; }
+
+/* ---- list ---- */
+async function viewFlows(){
+  CUR_TAB = "study"; chrome("tabs"); setTab("study"); window.scrollTo({ top: 0 });
+  if (!FLOWS) { flowLoading(); await loadFlows(); if (CUR_TAB !== "study") return; }
+  if (!FLOWS.length) { $("#app").innerHTML = `<button class="linkbtn" id="fBack">‹ 学習</button><div class="card muted">流れのデータを読み込めませんでした。通信状況を確かめてください。</div>`; $("#fBack").onclick = () => go("study"); return; }
+  const nSteps = FLOWS.reduce((a, f) => a + f.steps.length, 0), nQ = FLOWS.reduce((a, f) => a + (f.quiz || []).length, 0);
+  const groups = AREAS.map(a => ({ a, fs: FLOWS.filter(f => f.area === a.name) })).filter(g => g.fs.length);
+  $("#app").innerHTML = `
+    <button class="linkbtn" id="fBack" style="padding-left:0">‹ 学習</button>
+    <div class="sect-h"><h1 style="font-size:22px">流れで覚える</h1><small>${FLOWS.length}の流れ・${nSteps}の出来事</small></div>
+    <div class="hero"><span class="eyebrow">並び替え・因果ミックス</span>
+      <p>出来事を「原因 → 結果」でつなげて覚えると、年号を忘れても順番が再現できます。全部の流れから出題します。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn inv" id="fMixO">並び替え10問</button><button class="btn inv" id="fMixC">因果・正誤10問</button></div></div>
+    ${groups.map(g => `<div class="sect"><div class="sect-h"><h2>${g.a.name}</h2><small>${g.fs.length}</small></div>
+      ${g.fs.map(f => { const st = flowStat(f); return `<button class="card flowcard" data-f="${esc(f.id)}" style="--ac:${g.a.ac}">
+        <span class="ft">${esc(f.title)}</span><span class="fl">${esc(f.lead || "")}</span>
+        <span class="fchain">${f.steps.slice(0, 5).map(s => `<i>${esc(s.term)}</i>`).join("<b>→</b>")}${f.steps.length > 5 ? "<b>→</b><i>…</i>" : ""}</span>
+        <span class="meter"><i style="width:${Math.round(st.ok / st.n * 100)}%"></i></span>
+        <span class="nums"><span>${st.n}の出来事・${(f.quiz || []).length}問</span><span>${st.done ? `${st.ok}/${st.n} 定着` : "未着手"}</span></span></button>`; }).join("")}</div>`).join("")}
+    <p class="muted" style="text-align:center;font-size:12px">ほかの問題 ${nQ}問・並び替えと因果の問題は出来事から自動で作られます</p>`;
+  $("#fBack").onclick = () => go("study");
+  $("#fMixO").onclick = () => fqStart(fqMix("order", 10), "並び替えミックス");
+  $("#fMixC").onclick = () => fqStart(fqMix("cause", 10), "因果・正誤ミックス");
+  document.querySelectorAll(".flowcard").forEach(b => b.onclick = () => viewFlow(b.dataset.f));
+}
+
+/* ---- one flow: timeline ---- */
+let FLOW_FOCUS = null;
+async function viewFlow(id, focus){
+  CUR_TAB = "study"; chrome("tabs"); setTab("study");
+  if (!FLOWS) { flowLoading(); await loadFlows(); }
+  const f = FLOW_BY.get(id); if (!f) return viewFlows();
+  const a = areaByName(f.area); FLOW_FOCUS = null;
+  const ph = phasesOf(f);
+  const arrow = (s, n) => { const l = (f.out.get(s.id) || []).find(x => x.to === n.id);
+    return `<div class="farrow ${l ? "k-" + l.kind : "k-none"}"><i></i>${l ? `<span><em>${FKIND[l.kind] || ""}</em>${esc(l.label)}</span>` : ""}</div>`; };
+  const far = s => { const ins = (f.into.get(s.id) || []).filter(l => f.sid.get(l.from).i !== s.i - 1); const outs = (f.out.get(s.id) || []).filter(l => f.sid.get(l.to).i !== s.i + 1);
+    return ins.length || outs.length ? `<div class="ffar">${ins.map(l => `<span class="k-${l.kind}">↑ ${esc(f.sid.get(l.from).term)}が${FKIND[l.kind] || "原因"}：${esc(l.label)}</span>`).join("")}${outs.map(l => `<span class="k-${l.kind} out">↓ ${esc(f.sid.get(l.to).term)}へ：${esc(l.label)}</span>`).join("")}</div>` : ""; };
+  let html = "";
+  ph.forEach(p => { if (p.name) html += `<div class="fphase">${esc(p.name)}</div>`;
+    p.steps.forEach(s => { html += `<div class="fstep" id="fs-${esc(s.id)}" data-s="${esc(s.id)}">
+        <div class="fdate">${esc(s.date || "")}</div>
+        <div class="fbody"><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
+          <p class="fwhat">${lk(s.what, s.term)}</p>
+          <div class="fmore">${s.why ? `<p><b>なぜ</b>${lk(s.why, s.term)}</p>` : ""}${s.result ? `<p><b>結果</b>${lk(s.result, s.term)}</p>` : ""}${s.point ? `<p class="fpt">${esc(s.point)}</p>` : ""}</div>
+          ${far(s)}</div></div>`;
+      const n = f.steps[s.i + 1]; if (n) html += arrow(s, n); }); });
+  $("#app").innerHTML = `
+    <button class="linkbtn" id="fBack" style="padding-left:0">‹ 流れ一覧</button>
+    <div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(f.field || f.area)}</span><span class="chip">${f.steps.length}の出来事</span></div>
+      <h1 style="font-size:22px;margin:6px 0 4px">${esc(f.title)}</h1><p class="muted" style="margin:0">${esc(f.lead || "")}</p></div>
+    <div class="fbtns"><button class="btn" id="fSlide">▶ スライドで見る</button><button class="btn ghost" id="fQuiz">問題を解く</button></div>
+    <div class="flegend"><span class="k-cause">原因→結果</span><span class="k-reaction">対応・反動</span><span class="k-background">背景</span><span class="k-contrast">対照</span></div>
+    <p class="muted" style="font-size:12.5px;margin:0">出来事をタップすると、つながる原因と結果が光ります。太字の語句をタップすると「何をしたか」が開きます。</p>
+    <div class="ftl" id="ftl">${html}</div>
+    ${(f.tips || []).length ? `<div class="sect"><span class="eyebrow">並び替えのコツ</span>${f.tips.map(t => `<div class="essence gpt" style="margin-top:8px">${lk(t)}</div>`).join("")}</div>` : ""}
+    <button class="btn block" id="fQuiz2" style="margin-top:6px">この流れの問題を解く</button>`;
+  $("#fBack").onclick = viewFlows;
+  $("#fSlide").onclick = () => deckOpen(f);
+  $("#fQuiz").onclick = $("#fQuiz2").onclick = () => fqStart(fqFlow(f), f.title, f.id);
+  $("#ftl").onclick = e => {
+    const t = e.target.closest(".fterm"); if (t) { openSheet("f:" + t.dataset.st); return; }
+    if (e.target.closest(".kw")) return;
+    const st = e.target.closest(".fstep"); if (st) flowFocus(f, st.dataset.s);
+  };
+  if (focus) { flowFocus(f, focus); setTimeout(() => $("#fs-" + focus)?.scrollIntoView({ block: "center" }), 50); }
+}
+function flowFocus(f, sid){
+  const box = $("#ftl"); if (!box) return;
+  const same = FLOW_FOCUS === sid; FLOW_FOCUS = same ? null : sid;
+  box.classList.toggle("focusing", !same);
+  box.querySelectorAll(".fstep").forEach(el => el.classList.remove("on", "up", "down"));
+  box.querySelectorAll(".farrow").forEach(el => el.classList.remove("lit"));
+  if (same) return;
+  const up = new Set(), down = new Set();
+  const walk = (id, dir, seen, d) => { if (d > 2) return; ((dir === "up" ? f.into.get(id) : f.out.get(id)) || []).forEach(l => { const nx = dir === "up" ? l.from : l.to; if (seen.has(nx)) return; seen.add(nx); walk(nx, dir, seen, d + 1); }); };
+  walk(sid, "up", up, 0); walk(sid, "down", down, 0);
+  box.querySelector("#fs-" + CSS.escape(sid))?.classList.add("on");
+  up.forEach(id => box.querySelector("#fs-" + CSS.escape(id))?.classList.add("up"));
+  down.forEach(id => box.querySelector("#fs-" + CSS.escape(id))?.classList.add("down"));
+  const s = f.sid.get(sid), arrows = box.querySelectorAll(".farrow");
+  if (s.i > 0 && up.has(f.steps[s.i - 1].id)) arrows[s.i - 1]?.classList.add("lit");
+  if (s.i < f.steps.length - 1 && down.has(f.steps[s.i + 1].id)) arrows[s.i]?.classList.add("lit");
+}
+
+/* ---- step sheet ---- */
+function flowSheetBody(key){
+  const [fid, sid] = key.split("#"); const f = FLOW_BY.get(fid); const s = f && f.sid.get(sid); if (!s) return null;
+  const a = areaByName(f.area), ins = f.into.get(s.id) || [], outs = f.out.get(s.id) || [];
+  const body = `<div><div class="chips"><span class="chip ac" style="--ac:${a.ac}">${esc(f.title)}</span><span class="chip">${esc(s.date || "")}</span></div><div class="term">${esc(s.term)}</div></div>
+    <div class="card"><span class="eyebrow">何をしたか</span><p style="margin:4px 0 0;font-size:15.5px">${lk(s.what, s.term)}</p></div>
+    ${s.why ? `<div class="card"><span class="eyebrow">なぜ（背景・原因）</span><p style="margin:4px 0 0">${lk(s.why, s.term)}</p></div>` : ""}
+    ${s.result ? `<div class="card"><span class="eyebrow">その結果</span><p style="margin:4px 0 0">${lk(s.result, s.term)}</p></div>` : ""}
+    ${s.point ? `<div class="essence gpt">${esc(s.point)}</div>` : ""}
+    ${ins.length || outs.length ? `<div class="sect"><span class="eyebrow">因果のつながり</span><div class="card fcon">
+      ${ins.map(l => `<button data-sact="fstep" data-k="${esc(f.id + "#" + l.from)}"><span class="k-${l.kind}">${FKIND[l.kind] || ""}</span><b>${esc(f.sid.get(l.from).term)}</b> → この出来事<small>${esc(l.label)}</small></button>`).join("")}
+      ${outs.map(l => `<button data-sact="fstep" data-k="${esc(f.id + "#" + l.to)}"><span class="k-${l.kind}">${FKIND[l.kind] || ""}</span>この出来事 → <b>${esc(f.sid.get(l.to).term)}</b><small>${esc(l.label)}</small></button>`).join("")}</div></div>` : ""}`;
+  return { body, actions: `<button class="btn block" data-sact="fopen" data-f="${esc(f.id)}" data-s="${esc(s.id)}">流れの中で見る</button>` };
+}
+function flowsForTerm(term){ if (!FLOWS) return []; const out = []; termCores(term).forEach(t => (FLOW_TERM.get(t) || []).forEach(s => { if (!out.includes(s)) out.push(s); })); return out.slice(0, 4); }
+function flowRefHTML(term){ const ss = flowsForTerm(term); return ss.length ? `<div class="sect"><span class="eyebrow">流れの中で</span>${ss.map(s => `<button class="card fref" data-sact="fstep" data-k="${esc(s.key)}"><small>${esc(s.f.title)}・${esc(s.date || "")}</small><b>${esc(s.term)}</b><span>${esc(s.what)}</span></button>`).join("")}</div>` : ""; }
+
+/* ---- animated slides ---- */
+const DK = { f: null, slides: [], si: 0, rv: 0 };
+function deckOpen(f){
+  DK.f = f; DK.si = 0; DK.rv = 0;
+  DK.slides = [{ t: "title" }].concat(phasesOf(f).map(p => ({ t: "phase", p }))).concat([{ t: "chain" }, { t: "tips" }]);
+  chrome("quiz"); document.body.classList.add("decking"); deckRender();
+}
+function deckClose(){ document.body.classList.remove("decking"); viewFlow(DK.f.id); }
+function deckRender(){
+  const f = DK.f, sl = DK.slides[DK.si], a = areaByName(f.area), N = DK.slides.length;
+  const top = `<div class="qtop"><button class="xbtn" id="dkX" aria-label="閉じる">×</button><div class="pbar"><i style="width:${(DK.si + 1) / N * 100}%"></i></div><span class="qcount">${DK.si + 1}/${N}</span></div>`;
+  let main = "";
+  if (sl.t === "title") {
+    main = `<div class="dk-title" style="--ac:${a.ac}"><span class="chip ac" style="--ac:${a.ac}">${esc(f.field || f.area)}</span><h1>${esc(f.title)}</h1><p>${esc(f.lead || "")}</p>
+      <div class="dk-flowpre">${f.steps.map((s, i) => `<span style="animation-delay:${.15 + i * .12}s"><i>${esc(s.term)}</i>${i < f.steps.length - 1 ? "<b>→</b>" : ""}</span>`).join("")}</div>
+      <p class="muted" style="margin-top:18px">タップで進む</p></div>`;
+  } else if (sl.t === "phase") {
+    const ss = sl.p.steps;
+    main = `<div class="dk-phase"><span class="eyebrow">${esc(sl.p.name || "流れ")}</span><div class="dk-stage" id="dkStage">${ss.slice(0, DK.rv).map((s, k) => deckCard(f, s, k, k === DK.rv - 1)).join("")}</div>
+      ${DK.rv < ss.length ? `<div class="dk-hint">${DK.rv ? "タップで次の出来事へ" : "タップで始める"}</div>` : ""}<svg class="dk-svg" id="dkSvg"></svg></div>`;
+  } else if (sl.t === "chain") {
+    main = `<div class="dk-chain"><span class="eyebrow">まとめ：因果のチェーン</span>${f.steps.map((s, i) => { const l = i ? (f.out.get(f.steps[i - 1].id) || []).find(x => x.to === s.id) : null;
+      return `${i ? `<div class="dk-cl k-${l ? l.kind : "none"}" style="animation-delay:${i * .18 - .09}s">${l ? esc(l.label) : ""}</div>` : ""}<div class="dk-cs" style="animation-delay:${i * .18}s"><small>${esc(s.date || "")}</small><b>${esc(s.term)}</b></div>`; }).join("")}</div>`;
+  } else {
+    main = `<div class="dk-tips"><span class="eyebrow">並び替えのコツ</span>${(f.tips || ["因果の矢印をたどって、順番を自分で説明できるか確かめよう。"]).map((t, i) => `<div class="essence gpt" style="animation-delay:${i * .2}s">${esc(t)}</div>`).join("")}
+      <button class="btn block" id="dkQuiz" style="margin-top:14px">この流れの問題を解く</button></div>`;
+  }
+  $("#app").innerHTML = top + `<div class="dk" id="dk">${main}</div>`;
+  act(`<button class="btn ghost" id="dkPrev" ${DK.si === 0 && DK.rv === 0 ? "disabled" : ""}>‹ 戻る</button><button class="btn" id="dkNext">${DK.si === N - 1 ? "閉じる" : "次へ ›"}</button>`);
+  $("#dkX").onclick = deckClose; $("#dkPrev").onclick = deckPrev; $("#dkNext").onclick = deckNext;
+  $("#dk").onclick = e => { if (e.target.closest(".kw,button,.fterm")) { const t = e.target.closest("[data-st]"); if (t) openSheet("f:" + t.dataset.st); return; } deckNext(); };
+  if ($("#dkQuiz")) $("#dkQuiz").onclick = e => { e.stopPropagation(); document.body.classList.remove("decking"); fqStart(fqFlow(f), f.title, f.id); };
+  if (sl.t === "phase") requestAnimationFrame(() => { deckFar(sl.p.steps); const last = $("#dkStage")?.lastElementChild; last && last.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+}
+function deckCard(f, s, k, fresh){
+  const prev = k ? f.steps[s.i - 1] : null;
+  const l = prev ? (f.out.get(prev.id) || []).find(x => x.to === s.id) : null;
+  const ins = (f.into.get(s.id) || []).filter(x => !prev || x.from !== prev.id);
+  return `${k ? `<div class="dk-arrow k-${l ? l.kind : "none"} ${fresh ? "fresh" : ""}"><i></i>${l ? `<span><em>${FKIND[l.kind] || ""}</em>${esc(l.label)}</span>` : ""}</div>` : (s.i > 0 ? (() => { const pl = (f.out.get(f.steps[s.i - 1].id) || []).find(x => x.to === s.id); return `<div class="dk-from ${fresh ? "fresh" : ""}">前の章：${esc(f.steps[s.i - 1].term)}${pl ? ` → ${esc(pl.label)}` : ""}</div>`; })() : "")}
+    <div class="dk-card ${fresh ? "fresh" : ""}" data-s="${esc(s.id)}"><div class="dk-date">${esc(s.date || "")}</div><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
+      <p>${esc(s.what)}</p>${s.result ? `<p class="dk-res">→ ${esc(s.result)}</p>` : ""}
+      ${ins.map(x => `<span class="dk-far k-${x.kind}">↖ ${esc(f.sid.get(x.from).term)}が${FKIND[x.kind] || "原因"}：${esc(x.label)}</span>`).join("")}</div>`;
+}
+/* curved arrows for causes that skip over steps (both ends on this slide) */
+function deckFar(ss){
+  const svg = $("#dkSvg"), stage = $("#dkStage"); if (!svg || !stage) return;
+  const box = stage.getBoundingClientRect(), shown = new Set(ss.slice(0, DK.rv).map(s => s.id)), f = DK.f;
+  svg.setAttribute("width", box.width + 40); svg.setAttribute("height", stage.scrollHeight); svg.style.top = stage.offsetTop + "px";
+  let paths = "";
+  ss.forEach(s => (f.into.get(s.id) || []).forEach(l => {
+    const from = f.sid.get(l.from); if (!shown.has(l.from) || !shown.has(s.id) || from.i === s.i - 1) return;
+    const A = stage.querySelector(`.dk-card[data-s="${CSS.escape(l.from)}"]`), B = stage.querySelector(`.dk-card[data-s="${CSS.escape(s.id)}"]`); if (!A || !B) return;
+    const ya = A.offsetTop + A.offsetHeight / 2, yb = B.offsetTop + Math.min(28, B.offsetHeight / 2), x = box.width - 4, bend = Math.min(34, 14 + (yb - ya) / 12);
+    paths += `<path class="k-${l.kind}" d="M${x} ${ya} C ${x + bend} ${ya}, ${x + bend} ${yb}, ${x + 2} ${yb}" marker-end="url(#dkm-${l.kind})"/>`;
+  }));
+  svg.innerHTML = `<defs>${Object.keys(FKIND).map(k => `<marker id="dkm-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="k-${k}"/></marker>`).join("")}</defs>${paths}`;
+}
+function deckNext(){
+  const sl = DK.slides[DK.si];
+  if (sl.t === "phase" && DK.rv < sl.p.steps.length) { DK.rv++; return deckRender(); }
+  if (DK.si >= DK.slides.length - 1) return deckClose();
+  DK.si++; DK.rv = DK.slides[DK.si].t === "phase" ? 1 : 0; deckRender();
+}
+function deckPrev(){
+  const sl = DK.slides[DK.si];
+  if (sl.t === "phase" && DK.rv > 1) { DK.rv--; return deckRender(); }
+  if (DK.si === 0) return;
+  DK.si--; const p = DK.slides[DK.si]; DK.rv = p.t === "phase" ? p.p.steps.length : 0; deckRender();
+}
+
+/* ---- questions ---- */
+const KANA = ["ア", "イ", "ウ", "エ"];
+function permutations(a){ if (a.length <= 1) return [a]; return a.flatMap((x, i) => permutations(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p))); }
+function qOrder(pool){
+  // three events, at least about a year apart so the order is unambiguous
+  for (let t = 0; t < 40; t++) {
+    const ss = shuffle(pool.slice()).slice(0, 3);
+    if (ss.length < 3) return null;
+    const ys = ss.map(s => s.sort).sort((a, b) => a - b);
+    if (ys[1] - ys[0] >= .9 && ys[2] - ys[1] >= .9) return { type: "order", ss };
+  }
+  return null;
+}
+function qWhy(f){
+  const ls = (f.links || []).filter(l => (l.kind === "cause" || l.kind === "background" || l.kind === "reaction") && f.sid.has(l.from) && f.sid.has(l.to));
+  if (!ls.length) return null;
+  const l = ls[Math.floor(Math.random() * ls.length)], A = f.sid.get(l.from), B = f.sid.get(l.to);
+  const causes = new Set((f.into.get(B.id) || []).map(x => x.from));
+  let wrong = f.steps.filter(s => s.sort > B.sort && !causes.has(s.id));          // later events can't be the cause
+  if (wrong.length < 3) wrong = wrong.concat(shuffle(FLOWS.filter(g => g !== f).flatMap(g => g.steps)).slice(0, 3 - wrong.length));
+  return { type: "why", A, B, l, opts: shuffle([A].concat(shuffle(wrong).slice(0, 3))) };
+}
+function qNext(f){
+  const cand = f.steps.filter(s => s.i < f.steps.length - 1 && (f.out.get(s.id) || []).some(l => l.to === f.steps[s.i + 1].id));
+  if (!cand.length) return null;
+  const s = cand[Math.floor(Math.random() * cand.length)], n = f.steps[s.i + 1];
+  const wrong = f.steps.filter(x => x.sort < s.sort || x.i > s.i + 2);
+  if (wrong.length < 3) return null;
+  return { type: "next", s, n, l: (f.out.get(s.id) || []).find(l => l.to === n.id), opts: shuffle([n].concat(shuffle(wrong).slice(0, 3))) };
+}
+function qHand(f, q, i){ return { type: q.type === "tf" ? "tf" : "mc", f, q, key: f.id + "#q" + i }; }
+function fqFlow(f){
+  const out = [];
+  for (let k = 0; k < 4; k++) { const q = qOrder(f.steps); if (q) out.push(q); }
+  for (let k = 0; k < 3; k++) { const q = qWhy(f); if (q && !out.some(o => o.type === "why" && o.B === q.B)) out.push(q); }
+  for (let k = 0; k < 2; k++) { const q = qNext(f); if (q && !out.some(o => o.type === "next" && o.s === q.s)) out.push(q); }
+  (f.quiz || []).forEach((q, i) => out.push(qHand(f, q, i)));
+  return shuffle(out).slice(0, 15);
+}
+function fqMix(kind, n){
+  const out = [];
+  if (kind === "order") {
+    for (let t = 0; out.length < n && t < n * 6; t++) {
+      // half from one flow, half across flows (共通テストは国内と国際の出来事を混ぜることもある)
+      const pool = t % 2 ? FLOWS[Math.floor(Math.random() * FLOWS.length)].steps : shuffle(FLOWS.flatMap(f => f.steps)).slice(0, 40);
+      const q = qOrder(pool); if (q) out.push(q);
+    }
+  } else {
+    const fs = shuffle(FLOWS.slice());
+    for (let t = 0; out.length < n && t < n * 4; t++) {
+      const f = fs[t % fs.length], r = Math.random();
+      let q = r < .35 ? qWhy(f) : r < .5 ? qNext(f) : null;
+      if (!q && (f.quiz || []).length) { const i = Math.floor(Math.random() * f.quiz.length); q = qHand(f, f.quiz[i], i); }
+      if (q) out.push(q);
+    }
+  }
+  return out;
+}
+const FQ = { items: [], pos: 0, ok: 0, title: "", fid: null, res: [] };
+function fqStart(items, title, fid){
+  items = items.filter(Boolean); if (!items.length) return;
+  Q = null; Object.assign(FQ, { items, pos: 0, ok: 0, title, fid, res: [] });
+  chrome("quiz"); fqRender();
+}
+function fqTop(){ return `<div class="qtop"><button class="xbtn" id="fqX" aria-label="終了">×</button><div class="pbar"><i style="width:${FQ.pos / FQ.items.length * 100}%"></i></div><span class="qcount">${FQ.pos + 1}/${FQ.items.length}</span></div>`; }
+function fqRender(){
+  window.scrollTo({ top: 0 });
+  const x = FQ.items[FQ.pos]; let head = "", opts = [];
+  if (x.type === "order") {
+    x.perm = permutations([0, 1, 2]); x.ans = x.perm.findIndex(p => p.map(i => x.ss[i].sort).every((v, k, a) => !k || a[k - 1] < v));
+    head = `<span class="eyebrow">並び替え</span><div class="prompt" style="font-size:16px">次のア〜ウの出来事を、古いものから順に並べたものとして正しいものはどれか。</div>
+      <div class="ford">${x.ss.map((s, i) => `<div><b>${KANA[i]}</b><span><em>${esc(s.term)}</em>${esc(s.what)}</span></div>`).join("")}</div>`;
+    opts = x.perm.map(p => p.map(i => KANA[i]).join(" → "));
+  } else if (x.type === "why") {
+    head = `<span class="eyebrow">因果</span><div class="prompt">「${esc(x.B.term)}」（${esc(x.B.date || "")}）の${x.l.kind === "background" ? "背景・前提" : x.l.kind === "reaction" ? "きっかけ（これへの対応・反動として起きた）" : "原因・きっかけ"}となった出来事はどれか。</div>`;
+    opts = x.opts.map(s => s.term); x.ans = x.opts.indexOf(x.A);
+  } else if (x.type === "next") {
+    head = `<span class="eyebrow">流れ</span><div class="prompt">「${esc(x.s.term)}」の結果として、次に起きた出来事はどれか。</div><p class="muted" style="margin:0">${esc(x.s.what)}</p>`;
+    opts = x.opts.map(s => s.term); x.ans = x.opts.indexOf(x.n);
+  } else if (x.type === "mc") {
+    head = `<span class="eyebrow">${esc(x.f.title)}</span><div class="prompt">${lk(x.q.q)}</div>`;
+    x.ord = x.ord || shuffle(x.q.choices.map((_, i) => i)); opts = x.ord.map(i => x.q.choices[i]); x.ans = x.ord.indexOf(x.q.answer);
+  } else {
+    head = `<span class="eyebrow">${esc(x.f.title)}・正誤</span><div class="prompt">${lk(x.q.q)}</div>`;
+    opts = ["正しい（○）", "誤り（×）"]; x.ans = x.q.answer ? 0 : 1;
+  }
+  $("#app").innerHTML = `${fqTop()}<div class="card">${head}</div>
+    <div class="opts ${x.type === "order" ? "ordopts" : ""}" id="fqOpts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="res" class="res"></div>`;
+  act(`<button class="btn ghost" disabled>答えを選んでください</button>`);
+  $("#fqX").onclick = fqFinish;
+  $("#fqOpts").onclick = e => { const b = e.target.closest(".opt"); if (b && !b.classList.contains("done")) fqJudge(+b.dataset.i, opts); };
+}
+function fqJudge(sel, opts){
+  const x = FQ.items[FQ.pos], ok = sel === x.ans; if (ok) FQ.ok++;
+  FQ.res[FQ.pos] = ok;
+  document.querySelectorAll("#fqOpts .opt").forEach((b, i) => { b.classList.add("done"); if (i === x.ans) b.classList.add("right"); else if (i === sel) b.classList.add("bad"); });
+  let ex = "";
+  if (x.type === "order") {
+    const ord = x.ss.slice().sort((a, b) => a.sort - b.sort);
+    x.ss.forEach(s => flowMark(s.key, ok));
+    ex = `<div class="card fans">${ord.map((s, k) => { const nx = ord[k + 1]; const l = nx && s.f === nx.f ? fqPath(s, nx) : "";
+      return `<div class="fa-s"><small>${esc(s.date || "")}</small><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>${KANA[x.ss.indexOf(s)] ? `<span class="chip">${KANA[x.ss.indexOf(s)]}</span>` : ""}</div>${nx ? `<div class="fa-a">${l || (s.f === nx.f ? "↓" : "↓（別の流れ）")}</div>` : ""}`; }).join("")}</div>`;
+  } else if (x.type === "why" || x.type === "next") {
+    const [A, B] = x.type === "why" ? [x.A, x.B] : [x.s, x.n];
+    flowMark(B.key, ok);
+    ex = `<div class="card fans"><div class="fa-s"><small>${esc(A.date || "")}</small><button class="fterm" data-st="${esc(A.key)}">${esc(A.term)}</button></div>
+      <div class="fa-a k-${x.l ? x.l.kind : "cause"}">↓ ${x.l ? esc(x.l.label) : ""}</div>
+      <div class="fa-s"><small>${esc(B.date || "")}</small><button class="fterm" data-st="${esc(B.key)}">${esc(B.term)}</button></div>
+      <p class="explain" style="margin:8px 0 0">${lk(B.why || B.what, B.term)}</p></div>`;
+  } else {
+    flowMark(x.key, ok);
+    ex = `<div class="explain">${lk(x.q.explain || "", "")}</div>`;
+  }
+  $("#res").innerHTML = `<div class="verdict ${ok ? "ok" : "ng"}">${ok ? "正解" : "不正解"}<small>正解：${esc(opts[x.ans])}</small></div>${ex}`;
+  $("#res").onclick = e => { const t = e.target.closest(".fterm"); if (t) openSheet("f:" + t.dataset.st); };
+  save();
+  act(`<button class="btn" id="fqNext">${FQ.pos + 1 < FQ.items.length ? "次へ" : "結果を見る"}</button>`);
+  $("#fqNext").onclick = () => { FQ.pos++; FQ.pos < FQ.items.length ? fqRender() : fqFinish(); };
+}
+/* describe how a → b are connected (direct link, or a short chain through the steps between) */
+function fqPath(a, b){
+  const f = a.f, d = (f.out.get(a.id) || []).find(l => l.to === b.id);
+  if (d) return `<span class="k-${d.kind}">↓ ${esc(d.label)}</span>`;
+  const mid = f.steps.slice(a.i + 1, b.i);
+  return mid.length && mid.length <= 4 ? `<span class="k-none">↓ ${mid.map(s => esc(s.term)).join(" → ")} → </span>` : "↓";
+}
+function fqFinish(){
+  const n = FQ.res.filter(v => v !== undefined).length;
+  if (!n) { return FQ.fid ? viewFlow(FQ.fid) : viewFlows(); }
+  chrome("quiz");
+  const bad = FQ.items.map((x, i) => [x, FQ.res[i]]).filter(([, ok]) => ok === false).map(([x]) => x);
+  const steps = [...new Set(bad.flatMap(x => x.type === "order" ? x.ss : x.type === "why" ? [x.B, x.A] : x.type === "next" ? [x.s, x.n] : []))];
+  $("#app").innerHTML = `<div class="hero" style="text-align:center;align-items:center"><span class="eyebrow">${esc(FQ.title)}</span><div class="big">${FQ.ok}<small>/ ${n}問</small></div><p>${FQ.ok === n ? "因果のつながりがしっかり入っています。" : "間違えた出来事を、流れの中でもう一度見ておきましょう。"}</p></div>
+    ${steps.length ? `<div class="sect"><span class="eyebrow">見直す出来事</span>${steps.map(s => `<button class="card fref" data-k="${esc(s.key)}"><small>${esc(s.f.title)}・${esc(s.date || "")}</small><b>${esc(s.term)}</b><span>${esc(s.what)}</span></button>`).join("")}</div>` : ""}`;
+  document.querySelectorAll(".fref[data-k]").forEach(b => b.onclick = () => openSheet("f:" + b.dataset.k));
+  act(`<button class="btn ghost" id="fqBack">${FQ.fid ? "流れに戻る" : "流れ一覧へ"}</button><button class="btn" id="fqAgain">もう一度</button>`);
+  $("#fqBack").onclick = () => FQ.fid ? viewFlow(FQ.fid) : viewFlows();
+  $("#fqAgain").onclick = () => { const f = FQ.fid && FLOW_BY.get(FQ.fid); fqStart(f ? fqFlow(f) : fqMix(FQ.title.startsWith("並び替え") ? "order" : "cause", 10), FQ.title, FQ.fid); };
+}
+
 /* ================= battle: friends (Supabase RPC + polling) and CPU (local) ================= */
 const BT = { mode: null, me: null, s: null, items: [], idx: 0, t0: 0, mine: [], phase: "", timer: null, cpuT: [], sendq: [], sending: false, round: 0, view: "", startAt: 0, KEY: "seikei-battle" };
 /* CPU strength by 偏差値 (35–80): accuracy and answer speed both scale with it */
@@ -1627,7 +2061,7 @@ function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.ad
   else go("home");
   hideSplash();
   const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
-  idle(() => { if (!LINK) buildLinks(); idle(() => { if (!SIDX) buildIndex(); }); });
+  idle(() => { if (!LINK) buildLinks(); idle(() => { if (!SIDX) buildIndex(); idle(() => loadFlows()); }); });
 })();
 </script>
 </body>

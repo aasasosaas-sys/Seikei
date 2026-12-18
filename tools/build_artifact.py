@@ -26,4 +26,5 @@ json.dump({"questions": qs, "confusables": cf, "glossary": gl}, open(os.path.joi
 import shutil
 wd = os.path.join(out, 'why'); shutil.rmtree(wd, ignore_errors=True)
 shutil.copytree(os.path.join(ROOT, 'app/why'), wd)
+shutil.copy(os.path.join(ROOT, 'app/flows.json'), os.path.join(out, 'flows.json'))
 print('ok')
