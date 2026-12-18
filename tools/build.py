@@ -118,9 +118,20 @@ for f in sorted(glob.glob(os.path.join(ROOT, "flows", "fl_*.json"))):
             else: errs.append(f"{fid}: bad quiz {str(q)[:60]}")
         fl["quiz"] = q2
         fids.add(fid); flows.append(fl)
+# cross-flow causal links (flows/cross.json): stored on the source flow as "x"
+_xp = os.path.join(ROOT, "flows", "cross.json"); nx = 0
+if os.path.exists(_xp):
+    _steps = {(fl["id"], st["id"]) for fl in flows for st in fl["steps"]}; _byid = {fl["id"]: fl for fl in flows}; _seen = set()
+    for l in json.load(open(_xp, encoding="utf-8")):
+        a, b = l.get("from", "").split("#", 1) + [""], l.get("to", "").split("#", 1) + [""]
+        k = (l.get("from"), l.get("to"))
+        if (a[0], a[1]) not in _steps or (b[0], b[1]) not in _steps or a[0] == b[0] or k in _seen or l.get("kind") not in ("cause", "reaction", "background", "contrast"):
+            print("skip cross", l); continue
+        _seen.add(k); nx += 1
+        _byid[a[0]].setdefault("x", []).append({"from": a[1], "to": l["to"], "kind": l["kind"], "label": l.get("label", "")})
 with open(os.path.join(ROOT, "app", "flows.json"), "w", encoding="utf-8") as fp:
     json.dump(flows, fp, ensure_ascii=False, separators=(",", ":"))
-print(f"flows={len(flows)} steps={sum(len(x['steps']) for x in flows)} fquiz={sum(len(x['quiz']) for x in flows)} -> app/flows.json")
+print(f"flows={len(flows)} steps={sum(len(x['steps']) for x in flows)} fquiz={sum(len(x['quiz']) for x in flows)} cross={nx} -> app/flows.json")
 out = os.path.join(ROOT, "app", "data.js")
 with open(out, "w", encoding="utf-8") as fp:
     fp.write("window.QUESTIONS=" + json.dumps(cards, ensure_ascii=False, separators=(",", ":")) + ";\n")

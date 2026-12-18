@@ -1,0 +1,956 @@
+[
+ {
+  "from": "fl-social-contract#s6",
+  "to": "fl-civil-revolution-rights#s10",
+  "kind": "background",
+  "label": "ロックの抵抗権が独立の根拠に"
+ },
+ {
+  "from": "fl-social-contract#s7",
+  "to": "fl-civil-revolution-rights#s11",
+  "kind": "background",
+  "label": "三権分立を憲法で制度化"
+ },
+ {
+  "from": "fl-social-contract#s8",
+  "to": "fl-civil-revolution-rights#s12",
+  "kind": "background",
+  "label": "人民主権の思想が人権宣言へ"
+ },
+ {
+  "from": "fl-civil-revolution-rights#s5",
+  "to": "fl-social-contract#s6",
+  "kind": "background",
+  "label": "名誉革命を理論的に正当化"
+ },
+ {
+  "from": "fl-civil-revolution-rights#s3",
+  "to": "fl-social-contract#s4",
+  "kind": "background",
+  "label": "内戦の混乱が強い主権論を生む"
+ },
+ {
+  "from": "fl-social-contract#s1",
+  "to": "fl-civil-revolution-rights#s2",
+  "kind": "background",
+  "label": "専制的な王権に議会が抵抗"
+ },
+ {
+  "from": "fl-civil-revolution-rights#s13",
+  "to": "fl-intl-human-rights#s4",
+  "kind": "background",
+  "label": "社会権の保障が国際基準へ"
+ },
+ {
+  "from": "fl-civil-revolution-rights#s12",
+  "to": "fl-intl-human-rights#s4",
+  "kind": "background",
+  "label": "自由権の宣言が国際人権の源流に"
+ },
+ {
+  "from": "fl-civil-revolution-rights#s13",
+  "to": "fl-social-security#s6",
+  "kind": "background",
+  "label": "生存権規定の先例となる"
+ },
+ {
+  "from": "fl-social-contract#s15",
+  "to": "fl-north-south#s11",
+  "kind": "background",
+  "label": "所得以外の豊かさで開発を測る"
+ },
+ {
+  "from": "fl-meiji-constitution#s5",
+  "to": "fl-election-suffrage#s1",
+  "kind": "background",
+  "label": "同じ日に憲法と選挙法を公布"
+ },
+ {
+  "from": "fl-meiji-constitution#s10",
+  "to": "fl-election-suffrage#s3",
+  "kind": "cause",
+  "label": "原内閣が納税資格を3円に下げる"
+ },
+ {
+  "from": "fl-meiji-constitution#s9",
+  "to": "fl-election-suffrage#s5",
+  "kind": "background",
+  "label": "民本主義が普選運動を後押し"
+ },
+ {
+  "from": "fl-meiji-constitution#s11",
+  "to": "fl-election-suffrage#s5",
+  "kind": "background",
+  "label": "普選と抱き合わせで社会運動を規制"
+ },
+ {
+  "from": "fl-meiji-constitution#s14",
+  "to": "fl-agri-policy#s1",
+  "kind": "background",
+  "label": "戦時統制で食糧を国が管理"
+ },
+ {
+  "from": "fl-meiji-constitution#s5",
+  "to": "fl-postwar-constitution#s10",
+  "kind": "background",
+  "label": "帝国憲法の改正手続で成立"
+ },
+ {
+  "from": "fl-postwar-constitution#s1",
+  "to": "fl-postwar-growth#s1",
+  "kind": "cause",
+  "label": "占領下の経済民主化で財閥解体"
+ },
+ {
+  "from": "fl-postwar-constitution#s1",
+  "to": "fl-agri-policy#s2",
+  "kind": "cause",
+  "label": "GHQの民主化で寄生地主制を解体"
+ },
+ {
+  "from": "fl-postwar-constitution#s1",
+  "to": "fl-labor-law#s1",
+  "kind": "cause",
+  "label": "民主化指令で労働組合を保障"
+ },
+ {
+  "from": "fl-postwar-constitution#s3",
+  "to": "fl-election-suffrage#s7",
+  "kind": "background",
+  "label": "同じ出来事：選挙権拡大の面から"
+ },
+ {
+  "from": "fl-postwar-constitution#s11",
+  "to": "fl-local-autonomy#s3",
+  "kind": "background",
+  "label": "同じ出来事：地方自治の面から"
+ },
+ {
+  "from": "fl-postwar-constitution#s11",
+  "to": "fl-social-security#s6",
+  "kind": "background",
+  "label": "同じ出来事：生存権の面から"
+ },
+ {
+  "from": "fl-postwar-constitution#s11",
+  "to": "fl-labor-law#s3",
+  "kind": "background",
+  "label": "27条の勤労条件法定を具体化"
+ },
+ {
+  "from": "fl-postwar-constitution#s11",
+  "to": "fl-fiscal-bonds#s1",
+  "kind": "background",
+  "label": "憲法の財政民主主義を具体化"
+ },
+ {
+  "from": "fl-postwar-constitution#s12",
+  "to": "fl-local-autonomy#s5",
+  "kind": "background",
+  "label": "地方自治の確立で中央集権を解体"
+ },
+ {
+  "from": "fl-postwar-constitution#s13",
+  "to": "fl-election-suffrage#s15",
+  "kind": "cause",
+  "label": "国民投票の18歳に選挙権もそろえる"
+ },
+ {
+  "from": "fl-election-suffrage#s15",
+  "to": "fl-consumer-policy#s15",
+  "kind": "cause",
+  "label": "18歳選挙権に合わせ成年年齢を下げる"
+ },
+ {
+  "from": "fl-coldwar-start#s10",
+  "to": "fl-security-coldwar#s2",
+  "kind": "cause",
+  "label": "在日米軍の出動で警察予備隊創設"
+ },
+ {
+  "from": "fl-coldwar-start#s10",
+  "to": "fl-postwar-growth#s9",
+  "kind": "cause",
+  "label": "特需で景気が回復"
+ },
+ {
+  "from": "fl-coldwar-start#s10",
+  "to": "fl-japan-postwar-diplomacy#s3",
+  "kind": "background",
+  "label": "冷戦激化で講和を急ぐ"
+ },
+ {
+  "from": "fl-japan-postwar-diplomacy#s3",
+  "to": "fl-security-coldwar#s3",
+  "kind": "background",
+  "label": "講和と同日に旧安保条約を締結"
+ },
+ {
+  "from": "fl-security-coldwar#s8",
+  "to": "fl-japan-postwar-diplomacy#s8",
+  "kind": "background",
+  "label": "同じ出来事：外交の面から"
+ },
+ {
+  "from": "fl-security-coldwar#s8",
+  "to": "fl-postwar-party-politics#s3",
+  "kind": "cause",
+  "label": "安保改定に反対運動が高揚"
+ },
+ {
+  "from": "fl-postwar-party-politics#s3",
+  "to": "fl-postwar-growth#s12",
+  "kind": "reaction",
+  "label": "政治対立から経済重視の政治へ"
+ },
+ {
+  "from": "fl-japan-postwar-diplomacy#s11",
+  "to": "fl-security-coldwar#s11",
+  "kind": "background",
+  "label": "同じ出来事：安全保障の面から"
+ },
+ {
+  "from": "fl-japan-postwar-diplomacy#s4",
+  "to": "fl-security-coldwar#s4",
+  "kind": "background",
+  "label": "独立回復後に保安隊へ改組"
+ },
+ {
+  "from": "fl-coldwar-end#s3",
+  "to": "fl-japan-postwar-diplomacy#s12",
+  "kind": "cause",
+  "label": "米中接近を受け日中国交正常化"
+ },
+ {
+  "from": "fl-coldwar-start#s3",
+  "to": "fl-eu-integration#s1",
+  "kind": "background",
+  "label": "米援助の受け皿で欧州協力が進む"
+ },
+ {
+  "from": "fl-coldwar-start#s2",
+  "to": "fl-postwar-growth#s5",
+  "kind": "background",
+  "label": "冷戦で占領政策が経済復興重視へ"
+ },
+ {
+  "from": "fl-coldwar-start#s8",
+  "to": "fl-coldwar-end#s13",
+  "kind": "contrast",
+  "label": "分断された国家が再び統一"
+ },
+ {
+  "from": "fl-coldwar-start#s14",
+  "to": "fl-coldwar-end#s11",
+  "kind": "contrast",
+  "label": "冷戦の象徴が崩れる"
+ },
+ {
+  "from": "fl-coldwar-start#s11",
+  "to": "fl-coldwar-end#s14",
+  "kind": "contrast",
+  "label": "東側の軍事同盟が解体される"
+ },
+ {
+  "from": "fl-coldwar-start#s15",
+  "to": "fl-nuclear-disarmament#s6",
+  "kind": "cause",
+  "label": "核戦争の危機から核実験を制限"
+ },
+ {
+  "from": "fl-nuclear-disarmament#s1",
+  "to": "fl-japan-postwar-diplomacy#s1",
+  "kind": "background",
+  "label": "原爆投下を経て降伏を決断"
+ },
+ {
+  "from": "fl-coldwar-end#s9",
+  "to": "fl-nuclear-disarmament#s10",
+  "kind": "cause",
+  "label": "新思考外交で核軍縮が進展"
+ },
+ {
+  "from": "fl-coldwar-end#s12",
+  "to": "fl-nuclear-disarmament#s11",
+  "kind": "background",
+  "label": "冷戦終結で戦略核の削減へ"
+ },
+ {
+  "from": "fl-coldwar-end#s1",
+  "to": "fl-intl-monetary#s10",
+  "kind": "background",
+  "label": "戦費でドルが流出しドル危機に"
+ },
+ {
+  "from": "fl-coldwar-end#s13",
+  "to": "fl-eu-integration#s10",
+  "kind": "background",
+  "label": "冷戦終結で欧州統合が加速"
+ },
+ {
+  "from": "fl-coldwar-end#s15",
+  "to": "fl-eu-integration#s12",
+  "kind": "background",
+  "label": "旧東側諸国がEUに加盟"
+ },
+ {
+  "from": "fl-coldwar-end#s15",
+  "to": "fl-postcoldwar-conflicts#s3",
+  "kind": "background",
+  "label": "冷戦終結後に民族紛争が多発"
+ },
+ {
+  "from": "fl-coldwar-end#s12",
+  "to": "fl-postcoldwar-conflicts#s2",
+  "kind": "background",
+  "label": "米ソ協調で安保理が機能"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s2",
+  "to": "fl-security-postcoldwar#s2",
+  "kind": "cause",
+  "label": "資金協力が批判され人的貢献へ"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s7",
+  "to": "fl-security-postcoldwar#s7",
+  "kind": "cause",
+  "label": "テロを受け自衛隊を後方支援に派遣"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s9",
+  "to": "fl-security-postcoldwar#s9",
+  "kind": "cause",
+  "label": "イラク復興に自衛隊を派遣"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s3",
+  "to": "fl-human-rights-treaties#s11",
+  "kind": "cause",
+  "label": "民族浄化を裁く法廷を設置"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s5",
+  "to": "fl-human-rights-treaties#s13",
+  "kind": "background",
+  "label": "大量虐殺を裁く常設法廷へ"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s14",
+  "to": "fl-security-postcoldwar#s15",
+  "kind": "background",
+  "label": "安保環境の悪化で防衛力強化"
+ },
+ {
+  "from": "fl-postcoldwar-conflicts#s14",
+  "to": "fl-japan-2000s#s14",
+  "kind": "cause",
+  "label": "エネルギー・穀物価格が高騰"
+ },
+ {
+  "from": "fl-coldwar-end#s15",
+  "to": "fl-security-postcoldwar#s4",
+  "kind": "background",
+  "label": "冷戦後の日米安保を再定義"
+ },
+ {
+  "from": "fl-security-coldwar#s14",
+  "to": "fl-security-postcoldwar#s5",
+  "kind": "background",
+  "label": "旧指針を冷戦後向けに見直し"
+ },
+ {
+  "from": "fl-security-coldwar#s9",
+  "to": "fl-security-postcoldwar#s12",
+  "kind": "reaction",
+  "label": "武器輸出三原則に代わる新原則"
+ },
+ {
+  "from": "fl-admin-reform#s5",
+  "to": "fl-info-privacy-rights#s6",
+  "kind": "background",
+  "label": "行政の透明化を進める流れ"
+ },
+ {
+  "from": "fl-social-security#s15",
+  "to": "fl-info-privacy-rights#s11",
+  "kind": "background",
+  "label": "社会保障と税の番号制度を導入"
+ },
+ {
+  "from": "fl-info-privacy-rights#s16",
+  "to": "fl-admin-reform#s16",
+  "kind": "cause",
+  "label": "関連法に基づきデジタル庁発足"
+ },
+ {
+  "from": "fl-unconstitutional-rulings-1#s4",
+  "to": "fl-election-suffrage#s11",
+  "kind": "background",
+  "label": "同じ出来事：選挙制度の面から"
+ },
+ {
+  "from": "fl-election-suffrage#s10",
+  "to": "fl-unconstitutional-rulings-2#s1",
+  "kind": "background",
+  "label": "公選法の在外選挙制限が争点に"
+ },
+ {
+  "from": "fl-intl-human-rights#s13",
+  "to": "fl-unconstitutional-rulings-2#s5",
+  "kind": "background",
+  "label": "出生による差別禁止の国際基準"
+ },
+ {
+  "from": "fl-postwar-party-politics#s5",
+  "to": "fl-election-suffrage#s12",
+  "kind": "cause",
+  "label": "政治腐敗で政治改革が課題に"
+ },
+ {
+  "from": "fl-postwar-party-politics#s8",
+  "to": "fl-election-suffrage#s12",
+  "kind": "cause",
+  "label": "細川内閣が政治改革を実現"
+ },
+ {
+  "from": "fl-tax-history#s6",
+  "to": "fl-postwar-party-politics#s6",
+  "kind": "cause",
+  "label": "消費税導入への反発で敗北"
+ },
+ {
+  "from": "fl-postwar-party-politics#s12",
+  "to": "fl-japan-2000s#s2",
+  "kind": "background",
+  "label": "同じ出来事：経済政策の面から"
+ },
+ {
+  "from": "fl-admin-reform#s9",
+  "to": "fl-japan-2000s#s4",
+  "kind": "cause",
+  "label": "不良債権処理を加速"
+ },
+ {
+  "from": "fl-admin-reform#s10",
+  "to": "fl-japan-2000s#s5",
+  "kind": "cause",
+  "label": "総選挙の圧勝で法案が成立"
+ },
+ {
+  "from": "fl-postwar-party-politics#s14",
+  "to": "fl-admin-reform#s14",
+  "kind": "cause",
+  "label": "民主党政権が予算の無駄を点検"
+ },
+ {
+  "from": "fl-postwar-party-politics#s16",
+  "to": "fl-japan-2000s#s8",
+  "kind": "cause",
+  "label": "第2次安倍内閣の経済政策"
+ },
+ {
+  "from": "fl-postwar-party-politics#s9",
+  "to": "fl-tax-history#s7",
+  "kind": "background",
+  "label": "村山内閣が5％への引上げ決定"
+ },
+ {
+  "from": "fl-oilshock-stable#s5",
+  "to": "fl-fiscal-bonds#s6",
+  "kind": "cause",
+  "label": "税収不足で特例国債を発行"
+ },
+ {
+  "from": "fl-fiscal-bonds#s6",
+  "to": "fl-admin-reform#s2",
+  "kind": "cause",
+  "label": "財政赤字が行政改革の動機に"
+ },
+ {
+  "from": "fl-econ-thought#s14",
+  "to": "fl-admin-reform#s3",
+  "kind": "background",
+  "label": "新自由主義的な民営化の流れ"
+ },
+ {
+  "from": "fl-admin-reform#s8",
+  "to": "fl-pollution-env-policy#s14",
+  "kind": "cause",
+  "label": "省庁再編で環境庁が環境省に"
+ },
+ {
+  "from": "fl-admin-reform#s9",
+  "to": "fl-local-autonomy#s11",
+  "kind": "cause",
+  "label": "「地方にできることは地方に」"
+ },
+ {
+  "from": "fl-tax-history#s2",
+  "to": "fl-local-autonomy#s6",
+  "kind": "background",
+  "label": "シャウプ勧告の平衡交付金が前身"
+ },
+ {
+  "from": "fl-pollution-env-policy#s2",
+  "to": "fl-local-autonomy#s7",
+  "kind": "background",
+  "label": "公害など成長のひずみが背景"
+ },
+ {
+  "from": "fl-local-autonomy#s7",
+  "to": "fl-social-security#s9",
+  "kind": "background",
+  "label": "自治体の無料化が国に波及"
+ },
+ {
+  "from": "fl-postwar-growth#s5",
+  "to": "fl-fiscal-bonds#s2",
+  "kind": "cause",
+  "label": "9原則の実施へ超均衡予算"
+ },
+ {
+  "from": "fl-bubble-deflation#s5",
+  "to": "fl-fiscal-bonds#s8",
+  "kind": "background",
+  "label": "バブルの税収増で脱却"
+ },
+ {
+  "from": "fl-bubble-deflation#s7",
+  "to": "fl-fiscal-bonds#s9",
+  "kind": "cause",
+  "label": "不況による税収減で再発行"
+ },
+ {
+  "from": "fl-bubble-deflation#s11",
+  "to": "fl-fiscal-bonds#s11",
+  "kind": "cause",
+  "label": "金融危機で景気対策を優先"
+ },
+ {
+  "from": "fl-tax-history#s8",
+  "to": "fl-bubble-deflation#s11",
+  "kind": "background",
+  "label": "増税後に景気が後退"
+ },
+ {
+  "from": "fl-financial-crises#s6",
+  "to": "fl-bubble-deflation#s11",
+  "kind": "background",
+  "label": "アジア危機も重なり景気悪化"
+ },
+ {
+  "from": "fl-admin-reform#s9",
+  "to": "fl-fiscal-bonds#s12",
+  "kind": "cause",
+  "label": "構造改革でPB黒字化を目標に"
+ },
+ {
+  "from": "fl-financial-crises#s12",
+  "to": "fl-fiscal-bonds#s13",
+  "kind": "cause",
+  "label": "景気悪化で税収減・経済対策"
+ },
+ {
+  "from": "fl-tax-history#s12",
+  "to": "fl-fiscal-bonds#s14",
+  "kind": "background",
+  "label": "増税延期で財源が不足"
+ },
+ {
+  "from": "fl-japan-2000s#s13",
+  "to": "fl-fiscal-bonds#s15",
+  "kind": "cause",
+  "label": "コロナ対策で巨額の財政出動"
+ },
+ {
+  "from": "fl-fiscal-bonds#s2",
+  "to": "fl-tax-history#s1",
+  "kind": "background",
+  "label": "ドッジ・ラインと一体の税制改革"
+ },
+ {
+  "from": "fl-tax-history#s9",
+  "to": "fl-social-security#s15",
+  "kind": "background",
+  "label": "同じ出来事：社会保障の財源から"
+ },
+ {
+  "from": "fl-fiscal-bonds#s6",
+  "to": "fl-tax-history#s3",
+  "kind": "cause",
+  "label": "赤字解消へ新税を構想"
+ },
+ {
+  "from": "fl-postwar-growth#s15",
+  "to": "fl-social-security#s9",
+  "kind": "background",
+  "label": "成長による税収増で福祉拡充"
+ },
+ {
+  "from": "fl-fiscal-bonds#s7",
+  "to": "fl-social-security#s10",
+  "kind": "background",
+  "label": "財政再建で老人医療に自己負担"
+ },
+ {
+  "from": "fl-econ-thought#s10",
+  "to": "fl-social-security#s3",
+  "kind": "cause",
+  "label": "ニューディールの一環で制定"
+ },
+ {
+  "from": "fl-intl-human-rights#s9",
+  "to": "fl-labor-law#s6",
+  "kind": "cause",
+  "label": "条約批准に向け国内法を整備"
+ },
+ {
+  "from": "fl-financial-crises#s12",
+  "to": "fl-labor-law#s13",
+  "kind": "cause",
+  "label": "世界不況で派遣契約を打ち切り"
+ },
+ {
+  "from": "fl-econ-thought#s9",
+  "to": "fl-intl-monetary#s3",
+  "kind": "cause",
+  "label": "恐慌で金本位制が崩壊"
+ },
+ {
+  "from": "fl-econ-thought#s9",
+  "to": "fl-gatt-wto#s1",
+  "kind": "reaction",
+  "label": "恐慌下で米国が高関税"
+ },
+ {
+  "from": "fl-intl-monetary#s4",
+  "to": "fl-gatt-wto#s3",
+  "kind": "reaction",
+  "label": "ブロック経済の反省から自由貿易"
+ },
+ {
+  "from": "fl-intl-monetary#s4",
+  "to": "fl-league-to-un#s11",
+  "kind": "background",
+  "label": "経済の対立が大戦の一因に"
+ },
+ {
+  "from": "fl-econ-thought#s11",
+  "to": "fl-intl-monetary#s5",
+  "kind": "background",
+  "label": "ケインズも協定作りに参加"
+ },
+ {
+  "from": "fl-econ-thought#s4",
+  "to": "fl-gatt-wto#s3",
+  "kind": "background",
+  "label": "比較生産費説が自由貿易の根拠"
+ },
+ {
+  "from": "fl-league-to-un#s12",
+  "to": "fl-intl-human-rights#s2",
+  "kind": "background",
+  "label": "同じ出来事：人権の面から"
+ },
+ {
+  "from": "fl-league-to-un#s11",
+  "to": "fl-human-rights-treaties#s1",
+  "kind": "reaction",
+  "label": "戦争犯罪を国際法廷で裁く"
+ },
+ {
+  "from": "fl-human-rights-treaties#s3",
+  "to": "fl-intl-human-rights#s7",
+  "kind": "cause",
+  "label": "宣言に法的拘束力をもたせる"
+ },
+ {
+  "from": "fl-league-to-un#s3",
+  "to": "fl-civil-revolution-rights#s13",
+  "kind": "background",
+  "label": "敗戦後のドイツで制定"
+ },
+ {
+  "from": "fl-league-to-un#s3",
+  "to": "fl-econ-thought#s8",
+  "kind": "background",
+  "label": "大戦中に革命が起こる"
+ },
+ {
+  "from": "fl-league-to-un#s16",
+  "to": "fl-japan-postwar-diplomacy#s6",
+  "kind": "background",
+  "label": "戦後11年で国連に加盟"
+ },
+ {
+  "from": "fl-league-to-un#s11",
+  "to": "fl-eu-integration#s2",
+  "kind": "background",
+  "label": "独仏の戦争再発を防ぐ"
+ },
+ {
+  "from": "fl-postwar-growth#s6",
+  "to": "fl-intl-monetary#s7",
+  "kind": "cause",
+  "label": "ドッジ・ラインで単一レート設定"
+ },
+ {
+  "from": "fl-intl-monetary#s6",
+  "to": "fl-postwar-growth#s13",
+  "kind": "background",
+  "label": "IMF加盟国として為替制限撤廃"
+ },
+ {
+  "from": "fl-north-south#s2",
+  "to": "fl-postwar-growth#s14",
+  "kind": "background",
+  "label": "先進国の枠組みに日本も加盟"
+ },
+ {
+  "from": "fl-intl-monetary#s10",
+  "to": "fl-oilshock-stable#s1",
+  "kind": "background",
+  "label": "同じ出来事：日本経済の面から"
+ },
+ {
+  "from": "fl-intl-monetary#s14",
+  "to": "fl-bubble-deflation#s1",
+  "kind": "background",
+  "label": "同じ出来事：日本経済の面から"
+ },
+ {
+  "from": "fl-oilshock-stable#s10",
+  "to": "fl-japan-us-trade#s5",
+  "kind": "background",
+  "label": "燃費の良い日本車の輸出が急増"
+ },
+ {
+  "from": "fl-japan-us-trade#s6",
+  "to": "fl-bubble-deflation#s2",
+  "kind": "reaction",
+  "label": "黒字是正へ内需拡大を提言"
+ },
+ {
+  "from": "fl-boj-policy#s2",
+  "to": "fl-bubble-deflation#s7",
+  "kind": "cause",
+  "label": "金融引締めで地価・株価が下落"
+ },
+ {
+  "from": "fl-finance-reform#s7",
+  "to": "fl-boj-policy#s5",
+  "kind": "background",
+  "label": "金融改革で日銀の独立性を強化"
+ },
+ {
+  "from": "fl-bubble-deflation#s14",
+  "to": "fl-boj-policy#s8",
+  "kind": "cause",
+  "label": "デフレ対策で量的緩和へ"
+ },
+ {
+  "from": "fl-japan-2000s#s8",
+  "to": "fl-boj-policy#s12",
+  "kind": "cause",
+  "label": "大胆な金融緩和を第一の矢に"
+ },
+ {
+  "from": "fl-japan-2000s#s14",
+  "to": "fl-boj-policy#s16",
+  "kind": "background",
+  "label": "物価上昇で金融政策を正常化"
+ },
+ {
+  "from": "fl-japan-2000s#s3",
+  "to": "fl-boj-policy#s9",
+  "kind": "background",
+  "label": "景気回復で量的緩和を解除"
+ },
+ {
+  "from": "fl-bubble-deflation#s11",
+  "to": "fl-boj-policy#s6",
+  "kind": "background",
+  "label": "金融危機と不況で金利をゼロに"
+ },
+ {
+  "from": "fl-finance-reform#s4",
+  "to": "fl-boj-policy#s4",
+  "kind": "background",
+  "label": "米国の要求で金利自由化へ"
+ },
+ {
+  "from": "fl-fiscal-bonds#s6",
+  "to": "fl-boj-policy#s4",
+  "kind": "background",
+  "label": "国債大量発行が金利自由化を促す"
+ },
+ {
+  "from": "fl-financial-crises#s12",
+  "to": "fl-finance-reform#s16",
+  "kind": "reaction",
+  "label": "危機の反省で銀行規制を強化"
+ },
+ {
+  "from": "fl-oilshock-stable#s5",
+  "to": "fl-industry-sme#s5",
+  "kind": "cause",
+  "label": "省エネ・知識集約型産業へ転換"
+ },
+ {
+  "from": "fl-financial-crises#s2",
+  "to": "fl-north-south#s7",
+  "kind": "cause",
+  "label": "米高金利で途上国の返済が困難に"
+ },
+ {
+  "from": "fl-financial-crises#s6",
+  "to": "fl-asia-pacific-integration#s6",
+  "kind": "cause",
+  "label": "通貨危機を機に東アジア協力"
+ },
+ {
+  "from": "fl-eu-integration#s11",
+  "to": "fl-financial-crises#s14",
+  "kind": "background",
+  "label": "共通通貨で為替調整ができない"
+ },
+ {
+  "from": "fl-intl-monetary#s12",
+  "to": "fl-eu-integration#s7",
+  "kind": "background",
+  "label": "通貨変動を抑える欧州の仕組み"
+ },
+ {
+  "from": "fl-gatt-wto#s10",
+  "to": "fl-agri-policy#s8",
+  "kind": "cause",
+  "label": "コメ部分開放で食管制度が終わる"
+ },
+ {
+  "from": "fl-gatt-wto#s11",
+  "to": "fl-agri-policy#s9",
+  "kind": "background",
+  "label": "WTO協定のもと関税化へ"
+ },
+ {
+  "from": "fl-asia-pacific-integration#s13",
+  "to": "fl-agri-policy#s14",
+  "kind": "background",
+  "label": "同じ出来事：農業への影響の面から"
+ },
+ {
+  "from": "fl-gatt-wto#s14",
+  "to": "fl-asia-pacific-integration#s11",
+  "kind": "background",
+  "label": "多国間交渉の停滞でFTA・EPAへ"
+ },
+ {
+  "from": "fl-japan-us-trade#s8",
+  "to": "fl-agri-policy#s6",
+  "kind": "cause",
+  "label": "日米合意で輸入自由化を実施"
+ },
+ {
+  "from": "fl-postwar-growth#s12",
+  "to": "fl-agri-policy#s4",
+  "kind": "background",
+  "label": "農業と工業の所得格差是正"
+ },
+ {
+  "from": "fl-japan-us-trade#s11",
+  "to": "fl-industry-sme#s11",
+  "kind": "cause",
+  "label": "米国の要求で大店法を廃止"
+ },
+ {
+  "from": "fl-industry-sme#s6",
+  "to": "fl-japan-us-trade#s10",
+  "kind": "background",
+  "label": "大店法が非関税障壁と批判"
+ },
+ {
+  "from": "fl-postwar-growth#s10",
+  "to": "fl-industry-sme#s1",
+  "kind": "background",
+  "label": "好況の陰で企業間格差"
+ },
+ {
+  "from": "fl-postwar-growth#s12",
+  "to": "fl-industry-sme#s2",
+  "kind": "background",
+  "label": "地域間の格差是正をめざす"
+ },
+ {
+  "from": "fl-postwar-growth#s15",
+  "to": "fl-pollution-env-policy#s5",
+  "kind": "background",
+  "label": "高度成長のひずみが深刻化"
+ },
+ {
+  "from": "fl-global-env#s10",
+  "to": "fl-pollution-env-policy#s11",
+  "kind": "cause",
+  "label": "地球環境問題に国内法で対応"
+ },
+ {
+  "from": "fl-pollution-env-policy#s7",
+  "to": "fl-consumer-policy#s9",
+  "kind": "background",
+  "label": "過失を問わない賠償責任"
+ },
+ {
+  "from": "fl-global-env#s12",
+  "to": "fl-north-south#s14",
+  "kind": "cause",
+  "label": "MDGsの後継として策定"
+ },
+ {
+  "from": "fl-global-env#s7",
+  "to": "fl-north-south#s14",
+  "kind": "background",
+  "label": "持続可能な開発の理念を継承"
+ },
+ {
+  "from": "fl-gatt-wto#s3",
+  "to": "fl-north-south#s3",
+  "kind": "background",
+  "label": "自由貿易だけでは格差是正できず"
+ },
+ {
+  "from": "fl-coldwar-start#s1",
+  "to": "fl-north-south#s1",
+  "kind": "contrast",
+  "label": "東西対立に対し南北の格差"
+ },
+ {
+  "from": "fl-eu-integration#s16",
+  "to": "fl-asia-pacific-integration#s16",
+  "kind": "background",
+  "label": "EU離脱後に新たな経済連携"
+ },
+ {
+  "from": "fl-coldwar-end#s1",
+  "to": "fl-intl-human-rights#s10",
+  "kind": "background",
+  "label": "インドシナ難民の発生が契機"
+ },
+ {
+  "from": "fl-nuclear-disarmament#s1",
+  "to": "fl-security-coldwar#s10",
+  "kind": "background",
+  "label": "唯一の被爆国として核を否定"
+ },
+ {
+  "from": "fl-coldwar-start#s13",
+  "to": "fl-japan-postwar-diplomacy#s5",
+  "kind": "background",
+  "label": "雪どけの中で日ソ国交回復"
+ },
+ {
+  "from": "fl-intl-monetary#s15",
+  "to": "fl-bubble-deflation#s3",
+  "kind": "background",
+  "label": "ドル安是正で低金利を継続"
+ }
+]

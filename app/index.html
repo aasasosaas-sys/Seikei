@@ -451,6 +451,35 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 :root[data-high="1"] .hlcard .toggle.on{background:#2a55c0;border-color:#2a55c0}
 .hlcard .toggle::after{background:#ffffff}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}.splash .lbar i,.spin{animation-duration:3s}}
+
+/* cross-flow notes + overview map */
+.fxs{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.fx{display:block;border:1px dashed currentColor;background:none;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;font-weight:700;text-align:left;cursor:pointer;opacity:.9}
+.fx b{font-weight:900}
+.dk-far{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:800;text-align:left;cursor:pointer}
+.dk-x{animation:pop .4s 1.1s both}.dk-card:not(.fresh) .dk-x{animation:none}
+.dk-cs .fterm{font-size:14.5px}
+.ovgo{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);cursor:pointer}.ovgo b{font-size:16px}.ovgo span:last-child{font-size:12.5px;color:var(--sub)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);padding:4px;border-radius:12px}
+.seg button{border:0;background:none;padding:8px;border-radius:9px;font:inherit;font-weight:800;color:var(--sub);cursor:pointer}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#ovArea .chip{cursor:pointer;border:1px solid var(--line);font:inherit;font-size:13px}
+#ovArea .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ov{position:relative;padding-right:40px}
+.ovsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ovsvg path{fill:none;stroke:currentColor;stroke-width:1.8;opacity:.55;pointer-events:stroke;cursor:pointer;transition:opacity .2s,stroke-width .2s}
+.ovsvg marker path{fill:currentColor;stroke:none;opacity:1}
+.ov.selecting .ovsvg path{opacity:.1}.ov.selecting .ovsvg path.lit{opacity:1;stroke-width:3}
+.ovh{display:flex;align-items:baseline;gap:8px;margin:18px 0 6px;padding:8px 10px;border-left:4px solid var(--ac);background:var(--surface);border-radius:0 10px 10px 0}
+.ovh button{border:0;background:none;padding:0;font:inherit;font-weight:900;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;flex:1}.ovh small{color:var(--sub);font-size:11.5px;flex:none}
+.ove{position:sticky;top:var(--toph,56px);z-index:2;margin:14px 0 6px;padding:6px 10px;font-weight:900;background:var(--bg);border-bottom:2px solid var(--accent);color:var(--accent)}
+.ovr{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:10px;cursor:pointer;transition:opacity .2s,box-shadow .2s;margin-bottom:4px}
+.ovd{font-size:11.5px;font-weight:800;color:var(--accent);line-height:1.5}
+.ovb .fterm{font-size:14.5px}.ovb p{margin:3px 0 0;font-size:13px;line-height:1.65;color:var(--sub)}
+.ovt{display:inline-block;font-size:10.5px;font-weight:800;color:var(--ac);border:1px solid var(--ac);border-radius:6px;padding:0 5px;margin:0 6px 3px 0;vertical-align:middle}
+.ovl{font-size:11.5px;font-weight:700;padding:0 0 4px 1.6em;margin-top:-1px}.ovl em{font-style:normal;font-size:10.5px;border:1px solid currentColor;border-radius:999px;padding:0 5px;margin-right:4px}
+.ov.selecting .ovr{opacity:.4}.ov.selecting .ovr.on,.ov.selecting .ovr.rel{opacity:1}.ovr.on{box-shadow:0 0 0 2px var(--accent)}.ovr.rel{box-shadow:0 0 0 2px var(--ac)}
+.ovr.flash{animation:ovflash 1.2s}
+@keyframes ovflash{0%,40%{background:var(--accent-soft)}100%{background:var(--surface)}}
 </style>
 </head>
 <body>
@@ -1294,9 +1323,17 @@ function loadFlows(){
       (f.links || []).forEach(l => { if (!f.sid.has(l.from) || !f.sid.has(l.to)) return;
         (f.out.get(l.from) || f.out.set(l.from, []).get(l.from)).push(l); (f.into.get(l.to) || f.into.set(l.to, []).get(l.to)).push(l); });
     });
+    FLOWS.forEach(f => f.steps.forEach(s => { s.xin = []; s.xout = []; }));
+    FLOWS.forEach(f => (f.x || []).forEach(l => { const a = f.sid.get(l.from), [tf, ts] = l.to.split("#"), b = FLOW_BY.get(tf)?.sid.get(ts); if (!a || !b) return;
+      const L = { a, b, kind: l.kind, label: l.label }; a.xout.push(L); b.xin.push(L); }));
     return FLOWS;
   }).catch(() => { FLOW_P = null; return []; }));
 }
+const ftShort = f => String(f.title).split(/[（(]/)[0];
+/* notes for links to/from other flows; data-sact="fstep" opens the other step's sheet */
+function xnotes(s, tag){ const t = tag || "button", at = t === "button" ? 'data-sact="fstep" ' : "";
+  return (s.xin || []).map(L => `<${t} class="fx k-${L.kind}" ${at}data-k="${esc(L.a.key)}">⇠ 別テーマ〔${esc(ftShort(L.a.f))}〕<b>${esc(L.a.term)}</b>が${FKIND[L.kind] || "原因"}：${esc(L.label)}</${t}>`).join("")
+    + (s.xout || []).map(L => `<${t} class="fx out k-${L.kind}" ${at}data-k="${esc(L.b.key)}">⇢ 別テーマ〔${esc(ftShort(L.b.f))}〕<b>${esc(L.b.term)}</b>へ：${esc(L.label)}</${t}>`).join(""); }
 const FKIND = { cause: "原因", reaction: "対応・反動", background: "背景", contrast: "対照" };
 function frec(){ return ST.flow || (ST.flow = {}); }
 function flowMark(key, ok){ const r = frec()[key] || (frec()[key] = { n: 0, ok: 0 }); r.n++; if (ok) r.ok++; r.last = ok ? "ok" : "ng"; r.t = Date.now(); }
@@ -1317,6 +1354,7 @@ async function viewFlows(){
     <div class="hero"><span class="eyebrow">並び替え・因果ミックス</span>
       <p>出来事を「原因 → 結果」でつなげて覚えると、年号を忘れても順番が再現できます。全部の流れから出題します。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn inv" id="fMixO">並び替え10問</button><button class="btn inv" id="fMixC">因果・正誤10問</button></div></div>
+    <button class="card ovgo" id="fMap"><span class="eyebrow">全体一覧表</span><b>全${nSteps}の出来事を1枚に</b><span>テーマ別・年代順で一覧。別テーマに影響した出来事は矢印でつながります（${FLOWS.reduce((a, f) => a + (f.x || []).length, 0)}本）。</span></button>
     ${groups.map(g => `<div class="sect"><div class="sect-h"><h2>${g.a.name}</h2><small>${g.fs.length}</small></div>
       ${g.fs.map(f => { const st = flowStat(f); return `<button class="card flowcard" data-f="${esc(f.id)}" style="--ac:${g.a.ac}">
         <span class="ft">${esc(f.title)}</span><span class="fl">${esc(f.lead || "")}</span>
@@ -1325,9 +1363,90 @@ async function viewFlows(){
         <span class="nums"><span>${st.n}の出来事・${(f.quiz || []).length}問</span><span>${st.done ? `${st.ok}/${st.n} 定着` : "未着手"}</span></span></button>`; }).join("")}</div>`).join("")}
     <p class="muted" style="text-align:center;font-size:12px">ほかの問題 ${nQ}問・並び替えと因果の問題は出来事から自動で作られます</p>`;
   $("#fBack").onclick = () => go("study");
+  $("#fMap").onclick = () => viewFlowMap();
   $("#fMixO").onclick = () => fqStart(fqMix("order", 10), "並び替えミックス");
   $("#fMixC").onclick = () => fqStart(fqMix("cause", 10), "因果・正誤ミックス");
   document.querySelectorAll(".flowcard").forEach(b => b.onclick = () => viewFlow(b.dataset.f));
+}
+
+/* ---- overview: every step of every flow, cross-flow arrows in the right gutter ---- */
+const OV = { mode: "theme", area: "all", sel: null };
+async function viewFlowMap(){
+  CUR_TAB = "study"; chrome("tabs"); setTab("study"); window.scrollTo({ top: 0 });
+  if (!FLOWS) { flowLoading(); await loadFlows(); if (CUR_TAB !== "study") return; }
+  OV.sel = null;
+  const fs = FLOWS.filter(f => OV.area === "all" || f.area === OV.area);
+  const vis = new Set(fs);
+  const row = (s, tag) => `<div class="ovr" id="ov-${esc(s.key)}" data-k="${esc(s.key)}" style="--ac:${areaByName(s.f.area).ac}">
+      <div class="ovd">${esc(s.date || "")}</div>
+      <div class="ovb">${tag ? `<span class="ovt">${esc(ftShort(s.f))}</span>` : ""}<button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
+        <p>${lk(s.what, s.term)}</p>${s.xin.length || s.xout.length ? `<div class="fxs">${xnotes(s, "span")}</div>` : ""}</div></div>`;
+  let html = "";
+  if (OV.mode === "theme") {
+    fs.forEach(f => { const a = areaByName(f.area);
+      html += `<div class="ovh" style="--ac:${a.ac}"><button data-of="${esc(f.id)}">${esc(f.title)} ›</button><small>${esc(f.area)}・${f.steps.length}</small></div>`;
+      f.steps.forEach((s, i) => { html += row(s); const n = f.steps[i + 1]; if (!n) return;
+        const l = (f.out.get(s.id) || []).find(x => x.to === n.id); html += `<div class="ovl k-${l ? l.kind : "none"}">↓${l ? ` <em>${FKIND[l.kind] || ""}</em>${esc(l.label)}` : ""}</div>`; }); });
+  } else {
+    const all = fs.flatMap(f => f.steps).sort((x, y) => x.sort - y.sort || x.f.title.localeCompare(y.f.title)); let era = "";
+    all.forEach(s => { const y = Math.floor(s.sort), e = y < 1900 ? (y < 1800 ? "〜18世紀" : "19世紀") : (Math.floor(y / 10) * 10) + "年代";
+      if (e !== era) { era = e; html += `<div class="ove">${e}</div>`; } html += row(s, true); });
+  }
+  const nx = fs.reduce((a, f) => a + f.steps.reduce((b, s) => b + s.xout.filter(L => vis.has(L.b.f)).length, 0), 0);
+  $("#app").innerHTML = `
+    <button class="linkbtn" id="ovBack" style="padding-left:0">‹ 流れ一覧</button>
+    <div class="sect-h"><h1 style="font-size:22px">全体一覧表</h1><small>${fs.reduce((a, f) => a + f.steps.length, 0)}の出来事・テーマ間の矢印${nx}本</small></div>
+    <div class="seg" id="ovMode"><button data-m="theme" class="${OV.mode === "theme" ? "on" : ""}">テーマ別</button><button data-m="year" class="${OV.mode === "year" ? "on" : ""}">年代順</button></div>
+    <div class="chips" id="ovArea">${["all"].concat(AREAS.map(a => a.name).filter(n => FLOWS.some(f => f.area === n))).map(n => `<button class="chip ${OV.area === n ? "ac on" : ""}" data-a="${n}">${n === "all" ? "すべて" : n}</button>`).join("")}</div>
+    <p class="muted" style="font-size:12.5px;margin:0">右端の矢印は、別のテーマの出来事への影響です。行をタップするとその出来事の矢印だけが光り、「⇢」をタップすると矢印の先へ移動します。</p>
+    <div class="ov" id="ov"><div class="ovrows">${html}</div><svg class="ovsvg" id="ovSvg"></svg></div>`;
+  $("#ovBack").onclick = viewFlows;
+  $("#ovMode").onclick = e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m !== OV.mode) { OV.mode = b.dataset.m; viewFlowMap(); } };
+  $("#ovArea").onclick = e => { const b = e.target.closest("[data-a]"); if (b && b.dataset.a !== OV.area) { OV.area = b.dataset.a; viewFlowMap(); } };
+  $("#ov").onclick = e => {
+    const t = e.target.closest(".fterm"); if (t) { openSheet("f:" + t.dataset.st); return; }
+    const h = e.target.closest("[data-of]"); if (h) { viewFlow(h.dataset.of); return; }
+    if (e.target.closest(".kw")) return;
+    const x = e.target.closest(".fx"); if (x) { e.stopPropagation(); ovJump(x.dataset.k); return; }
+    const pth = e.target.closest("path[data-a]"); if (pth) { ovSel(pth.dataset.a); return; }
+    const r = e.target.closest(".ovr"); if (r) ovSel(r.dataset.k);
+  };
+  const tp = document.querySelector(".top"); if (tp) $("#ov").style.setProperty("--toph", tp.offsetHeight + "px");
+  requestAnimationFrame(ovDraw);
+  clearTimeout(OV.rt); window.onresize = () => { clearTimeout(OV.rt); OV.rt = setTimeout(() => $("#ovSvg") ? ovDraw() : (window.onresize = null), 150); };
+}
+function ovRowY(el, box){ const r = el.getBoundingClientRect(); return r.top - box.top + Math.min(22, r.height / 2); }
+function ovDraw(){
+  const ov = $("#ov"), svg = $("#ovSvg"); if (!ov || !svg) return;
+  const box = ov.getBoundingClientRect(), W = box.width, H = ov.scrollHeight, links = [];
+  ov.querySelectorAll(".ovr").forEach(el => { const s = FLOW_BY.get(el.dataset.k.split("#")[0]).sid.get(el.dataset.k.split("#")[1]);
+    s.xout.forEach(L => { const to = document.getElementById("ov-" + L.b.key); if (to) links.push({ L, y1: ovRowY(el, box), y2: ovRowY(to, box) }); }); });
+  /* lanes: shortest spans first, each takes the innermost lane it does not overlap */
+  links.sort((p, q) => Math.abs(p.y2 - p.y1) - Math.abs(q.y2 - q.y1)); const lanes = [], NL = 9, GAP = 4;
+  links.forEach(k => { const lo = Math.min(k.y1, k.y2) - 6, hi = Math.max(k.y1, k.y2) + 6; let i = 0;
+    for (; i < NL - 1; i++) if (!(lanes[i] || []).some(([a, b]) => lo < b && hi > a)) break;
+    (lanes[i] || (lanes[i] = [])).push([lo, hi]); k.x = W - 32 + i * GAP; });
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ex = W - 34;
+  svg.innerHTML = `<defs>${Object.keys(FKIND).map(k => `<marker id="ovm-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="k-${k}"/></marker>`).join("")}</defs>`
+    + links.map(({ L, y1, y2, x }) => { const d = y2 > y1 ? 1 : -1, r = Math.min(6, Math.abs(y2 - y1) / 2);
+      return `<path class="k-${L.kind}" data-a="${esc(L.a.key)}" data-b="${esc(L.b.key)}" d="M${ex} ${y1} H${x - r} Q${x} ${y1} ${x} ${y1 + d * r} V${y2 - d * r} Q${x} ${y2} ${x - r} ${y2} H${ex + 2}" marker-end="url(#ovm-${L.kind})"><title>${esc(L.a.term)} → ${esc(L.b.term)}：${esc(L.label)}</title></path>`; }).join("");
+  if (OV.sel) ovSel(OV.sel, true);
+}
+function ovSel(k, keep){
+  const ov = $("#ov"); if (!ov) return;
+  if (!keep && OV.sel === k) k = null; OV.sel = k;
+  ov.classList.toggle("selecting", !!k);
+  ov.querySelectorAll(".ovr.on,.ovr.rel").forEach(el => el.classList.remove("on", "rel"));
+  ov.querySelectorAll("path.lit").forEach(el => el.classList.remove("lit"));
+  if (!k) return;
+  document.getElementById("ov-" + k)?.classList.add("on");
+  ov.querySelectorAll("path[data-a]").forEach(p => { if (p.dataset.a === k || p.dataset.b === k) { p.classList.add("lit"); p.parentNode.appendChild(p);
+    document.getElementById("ov-" + (p.dataset.a === k ? p.dataset.b : p.dataset.a))?.classList.add("rel"); } });
+}
+function ovJump(k){
+  const el = document.getElementById("ov-" + k); if (!el) { openSheet("f:" + k); return; }
+  el.scrollIntoView({ block: "center", behavior: Math.abs(el.getBoundingClientRect().top) > 2500 ? "auto" : "smooth" }); ovSel(k, true); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
 }
 
 /* ---- one flow: timeline ---- */
@@ -1349,7 +1468,7 @@ async function viewFlow(id, focus){
         <div class="fbody"><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
           <p class="fwhat">${lk(s.what, s.term)}</p>
           <div class="fmore">${s.why ? `<p><b>なぜ</b>${lk(s.why, s.term)}</p>` : ""}${s.result ? `<p><b>結果</b>${lk(s.result, s.term)}</p>` : ""}${s.point ? `<p class="fpt">${esc(s.point)}</p>` : ""}</div>
-          ${far(s)}</div></div>`;
+          ${far(s)}${s.xin.length || s.xout.length ? `<div class="fxs">${xnotes(s)}</div>` : ""}</div></div>`;
       const n = f.steps[s.i + 1]; if (n) html += arrow(s, n); }); });
   $("#app").innerHTML = `
     <button class="linkbtn" id="fBack" style="padding-left:0">‹ 流れ一覧</button>
@@ -1366,7 +1485,7 @@ async function viewFlow(id, focus){
   $("#fQuiz").onclick = $("#fQuiz2").onclick = () => fqStart(fqFlow(f), f.title, f.id);
   $("#ftl").onclick = e => {
     const t = e.target.closest(".fterm"); if (t) { openSheet("f:" + t.dataset.st); return; }
-    if (e.target.closest(".kw")) return;
+    if (e.target.closest(".kw,[data-sact]")) return;
     const st = e.target.closest(".fstep"); if (st) flowFocus(f, st.dataset.s);
   };
   if (focus) { flowFocus(f, focus); setTimeout(() => $("#fs-" + focus)?.scrollIntoView({ block: "center" }), 50); }
@@ -1400,7 +1519,10 @@ function flowSheetBody(key){
     ${s.point ? `<div class="essence gpt">${esc(s.point)}</div>` : ""}
     ${ins.length || outs.length ? `<div class="sect"><span class="eyebrow">因果のつながり</span><div class="card fcon">
       ${ins.map(l => `<button data-sact="fstep" data-k="${esc(f.id + "#" + l.from)}"><span class="k-${l.kind}">${FKIND[l.kind] || ""}</span><b>${esc(f.sid.get(l.from).term)}</b> → この出来事<small>${esc(l.label)}</small></button>`).join("")}
-      ${outs.map(l => `<button data-sact="fstep" data-k="${esc(f.id + "#" + l.to)}"><span class="k-${l.kind}">${FKIND[l.kind] || ""}</span>この出来事 → <b>${esc(f.sid.get(l.to).term)}</b><small>${esc(l.label)}</small></button>`).join("")}</div></div>` : ""}`;
+      ${outs.map(l => `<button data-sact="fstep" data-k="${esc(f.id + "#" + l.to)}"><span class="k-${l.kind}">${FKIND[l.kind] || ""}</span>この出来事 → <b>${esc(f.sid.get(l.to).term)}</b><small>${esc(l.label)}</small></button>`).join("")}</div></div>` : ""}
+    ${s.xin.length || s.xout.length ? `<div class="sect"><span class="eyebrow">別テーマとのつながり</span><div class="card fcon">
+      ${s.xin.map(L => `<button data-sact="fstep" data-k="${esc(L.a.key)}"><span class="k-${L.kind}">${FKIND[L.kind] || ""}</span><b>${esc(L.a.term)}</b> → この出来事<small>〔${esc(ftShort(L.a.f))}〕${esc(L.label)}</small></button>`).join("")}
+      ${s.xout.map(L => `<button data-sact="fstep" data-k="${esc(L.b.key)}"><span class="k-${L.kind}">${FKIND[L.kind] || ""}</span>この出来事 → <b>${esc(L.b.term)}</b><small>〔${esc(ftShort(L.b.f))}〕${esc(L.label)}</small></button>`).join("")}</div></div>` : ""}`;
   return { body, actions: `<button class="btn block" data-sact="fopen" data-f="${esc(f.id)}" data-s="${esc(s.id)}">流れの中で見る</button>` };
 }
 function flowsForTerm(term){ if (!FLOWS) return []; const out = []; termCores(term).forEach(t => (FLOW_TERM.get(t) || []).forEach(s => { if (!out.includes(s)) out.push(s); })); return out.slice(0, 4); }
@@ -1419,7 +1541,7 @@ function deckRender(){
   const top = `<div class="qtop"><button class="xbtn" id="dkX" aria-label="閉じる">×</button><div class="pbar"><i style="width:${(DK.si + 1) / N * 100}%"></i></div><span class="qcount">${DK.si + 1}/${N}</span></div>`;
   let main = "";
   if (sl.t === "title") {
-    main = `<div class="dk-title" style="--ac:${a.ac}"><span class="chip ac" style="--ac:${a.ac}">${esc(f.field || f.area)}</span><h1>${esc(f.title)}</h1><p>${esc(f.lead || "")}</p>
+    main = `<div class="dk-title" style="--ac:${a.ac}"><span class="chip ac" style="--ac:${a.ac}">${esc(f.field || f.area)}</span><h1>${esc(f.title)}</h1><p>${lk(f.lead || "")}</p>
       <div class="dk-flowpre">${f.steps.map((s, i) => `<span style="animation-delay:${.15 + i * .12}s"><i>${esc(s.term)}</i>${i < f.steps.length - 1 ? "<b>→</b>" : ""}</span>`).join("")}</div>
       <p class="muted" style="margin-top:18px">タップで進む</p></div>`;
   } else if (sl.t === "phase") {
@@ -1428,9 +1550,9 @@ function deckRender(){
       ${DK.rv < ss.length ? `<div class="dk-hint">${DK.rv ? "タップで次の出来事へ" : "タップで始める"}</div>` : ""}<svg class="dk-svg" id="dkSvg"></svg></div>`;
   } else if (sl.t === "chain") {
     main = `<div class="dk-chain"><span class="eyebrow">まとめ：因果のチェーン</span>${f.steps.map((s, i) => { const l = i ? (f.out.get(f.steps[i - 1].id) || []).find(x => x.to === s.id) : null;
-      return `${i ? `<div class="dk-cl k-${l ? l.kind : "none"}" style="animation-delay:${i * .18 - .09}s">${l ? esc(l.label) : ""}</div>` : ""}<div class="dk-cs" style="animation-delay:${i * .18}s"><small>${esc(s.date || "")}</small><b>${esc(s.term)}</b></div>`; }).join("")}</div>`;
+      return `${i ? `<div class="dk-cl k-${l ? l.kind : "none"}" style="animation-delay:${i * .18 - .09}s">${l ? esc(l.label) : ""}</div>` : ""}<div class="dk-cs" style="animation-delay:${i * .18}s"><small>${esc(s.date || "")}</small><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button></div>`; }).join("")}</div>`;
   } else {
-    main = `<div class="dk-tips"><span class="eyebrow">並び替えのコツ</span>${(f.tips || ["因果の矢印をたどって、順番を自分で説明できるか確かめよう。"]).map((t, i) => `<div class="essence gpt" style="animation-delay:${i * .2}s">${esc(t)}</div>`).join("")}
+    main = `<div class="dk-tips"><span class="eyebrow">並び替えのコツ</span>${(f.tips || ["因果の矢印をたどって、順番を自分で説明できるか確かめよう。"]).map((t, i) => `<div class="essence gpt" style="animation-delay:${i * .2}s">${lk(t)}</div>`).join("")}
       <button class="btn block" id="dkQuiz" style="margin-top:14px">この流れの問題を解く</button></div>`;
   }
   $("#app").innerHTML = top + `<div class="dk" id="dk">${main}</div>`;
@@ -1446,8 +1568,9 @@ function deckCard(f, s, k, fresh){
   const ins = (f.into.get(s.id) || []).filter(x => !prev || x.from !== prev.id);
   return `${k ? `<div class="dk-arrow k-${l ? l.kind : "none"} ${fresh ? "fresh" : ""}"><i></i>${l ? `<span><em>${FKIND[l.kind] || ""}</em>${esc(l.label)}</span>` : ""}</div>` : (s.i > 0 ? (() => { const pl = (f.out.get(f.steps[s.i - 1].id) || []).find(x => x.to === s.id); return `<div class="dk-from ${fresh ? "fresh" : ""}">前の章：${esc(f.steps[s.i - 1].term)}${pl ? ` → ${esc(pl.label)}` : ""}</div>`; })() : "")}
     <div class="dk-card ${fresh ? "fresh" : ""}" data-s="${esc(s.id)}"><div class="dk-date">${esc(s.date || "")}</div><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
-      <p>${esc(s.what)}</p>${s.result ? `<p class="dk-res">→ ${esc(s.result)}</p>` : ""}
-      ${ins.map(x => `<span class="dk-far k-${x.kind}">↖ ${esc(f.sid.get(x.from).term)}が${FKIND[x.kind] || "原因"}：${esc(x.label)}</span>`).join("")}</div>`;
+      <p>${lk(s.what, s.term)}</p>${s.result ? `<p class="dk-res">→ ${lk(s.result, s.term)}</p>` : ""}
+      ${ins.map(x => `<button class="dk-far k-${x.kind}" data-sact="fstep" data-k="${esc(f.id + "#" + x.from)}">↖ ${esc(f.sid.get(x.from).term)}が${FKIND[x.kind] || "原因"}：${esc(x.label)}</button>`).join("")}
+      ${s.xin.length || s.xout.length ? `<div class="fxs dk-x">${xnotes(s)}</div>` : ""}</div>`;
 }
 /* curved arrows for causes that skip over steps (both ends on this slide) */
 function deckFar(ss){
