@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <style>
 /* Layout: one-column phone-first app shell — header / scrolling view / bottom tab bar. Quiz mode swaps the tab bar for an action bar. */
 :root{
@@ -24,8 +24,8 @@
   --ok:#13844a; --ok-soft:#e1f3e9; --ng:#c33529; --ng-soft:#fae7e5; --warn:#9c640a; --warn-soft:#fbefd9;
   --a-sei:#2a55c0; --a-kei:#0d8466; --a-koku:#b2560b; --a-kyo:#8a3fae;
   --shadow:0 1px 2px rgba(20,22,27,.05),0 6px 20px rgba(20,22,27,.06);
-  --font-body:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
-  --font-head:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans",system-ui,sans-serif;
+  --font-body:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --font-head:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
   --card:var(--surface); --chip:var(--surface2);
 }
 @media (prefers-color-scheme: dark){
@@ -460,26 +460,29 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 .dk-x{animation:pop .4s 1.1s both}.dk-card:not(.fresh) .dk-x{animation:none}
 .dk-cs .fterm{font-size:14.5px}
 .ovgo{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);cursor:pointer}.ovgo b{font-size:16px}.ovgo span:last-child{font-size:12.5px;color:var(--sub)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);padding:4px;border-radius:12px}
-.seg button{border:0;background:none;padding:8px;border-radius:9px;font:inherit;font-weight:800;color:var(--sub);cursor:pointer}.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#ovArea .chip{cursor:pointer;border:1px solid var(--line);font:inherit;font-size:13px}
-#ovArea .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.ov{position:relative;padding-right:40px}
-.ovsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.ovsvg path{fill:none;stroke:currentColor;stroke-width:1.8;opacity:.55;pointer-events:stroke;cursor:pointer;transition:opacity .2s,stroke-width .2s}
-.ovsvg marker path{fill:currentColor;stroke:none;opacity:1}
-.ov.selecting .ovsvg path{opacity:.1}.ov.selecting .ovsvg path.lit{opacity:1;stroke-width:3}
-.ovh{display:flex;align-items:baseline;gap:8px;margin:18px 0 6px;padding:8px 10px;border-left:4px solid var(--ac);background:var(--surface);border-radius:0 10px 10px 0}
-.ovh button{border:0;background:none;padding:0;font:inherit;font-weight:900;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;flex:1}.ovh small{color:var(--sub);font-size:11.5px;flex:none}
-.ove{position:sticky;top:var(--toph,56px);z-index:2;margin:14px 0 6px;padding:6px 10px;font-weight:900;background:var(--bg);border-bottom:2px solid var(--accent);color:var(--accent)}
-.ovr{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:10px;cursor:pointer;transition:opacity .2s,box-shadow .2s;margin-bottom:4px}
-.ovd{font-size:11.5px;font-weight:800;color:var(--accent);line-height:1.5}
-.ovb .fterm{font-size:14.5px}.ovb p{margin:3px 0 0;font-size:13px;line-height:1.65;color:var(--sub)}
-.ovt{display:inline-block;font-size:10.5px;font-weight:800;color:var(--ac);border:1px solid var(--ac);border-radius:6px;padding:0 5px;margin:0 6px 3px 0;vertical-align:middle}
-.ovl{font-size:11.5px;font-weight:700;padding:0 0 4px 1.6em;margin-top:-1px}.ovl em{font-style:normal;font-size:10.5px;border:1px solid currentColor;border-radius:999px;padding:0 5px;margin-right:4px}
-.ov.selecting .ovr{opacity:.4}.ov.selecting .ovr.on,.ov.selecting .ovr.rel{opacity:1}.ovr.on{box-shadow:0 0 0 2px var(--accent)}.ovr.rel{box-shadow:0 0 0 2px var(--ac)}
-.ovr.flash{animation:ovflash 1.2s}
-@keyframes ovflash{0%,40%{background:var(--accent-soft)}100%{background:var(--surface)}}
+.omtop{display:flex;align-items:center;gap:8px}.omhint{font-size:12px;margin:0;line-height:1.5}
+.omv{position:relative;height:60vh;min-height:320px;overflow:hidden;touch-action:none;background:var(--surface2);border:1px solid var(--line);border-radius:14px;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+.oml0{position:absolute;left:0;top:0;transform-origin:0 0;contain:layout style}
+.oml0.moving{will-change:transform}
+.oms{position:absolute;left:0;top:0;overflow:visible}
+.oms path{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.oms path.in{stroke-width:2;opacity:.55}.oms path.x{opacity:.5;stroke-width:1.4}
+.oms marker path{fill:currentColor;stroke:none;opacity:1}
+.oml0.sel .oms path{opacity:.07}.oml0.sel .oms path.lit{opacity:1;stroke-width:3}
+.omb{position:absolute;width:136px;height:42px;box-sizing:border-box;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ac);border-radius:7px;padding:3px 6px;line-height:1.25;cursor:pointer;contain:strict}
+.omb small{display:block;font-size:9px;font-weight:800;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omb b{display:block;font-size:11.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oml0.sel .omb{opacity:.3}.oml0.sel .omb.on,.oml0.sel .omb.rel{opacity:1}.omb.on{box-shadow:0 0 0 3px var(--accent)}.omb.rel{box-shadow:0 0 0 2px var(--ac)}
+.oml{position:absolute;left:0;height:0;border-top:1px dashed var(--line)}
+.oml0.far .omb{background:var(--ac);border-color:var(--ac);opacity:.75}.oml0.far .omb *{visibility:hidden}.oml0.far.sel .omb{opacity:.15}.oml0.far.sel .omb.on,.oml0.far.sel .omb.rel{opacity:1}
+.omo{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.omo::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:color-mix(in srgb,var(--surface) 88%,transparent);border-bottom:1px solid var(--line)}
+.omt,.oma{position:absolute;top:0;height:24px;line-height:24px;font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:3px solid var(--ac);box-sizing:border-box;line-height:20px;pointer-events:auto;cursor:pointer}
+.oma{text-align:center;font-size:12px;color:var(--ac);pointer-events:none}
+.omy{position:absolute;left:0;font-size:10.5px;font-weight:900;color:var(--accent);background:color-mix(in srgb,var(--surface) 85%,transparent);padding:0 4px;border-radius:0 6px 6px 0;transform:translateY(-50%)}
+.omctl{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.omctl button{min-width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:0 10px}
+.flowcard{content-visibility:auto;contain-intrinsic-size:auto 170px}.ftl .fstep{content-visibility:auto;contain-intrinsic-size:auto 220px}
 </style>
 </head>
 <body>
@@ -863,13 +866,24 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet"
 
 /* ================= search ================= */
 let SEARCH_Q = "", SIDX = null;
-function buildIndex(){
+/* search index: built in small slices while the phone is idle, so opening the app never freezes */
+let SIDX_JOB = null;
+function* sidxJobs(out){
   const terms = {};
   CARDS.forEach(c => { const e = terms[c.term] || (terms[c.term] = {type:"term", term:c.term, field:c.field, cards:[], n:0}); e.cards.push(c); e.n += c.variants.length; });
-  const out = Object.values(terms).map(e => ({...e, nt: norm(e.term), nb: norm(e.cards.map(c => c.viewpoint + "|" + (c.essence||"")).join("|")), snip: e.cards[0].essence || e.cards[0].viewpoint}));
-  GLOSS.forEach(e => { out.push({type:"gloss", e, term:e.term, nt: norm(e.term), nterms: (e.aliases||[]).map(norm).join("|") + "|" + norm(e.reading||""), nb: norm(e.def), snip: e.def}); });
-  GROUPS.forEach(g => { out.push({type:"group", g, term:g.title, nt: norm(g.title), nterms: g.terms.map(t => norm(t.term) + "|" + norm(t.reading||"")).join("|"), nb: norm(g.point + "|" + g.terms.map(t => t.def).join("|")), snip: g.point}); });
-  SIDX = out;
+  for (const e of Object.values(terms)) { out.push({...e, nt: norm(e.term), nb: norm(e.cards.map(c => c.viewpoint + "|" + (c.essence||"")).join("|")), snip: e.cards[0].essence || e.cards[0].viewpoint}); yield; }
+  for (const e of GLOSS) { out.push({type:"gloss", e, term:e.term, nt: norm(e.term), nterms: (e.aliases||[]).map(norm).join("|") + "|" + norm(e.reading||""), nb: norm(e.def), snip: e.def}); yield; }
+  for (const g of GROUPS) { out.push({type:"group", g, term:g.title, nt: norm(g.title), nterms: g.terms.map(t => norm(t.term) + "|" + norm(t.reading||"")).join("|"), nb: norm(g.point + "|" + g.terms.map(t => t.def).join("|")), snip: g.point}); yield; }
+}
+function buildIndex(deadline){
+  if (SIDX) return;
+  if (!SIDX_JOB) { const out = []; SIDX_JOB = { out, it: sidxJobs(out) }; }
+  const { out, it } = SIDX_JOB;
+  for (let n = 0; ; n++) {
+    if (deadline && (n & 31) === 0 && deadline() ) return false;   // paused: resume on the next idle slice
+    if (it.next().done) break;
+  }
+  SIDX = out; SIDX_JOB = null; return true;
 }
 function searchHits(qraw){
   if (!SIDX) buildIndex();
@@ -1369,84 +1383,117 @@ async function viewFlows(){
   document.querySelectorAll(".flowcard").forEach(b => b.onclick = () => viewFlow(b.dataset.f));
 }
 
-/* ---- overview: every step of every flow, cross-flow arrows in the right gutter ---- */
-const OV = { mode: "theme", area: "all", sel: null };
+/* ---- overview map: every flow as a column, time runs downward; pinch / drag / wheel to zoom and pan ---- */
+const OV = { align: true, sel: null, z: 1, x: 0, y: 0 };
+const OVC = { colW: 150, boxW: 136, boxH: 42, gap: 8, head: 40, axis: 64 };
+function ovLayout(){
+  const cols = AREAS.flatMap(a => FLOWS.filter(f => f.area === a.name).sort((p, q) => p.steps[0].sort - q.steps[0].sort));
+  const pos = new Map(), C = OVC, ticks = []; let H = 0;
+  cols.forEach((f, ci) => f._col = ci);
+  if (OV.align) {
+    const all = cols.flatMap(f => f.steps).sort((p, q) => p.sort - q.sort), bottom = cols.map(() => C.head);
+    let cur = C.head, i = 0, lastYear = null;
+    while (i < all.length) {
+      const yr = Math.floor(all[i].sort), grp = []; while (i < all.length && Math.floor(all[i].sort) === yr) grp.push(all[i++]);
+      const y0 = Math.max(cur, ...grp.map(s => bottom[s.f._col]));
+      grp.forEach(s => { const c = s.f._col, y = Math.max(y0, bottom[c]); pos.set(s, y); bottom[c] = y + C.boxH + C.gap; });
+      if (yr !== lastYear) { ticks.push([y0, yr]); lastYear = yr; } cur = y0;
+    }
+    H = Math.max(...bottom) + 20;
+  } else { cols.forEach(f => f.steps.forEach((s, i) => pos.set(s, C.head + i * (C.boxH + C.gap)))); H = C.head + Math.max(...cols.map(f => f.steps.length)) * (C.boxH + C.gap) + 20; }
+  return { cols, pos, ticks, W: C.axis + cols.length * C.colW + 10, H };
+}
 async function viewFlowMap(){
   CUR_TAB = "study"; chrome("tabs"); setTab("study"); window.scrollTo({ top: 0 });
   if (!FLOWS) { flowLoading(); await loadFlows(); if (CUR_TAB !== "study") return; }
-  OV.sel = null;
-  const fs = FLOWS.filter(f => OV.area === "all" || f.area === OV.area);
-  const vis = new Set(fs);
-  const row = (s, tag) => `<div class="ovr" id="ov-${esc(s.key)}" data-k="${esc(s.key)}" style="--ac:${areaByName(s.f.area).ac}">
-      <div class="ovd">${esc(s.date || "")}</div>
-      <div class="ovb">${tag ? `<span class="ovt">${esc(ftShort(s.f))}</span>` : ""}<button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
-        <p>${lk(s.what, s.term)}</p>${s.xin.length || s.xout.length ? `<div class="fxs">${xnotes(s, "span")}</div>` : ""}</div></div>`;
-  let html = "";
-  if (OV.mode === "theme") {
-    fs.forEach(f => { const a = areaByName(f.area);
-      html += `<div class="ovh" style="--ac:${a.ac}"><button data-of="${esc(f.id)}">${esc(f.title)} ›</button><small>${esc(f.area)}・${f.steps.length}</small></div>`;
-      f.steps.forEach((s, i) => { html += row(s); const n = f.steps[i + 1]; if (!n) return;
-        const l = (f.out.get(s.id) || []).find(x => x.to === n.id); html += `<div class="ovl k-${l ? l.kind : "none"}">↓${l ? ` <em>${FKIND[l.kind] || ""}</em>${esc(l.label)}` : ""}</div>`; }); });
-  } else {
-    const all = fs.flatMap(f => f.steps).sort((x, y) => x.sort - y.sort || x.f.title.localeCompare(y.f.title)); let era = "";
-    all.forEach(s => { const y = Math.floor(s.sort), e = y < 1900 ? (y < 1800 ? "〜18世紀" : "19世紀") : (Math.floor(y / 10) * 10) + "年代";
-      if (e !== era) { era = e; html += `<div class="ove">${e}</div>`; } html += row(s, true); });
-  }
-  const nx = fs.reduce((a, f) => a + f.steps.reduce((b, s) => b + s.xout.filter(L => vis.has(L.b.f)).length, 0), 0);
+  const { cols, pos, ticks, W, H } = ovLayout(), C = OVC, X = f => C.axis + f._col * C.colW;
+  OV.W = W; OV.H = H; OV.sel = null; OV.cols = cols; OV.ticks = ticks; OV.X = X;
+  let boxes = "", lines = "", heads = "", axis = "";
+  cols.forEach(f => { const a = areaByName(f.area), x = X(f);
+    f.steps.forEach((s, i) => { const y = pos.get(s);
+      boxes += `<div class="omb" data-k="${esc(s.key)}" style="left:${x}px;top:${y}px;--ac:${a.ac}"><small>${esc(s.date || "")}</small><b>${esc(s.term)}</b></div>`;
+      const n = f.steps[i + 1]; if (!n) return; const l = (f.out.get(s.id) || []).find(z => z.to === n.id), cx = x + C.boxW / 2;
+      lines += `<path class="in k-${l ? l.kind : "none"}" data-a="${esc(s.key)}" data-b="${esc(n.key)}" d="M${cx} ${y + C.boxH} V${pos.get(n) - 2}"/>`; }); });
+  cols.forEach(f => f.steps.forEach(s => s.xout.forEach(L => {
+    const ya = pos.get(s) + C.boxH / 2, yb = pos.get(L.b) + C.boxH / 2, xa0 = X(s.f), xb0 = X(L.b.f), right = xb0 > xa0;
+    const xa = right ? xa0 + C.boxW : xa0, xb = right ? xb0 - 2 : xb0 + C.boxW + 2, dx = Math.max(40, Math.abs(xb - xa) * .35) * (right ? 1 : -1);
+    lines += `<path class="x k-${L.kind}" data-a="${esc(s.key)}" data-b="${esc(L.b.key)}" d="M${xa} ${ya} C${xa + dx} ${ya} ${xb - dx} ${yb} ${xb} ${yb}" marker-end="url(#omk-${L.kind})"/>`; })));
+  if (OV.align) axis = ticks.map(([y]) => `<div class="oml" style="top:${y - 4}px;width:${W}px"></div>`).join("");
+  const nx = FLOWS.reduce((a, f) => a + (f.x || []).length, 0), nS = FLOWS.reduce((a, f) => a + f.steps.length, 0);
   $("#app").innerHTML = `
-    <button class="linkbtn" id="ovBack" style="padding-left:0">‹ 流れ一覧</button>
-    <div class="sect-h"><h1 style="font-size:22px">全体一覧表</h1><small>${fs.reduce((a, f) => a + f.steps.length, 0)}の出来事・テーマ間の矢印${nx}本</small></div>
-    <div class="seg" id="ovMode"><button data-m="theme" class="${OV.mode === "theme" ? "on" : ""}">テーマ別</button><button data-m="year" class="${OV.mode === "year" ? "on" : ""}">年代順</button></div>
-    <div class="chips" id="ovArea">${["all"].concat(AREAS.map(a => a.name).filter(n => FLOWS.some(f => f.area === n))).map(n => `<button class="chip ${OV.area === n ? "ac on" : ""}" data-a="${n}">${n === "all" ? "すべて" : n}</button>`).join("")}</div>
-    <p class="muted" style="font-size:12.5px;margin:0">右端の矢印は、別のテーマの出来事への影響です。行をタップするとその出来事の矢印だけが光り、「⇢」をタップすると矢印の先へ移動します。</p>
-    <div class="ov" id="ov"><div class="ovrows">${html}</div><svg class="ovsvg" id="ovSvg"></svg></div>`;
+    <div class="omtop"><button class="linkbtn" id="ovBack" style="padding-left:0">‹ 流れ一覧</button><span style="flex:1"></span>
+      <div class="seg" id="ovMode" style="width:13.5em"><button data-m="1" class="${OV.align ? "on" : ""}">年代をそろえる</button><button data-m="0" class="${OV.align ? "" : "on"}">詰める</button></div></div>
+    <p class="muted omhint">全${cols.length}テーマ・${nS}の出来事・テーマ間の矢印${nx}本。ピンチで拡大・縮小、ドラッグで移動。出来事をタップすると、その場面からスライドが始まります（テーマ名なら最初から）。</p>
+    <div class="omv" id="omv"><div class="oml0" id="oml0" style="width:${W}px;height:${H}px">${axis}
+      <svg class="oms" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${Object.keys(FKIND).map(k => `<marker id="omk-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" class="k-${k}"/></marker>`).join("")}</defs>${lines}</svg>
+      ${boxes}</div><div class="omo" id="omo"></div>
+      <div class="omctl"><button id="omOut" aria-label="縮小">−</button><button id="omFit">全体</button><button id="omIn" aria-label="拡大">＋</button></div></div>`;
   $("#ovBack").onclick = viewFlows;
-  $("#ovMode").onclick = e => { const b = e.target.closest("[data-m]"); if (b && b.dataset.m !== OV.mode) { OV.mode = b.dataset.m; viewFlowMap(); } };
-  $("#ovArea").onclick = e => { const b = e.target.closest("[data-a]"); if (b && b.dataset.a !== OV.area) { OV.area = b.dataset.a; viewFlowMap(); } };
-  $("#ov").onclick = e => {
-    const t = e.target.closest(".fterm"); if (t) { openSheet("f:" + t.dataset.st); return; }
-    const h = e.target.closest("[data-of]"); if (h) { viewFlow(h.dataset.of); return; }
-    if (e.target.closest(".kw")) return;
-    const x = e.target.closest(".fx"); if (x) { e.stopPropagation(); ovJump(x.dataset.k); return; }
-    const pth = e.target.closest("path[data-a]"); if (pth) { ovSel(pth.dataset.a); return; }
-    const r = e.target.closest(".ovr"); if (r) ovSel(r.dataset.k);
-  };
-  const tp = document.querySelector(".top"); if (tp) $("#ov").style.setProperty("--toph", tp.offsetHeight + "px");
-  requestAnimationFrame(ovDraw);
-  clearTimeout(OV.rt); window.onresize = () => { clearTimeout(OV.rt); OV.rt = setTimeout(() => $("#ovSvg") ? ovDraw() : (window.onresize = null), 150); };
+  $("#ovMode").onclick = e => { const b = e.target.closest("[data-m]"); if (b && (b.dataset.m === "1") !== OV.align) { OV.align = b.dataset.m === "1"; viewFlowMap(); } };
+  ovBind();
 }
-function ovRowY(el, box){ const r = el.getBoundingClientRect(); return r.top - box.top + Math.min(22, r.height / 2); }
-function ovDraw(){
-  const ov = $("#ov"), svg = $("#ovSvg"); if (!ov || !svg) return;
-  const box = ov.getBoundingClientRect(), W = box.width, H = ov.scrollHeight, links = [];
-  ov.querySelectorAll(".ovr").forEach(el => { const s = FLOW_BY.get(el.dataset.k.split("#")[0]).sid.get(el.dataset.k.split("#")[1]);
-    s.xout.forEach(L => { const to = document.getElementById("ov-" + L.b.key); if (to) links.push({ L, y1: ovRowY(el, box), y2: ovRowY(to, box) }); }); });
-  /* lanes: shortest spans first, each takes the innermost lane it does not overlap */
-  links.sort((p, q) => Math.abs(p.y2 - p.y1) - Math.abs(q.y2 - q.y1)); const lanes = [], NL = 9, GAP = 4;
-  links.forEach(k => { const lo = Math.min(k.y1, k.y2) - 6, hi = Math.max(k.y1, k.y2) + 6; let i = 0;
-    for (; i < NL - 1; i++) if (!(lanes[i] || []).some(([a, b]) => lo < b && hi > a)) break;
-    (lanes[i] || (lanes[i] = [])).push([lo, hi]); k.x = W - 32 + i * GAP; });
-  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const ex = W - 34;
-  svg.innerHTML = `<defs>${Object.keys(FKIND).map(k => `<marker id="ovm-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="k-${k}"/></marker>`).join("")}</defs>`
-    + links.map(({ L, y1, y2, x }) => { const d = y2 > y1 ? 1 : -1, r = Math.min(6, Math.abs(y2 - y1) / 2);
-      return `<path class="k-${L.kind}" data-a="${esc(L.a.key)}" data-b="${esc(L.b.key)}" d="M${ex} ${y1} H${x - r} Q${x} ${y1} ${x} ${y1 + d * r} V${y2 - d * r} Q${x} ${y2} ${x - r} ${y2} H${ex + 2}" marker-end="url(#ovm-${L.kind})"><title>${esc(L.a.term)} → ${esc(L.b.term)}：${esc(L.label)}</title></path>`; }).join("");
-  if (OV.sel) ovSel(OV.sel, true);
+function ovApply(){ const l = $("#oml0"); if (!l) return; l.style.transform = `translate(${OV.x}px,${OV.y}px) scale(${OV.z})`; l.classList.toggle("far", OV.z < .3);
+  if (!OV.raf) OV.raf = requestAnimationFrame(() => { OV.raf = 0; ovOverlay(); }); }
+/* screen-space labels: theme names along the top, years down the left, readable at any zoom */
+function ovOverlay(){
+  const o = $("#omo"), v = $("#omv"); if (!o || !v) return; const vw = v.clientWidth, vh = v.clientHeight, z = OV.z, C = OVC; let h = "";
+  if (z < .3) { AREAS.forEach(a => { const cs = OV.cols.filter(f => f.area === a.name); if (!cs.length) return;
+      const x0 = OV.x + OV.X(cs[0]) * z, x1 = OV.x + (OV.X(cs[cs.length - 1]) + C.boxW) * z;
+      h += `<span class="oma" style="left:${Math.max(0, x0)}px;width:${Math.max(0, Math.min(vw, x1) - Math.max(0, x0))}px;--ac:${a.ac}">${a.name}・${cs.length}テーマ</span>`; }); }
+  else OV.cols.forEach(f => { const x = OV.x + OV.X(f) * z, w = C.boxW * z; if (x + w < 0 || x > vw) return;
+      h += `<span class="omt" data-of="${esc(f.id)}" style="left:${x}px;width:${w}px;--ac:${areaByName(f.area).ac}">${esc(ftShort(f))}</span>`; });
+  if (OV.align) { let last = -99; OV.ticks.forEach(([y, yr]) => { const sy = OV.y + y * z; if (sy < 26 || sy > vh - 8 || sy - last < 18) return; last = sy;
+      h += `<span class="omy" style="top:${sy}px">${yr}</span>`; }); }
+  o.innerHTML = h;
 }
-function ovSel(k, keep){
-  const ov = $("#ov"); if (!ov) return;
-  if (!keep && OV.sel === k) k = null; OV.sel = k;
-  ov.classList.toggle("selecting", !!k);
-  ov.querySelectorAll(".ovr.on,.ovr.rel").forEach(el => el.classList.remove("on", "rel"));
-  ov.querySelectorAll("path.lit").forEach(el => el.classList.remove("lit"));
+function ovClamp(){ const v = $("#omv"); if (!v) return; const vw = v.clientWidth, vh = v.clientHeight, w = OV.W * OV.z, h = OV.H * OV.z;
+  OV.x = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, OV.x)); OV.y = h <= vh ? Math.min(0, Math.max(vh - h, OV.y)) : Math.min(0, Math.max(vh - h, OV.y)); if (h <= vh) OV.y = 0; }
+function ovZoom(z, cx, cy){ const v = $("#omv"), r = v.getBoundingClientRect(); cx = cx ?? r.width / 2; cy = cy ?? r.height / 2;
+  const fit = r.width / OV.W, nz = Math.min(1.6, Math.max(fit * .9, z)); OV.x = cx - (cx - OV.x) * nz / OV.z; OV.y = cy - (cy - OV.y) * nz / OV.z; OV.z = nz; ovClamp(); ovApply(); ovSettle(); }
+function ovFit(){ const v = $("#omv"); OV.z = v.clientWidth / OV.W; OV.x = 0; OV.y = 0; ovClamp(); ovApply(); }
+let OV_T = 0;
+function ovSettle(){ const l = $("#oml0"); if (!l) return; l.classList.add("moving"); clearTimeout(OV_T); OV_T = setTimeout(() => l.classList.remove("moving"), 220); }
+function ovBind(){
+  const v = $("#omv"), P = new Map(); let start = null, pinch = null;
+  const fitH = () => { const tb = document.querySelector(".tabbar"); v.style.height = Math.max(320, innerHeight - v.getBoundingClientRect().top - window.scrollY - (tb ? tb.offsetHeight : 0) - 12) + "px"; };
+  window.scrollTo({ top: 0 }); fitH();
+  if (OV.keep && OV.z) { OV.keep = false; ovClamp(); ovApply(); if (OV.sel0) ovSel(OV.sel0); } else ovFit();
+  v.addEventListener("pointerdown", e => { v.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (P.size === 1) start = { x: e.clientX, y: e.clientY, ox: OV.x, oy: OV.y, t: Date.now(), moved: false, target: e.target };
+    if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: OV.z }; if (start) start.moved = true; } });
+  v.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = v.getBoundingClientRect();
+    if (P.size >= 2 && pinch) { const [a, b] = [...P.values()]; ovZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); return; }
+    if (start) { const dx = e.clientX - start.x, dy = e.clientY - start.y; if (!start.moved && Math.hypot(dx, dy) < 8) return; start.moved = true;
+      OV.x = start.ox + dx; OV.y = start.oy + dy; ovClamp(); ovApply(); ovSettle(); } });
+  const up = e => { P.delete(e.pointerId); if (P.size < 2) pinch = null;
+    if (P.size === 0 && start) { const s0 = start; start = null; if (!s0.moved && Date.now() - s0.t < 500) ovTap(s0.target, { x: e.clientX, y: e.clientY }); }
+    else if (P.size === 1) { const [q] = [...P.values()]; start = { x: q.x, y: q.y, ox: OV.x, oy: OV.y, t: 0, moved: true }; } };
+  v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+  v.addEventListener("wheel", e => { e.preventDefault(); const r = v.getBoundingClientRect();
+    if (e.ctrlKey) ovZoom(OV.z * Math.exp(-e.deltaY / 150), e.clientX - r.left, e.clientY - r.top);   // trackpad pinch / ctrl+wheel
+    else { OV.x -= e.shiftKey ? e.deltaY : e.deltaX; OV.y -= e.shiftKey ? 0 : e.deltaY; ovClamp(); ovApply(); ovSettle(); } }, { passive: false });
+  v.addEventListener("dblclick", e => { const r = v.getBoundingClientRect(); ovZoom(OV.z * 2.2, e.clientX - r.left, e.clientY - r.top); });
+  $("#omIn").onclick = () => ovZoom(OV.z * 1.8); $("#omOut").onclick = () => ovZoom(OV.z / 1.8); $("#omFit").onclick = ovFit;
+  ["omIn", "omOut", "omFit"].forEach(id => $("#" + id).addEventListener("pointerdown", e => e.stopPropagation()));
+  window.onresize = () => { if (!$("#omv")) { window.onresize = null; return; } fitH(); ovClamp(); ovApply(); };
+}
+function ovTap(t, ev){
+  if (ev) { const hit = document.elementsFromPoint(ev.x, ev.y).find(el => el.closest && el.closest(".omt,.omb,path[data-a]")); if (hit) t = hit; }
+  const h = t.closest && t.closest("[data-of]"); if (h) { OV.sel0 = null; deckOpen(FLOW_BY.get(h.dataset.of), null, "map"); return; }
+  const b = t.closest && t.closest(".omb"); const p = !b && t.closest && t.closest("path[data-a]");
+  if (b) { const [fid, sid] = b.dataset.k.split("#"); OV.sel0 = b.dataset.k; ovSel(b.dataset.k); deckOpen(FLOW_BY.get(fid), sid, "map"); }
+  else if (p) ovSel(p.dataset.a);
+  else ovSel(null);
+}
+function ovSel(k){
+  const l = $("#oml0"); if (!l) return; OV.sel = k;
+  l.classList.toggle("sel", !!k);
+  l.querySelectorAll(".on,.rel,.lit").forEach(el => el.classList.remove("on", "rel", "lit"));
   if (!k) return;
-  document.getElementById("ov-" + k)?.classList.add("on");
-  ov.querySelectorAll("path[data-a]").forEach(p => { if (p.dataset.a === k || p.dataset.b === k) { p.classList.add("lit"); p.parentNode.appendChild(p);
-    document.getElementById("ov-" + (p.dataset.a === k ? p.dataset.b : p.dataset.a))?.classList.add("rel"); } });
-}
-function ovJump(k){
-  const el = document.getElementById("ov-" + k); if (!el) { openSheet("f:" + k); return; }
-  el.scrollIntoView({ block: "center", behavior: Math.abs(el.getBoundingClientRect().top) > 2500 ? "auto" : "smooth" }); ovSel(k, true); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  l.querySelector(`.omb[data-k="${CSS.escape(k)}"]`)?.classList.add("on");
+  l.querySelectorAll(`path[data-a="${CSS.escape(k)}"],path[data-b="${CSS.escape(k)}"]`).forEach(p => { p.classList.add("lit"); p.parentNode.appendChild(p);
+    l.querySelector(`.omb[data-k="${CSS.escape(p.dataset.a === k ? p.dataset.b : p.dataset.a)}"]`)?.classList.add("rel"); });
 }
 
 /* ---- one flow: timeline ---- */
@@ -1530,12 +1577,13 @@ function flowRefHTML(term){ const ss = flowsForTerm(term); return ss.length ? `<
 
 /* ---- animated slides ---- */
 const DK = { f: null, slides: [], si: 0, rv: 0 };
-function deckOpen(f){
-  DK.f = f; DK.si = 0; DK.rv = 0;
+function deckOpen(f, sid, back){
+  DK.f = f; DK.si = 0; DK.rv = 0; DK.back = back || null;
   DK.slides = [{ t: "title" }].concat(phasesOf(f).map(p => ({ t: "phase", p }))).concat([{ t: "chain" }, { t: "tips" }]);
+  if (sid) DK.slides.forEach((sl, i) => { const k = sl.t === "phase" ? sl.p.steps.findIndex(s => s.id === sid) : -1; if (k >= 0) { DK.si = i; DK.rv = k + 1; } });
   chrome("quiz"); document.body.classList.add("decking"); deckRender();
 }
-function deckClose(){ document.body.classList.remove("decking"); viewFlow(DK.f.id); }
+function deckClose(){ document.body.classList.remove("decking"); if (DK.back === "map") { OV.keep = true; viewFlowMap(); } else viewFlow(DK.f.id); }
 function deckRender(){
   const f = DK.f, sl = DK.slides[DK.si], a = areaByName(f.area), N = DK.slides.length;
   const top = `<div class="qtop"><button class="xbtn" id="dkX" aria-label="閉じる">×</button><div class="pbar"><i style="width:${(DK.si + 1) / N * 100}%"></i></div><span class="qcount">${DK.si + 1}/${N}</span></div>`;
@@ -1555,12 +1603,12 @@ function deckRender(){
     main = `<div class="dk-tips"><span class="eyebrow">並び替えのコツ</span>${(f.tips || ["因果の矢印をたどって、順番を自分で説明できるか確かめよう。"]).map((t, i) => `<div class="essence gpt" style="animation-delay:${i * .2}s">${lk(t)}</div>`).join("")}
       <button class="btn block" id="dkQuiz" style="margin-top:14px">この流れの問題を解く</button></div>`;
   }
-  $("#app").innerHTML = top + `<div class="dk" id="dk">${main}</div>`;
+  $("#app").innerHTML = top + `<div class="dk" id="dk">${main}</div>`; window.scrollTo({ top: 0 });
   act(`<button class="btn ghost" id="dkPrev" ${DK.si === 0 && DK.rv === 0 ? "disabled" : ""}>‹ 戻る</button><button class="btn" id="dkNext">${DK.si === N - 1 ? "閉じる" : "次へ ›"}</button>`);
   $("#dkX").onclick = deckClose; $("#dkPrev").onclick = deckPrev; $("#dkNext").onclick = deckNext;
   $("#dk").onclick = e => { if (e.target.closest(".kw,button,.fterm")) { const t = e.target.closest("[data-st]"); if (t) openSheet("f:" + t.dataset.st); return; } deckNext(); };
   if ($("#dkQuiz")) $("#dkQuiz").onclick = e => { e.stopPropagation(); document.body.classList.remove("decking"); fqStart(fqFlow(f), f.title, f.id); };
-  if (sl.t === "phase") requestAnimationFrame(() => { deckFar(sl.p.steps); const last = $("#dkStage")?.lastElementChild; last && last.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  if (sl.t === "phase") requestAnimationFrame(() => { deckFar(sl.p.steps); deckScroll(); });
 }
 function deckCard(f, s, k, fresh){
   const prev = k ? f.steps[s.i - 1] : null;
@@ -1588,9 +1636,28 @@ function deckFar(ss){
 }
 function deckNext(){
   const sl = DK.slides[DK.si];
-  if (sl.t === "phase" && DK.rv < sl.p.steps.length) { DK.rv++; return deckRender(); }
+  if (sl.t === "phase" && DK.rv < sl.p.steps.length) { DK.rv++; return deckReveal(sl); }
   if (DK.si >= DK.slides.length - 1) return deckClose();
   DK.si++; DK.rv = DK.slides[DK.si].t === "phase" ? 1 : 0; deckRender();
+}
+/* add the next card in place (no full redraw, so the page does not jump), then bring it into view above the bottom buttons */
+function deckReveal(sl){
+  const stage = $("#dkStage"); if (!stage) return deckRender();
+  stage.querySelectorAll(".fresh").forEach(el => el.classList.remove("fresh"));
+  const k = DK.rv - 1, s = sl.p.steps[k]; stage.insertAdjacentHTML("beforeend", deckCard(DK.f, s, k, true));
+  const hint = $("#dk .dk-hint"); if (hint) { if (DK.rv >= sl.p.steps.length) hint.remove(); else hint.textContent = "タップで次の出来事へ"; }
+  const pv = $("#dkPrev"); if (pv) pv.disabled = false;
+  requestAnimationFrame(() => { deckFar(sl.p.steps); deckScroll(); });
+}
+function deckScroll(){
+  const stage = $("#dkStage"); const card = stage && stage.lastElementChild; if (!card) return;
+  const lead = card.previousElementSibling && card.previousElementSibling.classList.contains("dk-arrow") ? card.previousElementSibling : card;
+  const ab = $(".actbar"), bottom = innerHeight - (ab && ab.offsetHeight ? ab.offsetHeight : 90) - 12, top = 70;
+  const r = card.getBoundingClientRect(), rt = lead.getBoundingClientRect().top;
+  if (r.bottom <= bottom && rt >= top) return;   // already fully visible
+  /* show the arrow and as much of the card as fits; never push the card's top out of view */
+  const dy = Math.min(r.bottom - bottom, rt - top);
+  window.scrollBy({ top: dy, behavior: "smooth" });
 }
 function deckPrev(){
   const sl = DK.slides[DK.si];
@@ -2186,7 +2253,9 @@ function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.ad
   else go("home");
   hideSplash();
   const idle = window.requestIdleCallback || (f => setTimeout(f, 600));
-  idle(() => { if (!LINK) buildLinks(); idle(() => { if (!SIDX) buildIndex(); idle(() => loadFlows()); }); });
+  /* warm-up while idle, one small slice at a time (flows load only when opened) */
+  const slice = d => { if (SIDX) return; const end = performance.now() + Math.min(12, d && d.timeRemaining ? d.timeRemaining() : 12); if (!buildIndex(() => performance.now() > end)) idle(slice); };
+  setTimeout(() => idle(() => { if (!LINK) buildLinks(); idle(slice); }), 1200);
 })();
 </script>
 </body>
