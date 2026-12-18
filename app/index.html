@@ -1485,6 +1485,7 @@ function qOrder(pool){
   for (let t = 0; t < 40; t++) {
     const ss = shuffle(pool.slice()).slice(0, 3);
     if (ss.length < 3) return null;
+    if (new Set(ss.map(s => s.term)).size < 3) continue;   // the same event can sit in two flows
     const ys = ss.map(s => s.sort).sort((a, b) => a - b);
     if (ys[1] - ys[0] >= .9 && ys[2] - ys[1] >= .9) return { type: "order", ss };
   }
