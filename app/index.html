@@ -1481,7 +1481,7 @@ const KANA = ["ア", "イ", "ウ", "エ"];
 function permutations(a){ if (a.length <= 1) return [a]; return a.flatMap((x, i) => permutations(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p))); }
 function qOrder(pool){
   // three events, at least about a year apart so the order is unambiguous; skip events with no fixed date (「1980年代」など)
-  pool = pool.filter(s => !s.noorder && !/年代|頃|ごろ/.test(s.date || ""));
+  pool = pool.filter(s => !s.noorder && !/年代|頃|ごろ|世紀/.test(s.date || ""));
   for (let t = 0; t < 40; t++) {
     const ss = shuffle(pool.slice()).slice(0, 3);
     if (ss.length < 3) return null;
