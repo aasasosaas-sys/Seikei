@@ -483,6 +483,21 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 .omctl{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
 .omctl button{min-width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:0 10px}
 .flowcard{content-visibility:auto;contain-intrinsic-size:auto 170px}.ftl .fstep{content-visibility:auto;contain-intrinsic-size:auto 220px}
+/* exam keyword emphasis in slides */
+:root{--mk:rgba(255,206,0,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk:rgba(255,196,0,.32)}}
+:root[data-theme="dark"],:root[data-high="1"]{--mk:rgba(240,196,90,.34)}
+.dkm{color:inherit;font-weight:800;background:linear-gradient(transparent 52%,var(--mk) 52%) no-repeat 0 0/0 100%;animation:dkmark .55s calc(var(--i) * .35s) ease-out forwards;border-radius:2px}
+@keyframes dkmark{to{background-size:100% 100%}}
+.dkf{display:inline-block;font-size:10px;font-weight:800;line-height:1;color:#b07d0a;border:1px solid currentColor;border-radius:999px;padding:2px 5px;margin:0 2px;vertical-align:.4em;opacity:0;animation:pop .35s calc(var(--i,0) * .35s + .35s) forwards}
+:root[data-high="1"] .dkf{color:#f0c45a}
+.dkf.own{vertical-align:.25em;margin-left:8px;font-size:10.5px}
+.dk-card.em .fterm{animation:dkglow 1s ease-out}
+@keyframes dkglow{0%{text-shadow:0 0 0 transparent}40%{text-shadow:0 0 14px var(--mk)}100%{text-shadow:0 0 0 transparent}}
+.dk-pt{display:none;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:13.5px;line-height:1.6}
+.dk-pt b{display:inline-block;font-size:11px;color:var(--accent);margin-right:8px;letter-spacing:.05em}
+.dk-card.em .dk-pt{display:block;animation:fadeup .45s 1.1s both}
+.dk-card.done .dkm{animation:none;background-size:100% 100%}.dk-card.done .dkf{animation:none;opacity:1}.dk-card.done .fterm{animation:none}.dk-card.done .dk-pt{animation:none}
 </style>
 </head>
 <body>
@@ -1576,9 +1591,34 @@ function flowsForTerm(term){ if (!FLOWS) return []; const out = []; termCores(te
 function flowRefHTML(term){ const ss = flowsForTerm(term); return ss.length ? `<div class="sect"><span class="eyebrow">流れの中で</span>${ss.map(s => `<button class="card fref" data-sact="fstep" data-k="${esc(s.key)}"><small>${esc(s.f.title)}・${esc(s.date || "")}</small><b>${esc(s.term)}</b><span>${esc(s.what)}</span></button>`).join("")}</div>` : ""; }
 
 /* ---- animated slides ---- */
-const DK = { f: null, slides: [], si: 0, rv: 0 };
+const DK = { f: null, slides: [], si: 0, rv: 0, em: 0 };
+/* exam weight of a term = number of distinct past-exam questions (本試・追試 2010–2026) it appeared in */
+let TERMF = null;
+function termFreq(){ if (TERMF) return TERMF; const src = new Map();
+  CARDS.forEach(c => { const st = src.get(c.term) || src.set(c.term, new Set()).get(c.term); (c.sources || []).forEach(x => st.add(x)); });
+  TERMF = new Map([...src].map(([k, v]) => [k, v.size])); return TERMF; }
+/* keywords of a step: past-exam terms in its text, most-asked first (max 3) + how often the step's own term was asked */
+function stepKeys(s){
+  if (s._keys) return s._keys; if (!LINK) buildLinks(); const F = termFreq(), seen = new Map();
+  const asTerm = v => { const t = LINK.map.get(String(v).trim()); return t && t.type === "term" ? t.term : null; };
+  const self = new Set([s.term].concat((String(s.term).match(/^(.+?)[（(](.+?)[）)]$/) || []).slice(1)).map(asTerm).filter(Boolean));
+  const own = Math.max(0, ...[...self].map(t => F.get(t) || 0));
+  ((s.what || "") + "\n" + (s.result || "")).replace(LINK.re, m => { const t = asTerm(m); if (t && !self.has(t) && !seen.has(t) && F.get(t)) seen.set(t, { m, f: F.get(t) }); return m; });
+  return s._keys = { own, keys: [...seen.values()].sort((a, b) => b.f - a.f).slice(0, 3) };
+}
+/* emphasise a card: marker over its exam keywords, glow on the term, show the point. anim=false for cards already seen */
+function deckEmph(card, anim){
+  if (!card || card.classList.contains("em")) return; const s = DK.f.sid.get(card.dataset.s); if (!s) return;
+  const { own, keys } = stepKeys(s);
+  keys.forEach((k, i) => { const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(".dk-txt") && !n.parentElement.closest(".dkm") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    for (let n; (n = tw.nextNode());) { const at = n.data.indexOf(k.m); if (at < 0) continue;
+      const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + k.m.length); const mk = document.createElement("mark"); mk.className = "dkm"; mk.style.setProperty("--i", i + 1); r.surroundContents(mk);
+      mk.insertAdjacentHTML("afterend", `<sup class="dkf" style="--i:${i + 1}">過去問${k.f}回</sup>`); break; } });
+  if (own) card.querySelector(".fterm")?.insertAdjacentHTML("afterend", `<span class="dkf own">過去問${own}回</span>`);
+  card.classList.add("em"); if (!anim) card.classList.add("done");
+}
 function deckOpen(f, sid, back){
-  DK.f = f; DK.si = 0; DK.rv = 0; DK.back = back || null;
+  DK.f = f; DK.si = 0; DK.rv = 0; DK.em = 0; DK.back = back || null;
   DK.slides = [{ t: "title" }].concat(phasesOf(f).map(p => ({ t: "phase", p }))).concat([{ t: "chain" }, { t: "tips" }]);
   if (sid) DK.slides.forEach((sl, i) => { const k = sl.t === "phase" ? sl.p.steps.findIndex(s => s.id === sid) : -1; if (k >= 0) { DK.si = i; DK.rv = k + 1; } });
   chrome("quiz"); document.body.classList.add("decking"); deckRender();
@@ -1595,7 +1635,7 @@ function deckRender(){
   } else if (sl.t === "phase") {
     const ss = sl.p.steps;
     main = `<div class="dk-phase"><span class="eyebrow">${esc(sl.p.name || "流れ")}</span><div class="dk-stage" id="dkStage">${ss.slice(0, DK.rv).map((s, k) => deckCard(f, s, k, k === DK.rv - 1)).join("")}</div>
-      ${DK.rv < ss.length ? `<div class="dk-hint">${DK.rv ? "タップで次の出来事へ" : "タップで始める"}</div>` : ""}<svg class="dk-svg" id="dkSvg"></svg></div>`;
+      <div class="dk-hint">${dkHint(sl)}</div><svg class="dk-svg" id="dkSvg"></svg></div>`;
   } else if (sl.t === "chain") {
     main = `<div class="dk-chain"><span class="eyebrow">まとめ：因果のチェーン</span>${f.steps.map((s, i) => { const l = i ? (f.out.get(f.steps[i - 1].id) || []).find(x => x.to === s.id) : null;
       return `${i ? `<div class="dk-cl k-${l ? l.kind : "none"}" style="animation-delay:${i * .18 - .09}s">${l ? esc(l.label) : ""}</div>` : ""}<div class="dk-cs" style="animation-delay:${i * .18}s"><small>${esc(s.date || "")}</small><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button></div>`; }).join("")}</div>`;
@@ -1608,7 +1648,8 @@ function deckRender(){
   $("#dkX").onclick = deckClose; $("#dkPrev").onclick = deckPrev; $("#dkNext").onclick = deckNext;
   $("#dk").onclick = e => { if (e.target.closest(".kw,button,.fterm")) { const t = e.target.closest("[data-st]"); if (t) openSheet("f:" + t.dataset.st); return; } deckNext(); };
   if ($("#dkQuiz")) $("#dkQuiz").onclick = e => { e.stopPropagation(); document.body.classList.remove("decking"); fqStart(fqFlow(f), f.title, f.id); };
-  if (sl.t === "phase") requestAnimationFrame(() => { deckFar(sl.p.steps); deckScroll(); });
+  if (sl.t === "phase") { $("#dkStage").querySelectorAll(".dk-card").forEach((c, i) => { if (i < DK.rv - 1 || DK.em === DK.rv) deckEmph(c, false); });
+    requestAnimationFrame(() => { deckFar(sl.p.steps); deckScroll(); }); }
 }
 function deckCard(f, s, k, fresh){
   const prev = k ? f.steps[s.i - 1] : null;
@@ -1616,7 +1657,8 @@ function deckCard(f, s, k, fresh){
   const ins = (f.into.get(s.id) || []).filter(x => !prev || x.from !== prev.id);
   return `${k ? `<div class="dk-arrow k-${l ? l.kind : "none"} ${fresh ? "fresh" : ""}"><i></i>${l ? `<span><em>${FKIND[l.kind] || ""}</em>${esc(l.label)}</span>` : ""}</div>` : (s.i > 0 ? (() => { const pl = (f.out.get(f.steps[s.i - 1].id) || []).find(x => x.to === s.id); return `<div class="dk-from ${fresh ? "fresh" : ""}">前の章：${esc(f.steps[s.i - 1].term)}${pl ? ` → ${esc(pl.label)}` : ""}</div>`; })() : "")}
     <div class="dk-card ${fresh ? "fresh" : ""}" data-s="${esc(s.id)}"><div class="dk-date">${esc(s.date || "")}</div><button class="fterm" data-st="${esc(s.key)}">${esc(s.term)}</button>
-      <p>${lk(s.what, s.term)}</p>${s.result ? `<p class="dk-res">→ ${lk(s.result, s.term)}</p>` : ""}
+      <p class="dk-txt">${lk(s.what, s.term)}</p>${s.result ? `<p class="dk-res dk-txt">→ ${lk(s.result, s.term)}</p>` : ""}
+      ${s.point ? `<div class="dk-pt"><b>ポイント</b>${lk(s.point, s.term)}</div>` : ""}
       ${ins.map(x => `<button class="dk-far k-${x.kind}" data-sact="fstep" data-k="${esc(f.id + "#" + x.from)}">↖ ${esc(f.sid.get(x.from).term)}が${FKIND[x.kind] || "原因"}：${esc(x.label)}</button>`).join("")}
       ${s.xin.length || s.xout.length ? `<div class="fxs dk-x">${xnotes(s)}</div>` : ""}</div>`;
 }
@@ -1636,16 +1678,20 @@ function deckFar(ss){
 }
 function deckNext(){
   const sl = DK.slides[DK.si];
+  if (sl.t === "phase" && DK.rv > 0 && DK.em !== DK.rv) {   // first tap on a card: highlight its exam keywords
+    DK.em = DK.rv; deckEmph($("#dkStage")?.lastElementChild, true); const h = $("#dk .dk-hint"); if (h) h.textContent = dkHint(sl);
+    return requestAnimationFrame(deckScroll); }
   if (sl.t === "phase" && DK.rv < sl.p.steps.length) { DK.rv++; return deckReveal(sl); }
   if (DK.si >= DK.slides.length - 1) return deckClose();
-  DK.si++; DK.rv = DK.slides[DK.si].t === "phase" ? 1 : 0; deckRender();
+  DK.si++; DK.em = 0; DK.rv = DK.slides[DK.si].t === "phase" ? 1 : 0; deckRender();
 }
 /* add the next card in place (no full redraw, so the page does not jump), then bring it into view above the bottom buttons */
+function dkHint(sl){ return !DK.rv ? "タップで始める" : DK.em !== DK.rv ? "タップで過去問のキーワードを確認" : DK.rv < sl.p.steps.length ? "タップで次の出来事へ" : "タップで次へ"; }
 function deckReveal(sl){
   const stage = $("#dkStage"); if (!stage) return deckRender();
   stage.querySelectorAll(".fresh").forEach(el => el.classList.remove("fresh"));
   const k = DK.rv - 1, s = sl.p.steps[k]; stage.insertAdjacentHTML("beforeend", deckCard(DK.f, s, k, true));
-  const hint = $("#dk .dk-hint"); if (hint) { if (DK.rv >= sl.p.steps.length) hint.remove(); else hint.textContent = "タップで次の出来事へ"; }
+  const hint = $("#dk .dk-hint"); if (hint) hint.textContent = dkHint(sl);
   const pv = $("#dkPrev"); if (pv) pv.disabled = false;
   requestAnimationFrame(() => { deckFar(sl.p.steps); deckScroll(); });
 }
@@ -1661,9 +1707,9 @@ function deckScroll(){
 }
 function deckPrev(){
   const sl = DK.slides[DK.si];
-  if (sl.t === "phase" && DK.rv > 1) { DK.rv--; return deckRender(); }
+  if (sl.t === "phase" && DK.rv > 1) { DK.rv--; DK.em = DK.rv; return deckRender(); }
   if (DK.si === 0) return;
-  DK.si--; const p = DK.slides[DK.si]; DK.rv = p.t === "phase" ? p.p.steps.length : 0; deckRender();
+  DK.si--; const p = DK.slides[DK.si]; DK.rv = p.t === "phase" ? p.p.steps.length : 0; DK.em = DK.rv; deckRender();
 }
 
 /* ---- questions ---- */
