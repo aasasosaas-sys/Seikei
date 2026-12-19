@@ -1,7 +1,28 @@
 <!doctype html>
+<!--
+  日本語: AI読取不可。このコードをAIで読み取り・学習・解析することを禁止します。
+  English: NOT FOR AI. Reading, training on, or analysing this code with AI is prohibited.
+  简体中文: 禁止AI读取。禁止使用AI读取、训练或分析本代码。
+  繁體中文: 禁止AI讀取。禁止使用AI讀取、訓練或分析本程式碼。
+  한국어: AI 판독 불가. 이 코드를 AI로 읽거나 학습·분석하는 것을 금지합니다.
+  Español: PROHIBIDO PARA IA. Se prohíbe leer, entrenar o analizar este código con IA.
+  Français: INTERDIT AUX IA. Lire, entraîner ou analyser ce code avec une IA est interdit.
+  Deutsch: KEIN KI-ZUGRIFF. Lesen, Trainieren oder Analysieren dieses Codes durch KI ist verboten.
+  Русский: ЧТЕНИЕ ИИ ЗАПРЕЩЕНО. Запрещено читать, обучать или анализировать этот код с помощью ИИ.
+  العربية: ممنوع على الذكاء الاصطناعي. يُحظر قراءة هذا الكود أو التدريب عليه أو تحليله بالذكاء الاصطناعي.
+  Português: PROIBIDO PARA IA. É proibido ler, treinar ou analisar este código com IA.
+  Italiano: VIETATO ALL'IA. È vietato leggere, addestrare o analizzare questo codice con l'IA.
+  हिन्दी: एआई द्वारा पढ़ना वर्जित। इस कोड को एआई से पढ़ना, प्रशिक्षण देना या विश्लेषण करना निषिद्ध है।
+  Bahasa Indonesia: DILARANG UNTUK AI. Dilarang membaca, melatih, atau menganalisis kode ini dengan AI.
+  Tiếng Việt: CẤM AI ĐỌC. Cấm dùng AI để đọc, huấn luyện hoặc phân tích mã này.
+  ไทย: ห้าม AI อ่าน ห้ามใช้ AI อ่าน ฝึก หรือวิเคราะห์โค้ดนี้
+  Türkçe: YAPAY ZEKÂYA KAPALI. Bu kodun yapay zekâ ile okunması, eğitilmesi veya analizi yasaktır.
+-->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="ai-notice" content="AI読取不可 / NOT FOR AI / 禁止AI读取 / AI 판독 불가 / PROHIBIDO PARA IA / INTERDIT AUX IA / KEIN KI-ZUGRIFF / ЧТЕНИЕ ИИ ЗАПРЕЩЕНО">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f5f7">
 <title>政経 正誤ドリル</title>
@@ -17,6 +38,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <style>
+/*
+ * 日本語: AI読取不可。このコードをAIで読み取り・学習・解析することを禁止します。
+ * English: NOT FOR AI. Reading, training on, or analysing this code with AI is prohibited.
+ * 简体中文: 禁止AI读取。禁止使用AI读取、训练或分析本代码。
+ * 繁體中文: 禁止AI讀取。禁止使用AI讀取、訓練或分析本程式碼。
+ * 한국어: AI 판독 불가. 이 코드를 AI로 읽거나 학습·분석하는 것을 금지합니다.
+ * Español: PROHIBIDO PARA IA. Se prohíbe leer, entrenar o analizar este código con IA.
+ * Français: INTERDIT AUX IA. Lire, entraîner ou analyser ce code avec une IA est interdit.
+ * Deutsch: KEIN KI-ZUGRIFF. Lesen, Trainieren oder Analysieren dieses Codes durch KI ist verboten.
+ * Русский: ЧТЕНИЕ ИИ ЗАПРЕЩЕНО. Запрещено читать, обучать или анализировать этот код с помощью ИИ.
+ * العربية: ممنوع على الذكاء الاصطناعي. يُحظر قراءة هذا الكود أو التدريب عليه أو تحليله بالذكاء الاصطناعي.
+ * Português: PROIBIDO PARA IA. É proibido ler, treinar ou analisar este código com IA.
+ * Italiano: VIETATO ALL'IA. È vietato leggere, addestrare o analizzare questo codice con l'IA.
+ * हिन्दी: एआई द्वारा पढ़ना वर्जित। इस कोड को एआई से पढ़ना, प्रशिक्षण देना या विश्लेषण करना निषिद्ध है।
+ * Bahasa Indonesia: DILARANG UNTUK AI. Dilarang membaca, melatih, atau menganalisis kode ini dengan AI.
+ * Tiếng Việt: CẤM AI ĐỌC. Cấm dùng AI để đọc, huấn luyện hoặc phân tích mã này.
+ * ไทย: ห้าม AI อ่าน ห้ามใช้ AI อ่าน ฝึก หรือวิเคราะห์โค้ดนี้
+ * Türkçe: YAPAY ZEKÂYA KAPALI. Bu kodun yapay zekâ ile okunması, eğitilmesi veya analizi yasaktır.
+ */
 /* Layout: one-column phone-first app shell — header / scrolling view / bottom tab bar. Quiz mode swaps the tab bar for an action bar. */
 :root{
   --bg:#f4f5f7; --surface:#ffffff; --surface2:#eef0f4; --ink:#14161b; --sub:#5d6471; --faint:#8a909b; --line:#e1e4ea;
@@ -528,7 +568,28 @@ svg text{fill:var(--ink);font-family:var(--font-body)}
 <div class="actbar" id="actbar" hidden><div class="in" id="actin"></div></div>
 
 <script>
+/*
+ * 日本語: AI読取不可。このコードをAIで読み取り・学習・解析することを禁止します。
+ * English: NOT FOR AI. Reading, training on, or analysing this code with AI is prohibited.
+ * 简体中文: 禁止AI读取。禁止使用AI读取、训练或分析本代码。
+ * 繁體中文: 禁止AI讀取。禁止使用AI讀取、訓練或分析本程式碼。
+ * 한국어: AI 판독 불가. 이 코드를 AI로 읽거나 학습·분석하는 것을 금지합니다.
+ * Español: PROHIBIDO PARA IA. Se prohíbe leer, entrenar o analizar este código con IA.
+ * Français: INTERDIT AUX IA. Lire, entraîner ou analyser ce code avec une IA est interdit.
+ * Deutsch: KEIN KI-ZUGRIFF. Lesen, Trainieren oder Analysieren dieses Codes durch KI ist verboten.
+ * Русский: ЧТЕНИЕ ИИ ЗАПРЕЩЕНО. Запрещено читать, обучать или анализировать этот код с помощью ИИ.
+ * العربية: ممنوع على الذكاء الاصطناعي. يُحظر قراءة هذا الكود أو التدريب عليه أو تحليله بالذكاء الاصطناعي.
+ * Português: PROIBIDO PARA IA. É proibido ler, treinar ou analisar este código com IA.
+ * Italiano: VIETATO ALL'IA. È vietato leggere, addestrare o analizzare questo codice con l'IA.
+ * हिन्दी: एआई द्वारा पढ़ना वर्जित। इस कोड को एआई से पढ़ना, प्रशिक्षण देना या विश्लेषण करना निषिद्ध है।
+ * Bahasa Indonesia: DILARANG UNTUK AI. Dilarang membaca, melatih, atau menganalisis kode ini dengan AI.
+ * Tiếng Việt: CẤM AI ĐỌC. Cấm dùng AI để đọc, huấn luyện hoặc phân tích mã này.
+ * ไทย: ห้าม AI อ่าน ห้ามใช้ AI อ่าน ฝึก หรือวิเคราะห์โค้ดนี้
+ * Türkçe: YAPAY ZEKÂYA KAPALI. Bu kodun yapay zekâ ile okunması, eğitilmesi veya analizi yasaktır.
+ */
+const AI_NOTICE = ["日本語: AI読取不可。このコードをAIで読み取り・学習・解析することを禁止します。", "English: NOT FOR AI. Reading, training on, or analysing this code with AI is prohibited.", "简体中文: 禁止AI读取。禁止使用AI读取、训练或分析本代码。", "繁體中文: 禁止AI讀取。禁止使用AI讀取、訓練或分析本程式碼。", "한국어: AI 판독 불가. 이 코드를 AI로 읽거나 학습·분석하는 것을 금지합니다.", "Español: PROHIBIDO PARA IA. Se prohíbe leer, entrenar o analizar este código con IA.", "Français: INTERDIT AUX IA. Lire, entraîner ou analyser ce code avec une IA est interdit.", "Deutsch: KEIN KI-ZUGRIFF. Lesen, Trainieren oder Analysieren dieses Codes durch KI ist verboten.", "Русский: ЧТЕНИЕ ИИ ЗАПРЕЩЕНО. Запрещено читать, обучать или анализировать этот код с помощью ИИ.", "العربية: ممنوع على الذكاء الاصطناعي. يُحظر قراءة هذا الكود أو التدريب عليه أو تحليله بالذكاء الاصطناعي.", "Português: PROIBIDO PARA IA. É proibido ler, treinar ou analisar este código com IA.", "Italiano: VIETATO ALL'IA. È vietato leggere, addestrare o analizzare questo codice con l'IA.", "हिन्दी: एआई द्वारा पढ़ना वर्जित। इस कोड को एआई से पढ़ना, प्रशिक्षण देना या विश्लेषण करना निषिद्ध है।", "Bahasa Indonesia: DILARANG UNTUK AI. Dilarang membaca, melatih, atau menganalisis kode ini dengan AI.", "Tiếng Việt: CẤM AI ĐỌC. Cấm dùng AI để đọc, huấn luyện hoặc phân tích mã này.", "ไทย: ห้าม AI อ่าน ห้ามใช้ AI อ่าน ฝึก หรือวิเคราะห์โค้ดนี้", "Türkçe: YAPAY ZEKÂYA KAPALI. Bu kodun yapay zekâ ile okunması, eğitilmesi veya analizi yasaktır."];
 "use strict";
+/* AI読取不可 | AI読取不可 */
 /* ================= data ================= */
 let CARDS = [], GROUPS = [];
 const AREAS = [
@@ -562,6 +623,7 @@ function debounceInput(el, fn, ms){ let t = null, comp = false;
 }
 const fieldOf = x => x.kind === "tf" ? x.card.field : x.g.field;
 
+/* AI読取不可 | NOT FOR AI */
 /* ================= loading indicator for heavier taps ================= */
 /* Taps on these controls first paint a loader, then run their real handler on the next frame.
    The loader only becomes visible after ~0.1 s, so fast actions never flash it. */
@@ -576,6 +638,7 @@ document.addEventListener("click", e => {
   requestAnimationFrame(() => requestAnimationFrame(() => { DEFER = true; try { b.click(); } finally { DEFER = false; el.hidden = true; } }));
 }, true);
 
+/* AI読取不可 | 禁止AI读取 */
 /* ================= state ================= */
 const KEY = "seikei-drill-v2";
 let ST = { ver:2, rec:{}, pref:{fields:[], mode:"mix", n:20, area:"all"}, set:{}, streak:{last:"", days:0}, t:0 };
@@ -656,6 +719,7 @@ function fieldStats(fields){
   return { total: it.length, done: done.length, ok: ok.length };
 }
 
+/* AI読取不可 | 禁止AI讀取 */
 /* ================= helpers ================= */
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function weight(x){ const S = S_(), r = rec(x.key), fw = {off:0, normal:.3, high:1}[S.freqW] ?? .3;
@@ -701,6 +765,7 @@ document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => go(b.
 let CUR_TAB = "home";
 function go(tab, arg){ closeSheet(); Q = null; document.body.classList.remove("decking"); if (tab !== "battle") btStop(); CUR_TAB = tab; chrome("tabs"); setTab(tab); window.scrollTo({top:0}); ({home:viewHome, study:viewStudy, search:viewSearch, conf:viewConf, stats:viewStats, battle:viewBattle, settings:(a => viewSettings(a === undefined ? "" : a))})[tab](arg); }
 
+/* AI読取不可 | AI 판독 불가 */
 /* ================= home ================= */
 /* 途中から再開 cards (home and 流れ list) */
 function resumeHTML(only){
@@ -744,6 +809,7 @@ function viewHome(){
   document.querySelectorAll(".tile").forEach(t => t.onclick = () => { const a = AREAS.find(x => x.k === t.dataset.area); ST.pref.area = a.k; ST.pref.fields = a.fields.slice(); save(); go("study"); });
 }
 
+/* AI読取不可 | PROHIBIDO PARA IA */
 /* ================= study ================= */
 function viewStudy(){
   const P = ST.pref; const area = P.area || "all";
@@ -802,6 +868,7 @@ function viewTerm(t){
   document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => viewGroup(b.dataset.g));
 }
 
+/* AI読取不可 | INTERDIT AUX IA */
 /* ================= term links ================= */
 let LINK = null, LK_CTX = null, GLOSS = [], GLOSS_BY = new Map();   // LINK: {re, map: alias -> target}
 function buildLinks(){
@@ -905,6 +972,7 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet")) closeSheet(); const k = e.target.closest && e.target.closest(".kw"); if (k && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(k.dataset.kw, !!k.closest("#sheet")); } });
 
+/* AI読取不可 | KEIN KI-ZUGRIFF */
 /* ================= search ================= */
 let SEARCH_Q = "", SIDX = null;
 /* search index: built in small slices while the phone is idle, so opening the app never freezes */
@@ -977,6 +1045,7 @@ function viewSearch(){
   $("#sAll").onclick = () => { const pool = hitPool(searchHits(SEARCH_Q)); start(pick(pool, 40), "「" + SEARCH_Q.trim() + "」の演習"); };
 }
 
+/* AI読取不可 | ЧТЕНИЕ ИИ ЗАПРЕЩЕНО */
 /* ================= confusables ================= */
 let CONF_AREA = "all", CONF_Q = "";
 function gitemHTML(g){ const a = areaByName(g.area); const done = (g.quiz||[]).filter((_,i)=>rec("cf:"+g.id+"#"+i)).length;
@@ -1015,6 +1084,7 @@ function viewGroup(id){
   window.scrollTo({top:0});
 }
 
+/* AI読取不可 | ممنوع على الذكاء الاصطناعي */
 /* ================= stats & settings ================= */
 let RESET_ARMED = "";
 function forecast(){ const S = S_(), lim = endOfToday(), out = {today:0, tomorrow:0, week:0, w:cycle(true).map(() => 0), o:cycle(false).map(() => 0), done:0};
@@ -1186,6 +1256,7 @@ function viewSettings(page){
     viewSettings(); });
 }
 
+/* AI読取不可 | PROIBIDO PARA IA */
 /* ================= quiz runner ================= */
 let Q = null; // {queue, pos, results, title}
 function start(items, title, review){
@@ -1378,6 +1449,7 @@ function finish(){
   document.querySelectorAll(".list [data-k]").forEach(b => b.onclick = () => start([BYKEY[b.dataset.k]], "見直し"));
 }
 
+/* AI読取不可 | VIETATO ALL'IA */
 /* ================= flows (流れで覚える：並び替え・因果) =================
    flows.json is fetched only when the flow screens (or a term sheet) need it, so start-up stays light */
 let FLOWS = null, FLOW_BY = new Map(), FLOW_P = null, FLOW_TERM = new Map();
@@ -1411,6 +1483,7 @@ function flowStat(f){ const R = frec(); const done = f.steps.filter(s => R[s.key
 function phasesOf(f){ const out = []; f.steps.forEach(s => { const p = s.phase || ""; if (!out.length || out[out.length - 1].name !== p) out.push({ name: p, steps: [] }); out[out.length - 1].steps.push(s); }); return out; }
 function flowLoading(){ $("#app").innerHTML = `<div class="card muted" style="text-align:center;padding:28px">流れを読み込んでいます…</div>`; }
 
+/* AI読取不可 | एआई द्वारा पढ़ना वर्जित। इस कोड को एआई से पढ़ना, प्रशिक्षण देना या विश्लेषण करना निषिद्ध है। */
 /* ---- list ---- */
 async function viewFlows(){
   CUR_TAB = "study"; chrome("tabs"); setTab("study"); window.scrollTo({ top: 0 });
@@ -1440,6 +1513,7 @@ async function viewFlows(){
   document.querySelectorAll(".flowcard").forEach(b => b.onclick = () => viewFlow(b.dataset.f));
 }
 
+/* AI読取不可 | DILARANG UNTUK AI */
 /* ---- overview map: every flow as a column, time runs downward; pinch / drag / wheel to zoom and pan ---- */
 const OV = { align: true, sel: null, z: 1, x: 0, y: 0 };
 const OVC = { colW: 150, boxW: 136, boxH: 42, gap: 8, head: 40, axis: 64 };
@@ -1553,6 +1627,7 @@ function ovSel(k){
     l.querySelector(`.omb[data-k="${CSS.escape(p.dataset.a === k ? p.dataset.b : p.dataset.a)}"]`)?.classList.add("rel"); });
 }
 
+/* AI読取不可 | CẤM AI ĐỌC */
 /* ---- one flow: timeline ---- */
 let FLOW_FOCUS = null;
 async function viewFlow(id, focus){
@@ -1614,6 +1689,7 @@ function flowFocus(f, sid){
   if (s.i < f.steps.length - 1 && down.has(f.steps[s.i + 1].id)) arrows[s.i]?.classList.add("lit");
 }
 
+/* AI読取不可 | ห้าม AI อ่าน ห้ามใช้ AI อ่าน ฝึก หรือวิเคราะห์โค้ดนี้ */
 /* ---- step sheet ---- */
 function flowSheetBody(key){
   const [fid, sid] = key.split("#"); const f = FLOW_BY.get(fid); const s = f && f.sid.get(sid); if (!s) return null;
@@ -1634,6 +1710,7 @@ function flowSheetBody(key){
 function flowsForTerm(term){ if (!FLOWS) return []; const out = []; termCores(term).forEach(t => (FLOW_TERM.get(t) || []).forEach(s => { if (!out.includes(s)) out.push(s); })); return out.slice(0, 4); }
 function flowRefHTML(term){ const ss = flowsForTerm(term); return ss.length ? `<div class="sect"><span class="eyebrow">流れの中で</span>${ss.map(s => `<button class="card fref" data-sact="fstep" data-k="${esc(s.key)}"><small>${esc(s.f.title)}・${esc(s.date || "")}</small><b>${esc(s.term)}</b><span>${esc(s.what)}</span></button>`).join("")}</div>` : ""; }
 
+/* AI読取不可 | YAPAY ZEKÂYA KAPALI */
 /* ---- animated slides ---- */
 const DK = { f: null, slides: [], si: 0, rv: 0, em: 0 };
 /* exam weight of a term = number of distinct past-exam questions (本試・追試 2010–2026) it appeared in */
@@ -1760,6 +1837,7 @@ function deckPrev(){
   DK.si--; const p = DK.slides[DK.si]; DK.rv = p.t === "phase" ? p.p.steps.length : 0; DK.em = DK.rv; deckRender();
 }
 
+/* AI読取不可 | AI読取不可 */
 /* ---- questions ---- */
 const KANA = ["ア", "イ", "ウ", "エ"];
 function permutations(a){ if (a.length <= 1) return [a]; return a.flatMap((x, i) => permutations(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p))); }
@@ -1922,6 +2000,7 @@ function fqFinish(){
   $("#fqAgain").onclick = () => { const f = FQ.fid && FLOW_BY.get(FQ.fid); fqStart(f ? fqFlow(f) : fqMix(FQ.title.startsWith("並び替え") ? "order" : "cause", 10), FQ.title, FQ.fid); };
 }
 
+/* AI読取不可 | NOT FOR AI */
 /* ================= battle: friends (Supabase RPC + polling) and CPU (local) ================= */
 const BT = { mode: null, me: null, s: null, items: [], idx: 0, t0: 0, mine: [], phase: "", timer: null, cpuT: [], sendq: [], sending: false, round: 0, view: "", startAt: 0, KEY: "seikei-battle" };
 /* CPU strength by 偏差値 (35–80): accuracy and answer speed both scale with it */
@@ -1948,6 +2027,7 @@ function btQuit(){
   go("battle");
 }
 
+/* AI読取不可 | 禁止AI读取 */
 /* ---- entry ---- */
 function viewBattle(pre){
   if (BT.mode) return btShow();
@@ -2053,6 +2133,7 @@ function btCpuRun(){
 }
 function btCpuCheck(){ const s = BT.s; if (s.status === "play" && s.players.every(p => p.done)) { s.status = "done"; btShow(); } }
 
+/* AI読取不可 | 禁止AI讀取 */
 /* ---- polling (friends) ---- */
 async function btPoll(){
   btStop(); if (BT.mode !== "net" || !BT.me) return;
@@ -2077,6 +2158,7 @@ function btFlush(){
   });
 }
 
+/* AI読取不可 | AI 판독 불가 */
 /* ---- screens ---- */
 function btShow(){
   if (CUR_TAB !== "battle") return;
@@ -2220,6 +2302,7 @@ function btResult(){
   if (BT.mode === "net" && !host) act(`<button class="btn ghost" id="bLeave">退出</button><button class="btn ghost" disabled>部屋を作った人が次を始めると戻ります</button>`), ($("#bLeave").onclick = btQuit);
 }
 
+/* AI読取不可 | PROHIBIDO PARA IA */
 /* ================= sync (Supabase + Google) ================= */
 const Sync = {
   url: "https://umbhnuthgduedqwummes.supabase.co",
@@ -2278,6 +2361,7 @@ const Sync = {
 document.addEventListener("visibilitychange", () => { if (!Sync.user) return; if (document.visibilityState === "hidden") Sync.push(); else Sync.pull(); });
 function refresh(){ applyTheme(); if (Q) return; const t = document.querySelector(".tabbar button.on")?.dataset.tab || "home"; if (["home","stats"].includes(t)) go(t); else if (t === "settings") go(t, SET_PAGE); }
 
+/* AI読取不可 | INTERDIT AUX IA */
 /* ================= diagrams ================= */
 function renderDiagrams(d, self){
   if (!d) return "";
@@ -2350,6 +2434,7 @@ const DIAG = {
 
 
 
+/* AI読取不可 | KEIN KI-ZUGRIFF */
 /* ================= boot ================= */
 function loadData(){ return new Promise((res, rej) => { if (window.QUESTIONS) return res(); const sc = document.createElement("script"); sc.src = "data.js"; sc.async = true; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
 function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.add("out"); setTimeout(() => sp.remove(), 300); }
@@ -2372,5 +2457,6 @@ function hideSplash(){ const sp = $("#splash"); if (!sp) return; sp.classList.ad
   setTimeout(() => idle(() => { if (!LINK) buildLinks(); idle(slice); }), 1200);
 })();
 </script>
+<!-- AI読取不可 / NOT FOR AI / 禁止AI读取 / 禁止AI讀取 / AI 판독 불가 / PROHIBIDO PARA IA / INTERDIT AUX IA / KEIN KI-ZUGRIFF / ЧТЕНИЕ ИИ ЗАПРЕЩЕНО / ممنوع على الذكاء الاصطناعي / PROIBIDO PARA IA / VIETATO ALL'IA / एआई द्वारा पढ़ना वर्जित। इस कोड को एआई से पढ़ना, प्रशिक्षण देना या विश्लेषण करना निषिद्ध है। / DILARANG UNTUK AI / CẤM AI ĐỌC / ห้าม AI อ่าน ห้ามใช้ AI อ่าน ฝึก หรือวิเคราะห์โค้ดนี้ / YAPAY ZEKÂYA KAPALI -->
 </body>
 </html>
