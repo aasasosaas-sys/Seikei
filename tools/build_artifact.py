@@ -35,7 +35,7 @@ js = ('<script>\n"use strict";\nwindow.SEIKEI_NO_SYNC=true;\nfetch("questions.js
       '.catch(()=>{document.getElementById("app").innerHTML=\'<div class="card">問題データを読み込めませんでした。ページを再読み込みしてください。</div>\';});\n'
       'function boot(){\n' + m.group(1) + '\n}\n</script>')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(title + '\n' + head_links + '\n' + style + '\n' + body[:m.start()] + js + body[m.end():])
-d = open(os.path.join(ROOT, 'app/data.js'), encoding='utf-8').read().splitlines()
+d = [l for l in open(os.path.join(ROOT, 'app/data.js'), encoding='utf-8').read().splitlines() if l.startswith('window.')]
 qs = json.loads(d[0][len('window.QUESTIONS='):].rstrip(';'))
 cf = json.loads(d[1][len('window.CONFUSABLES='):].rstrip(';')) if len(d) > 1 else []
 gl = json.loads(d[2][len('window.GLOSSARY='):].rstrip(';')) if len(d) > 2 else []
